@@ -97,9 +97,32 @@ pre.code,.edbox{box-shadow:0 6px 16px rgba(20,25,40,.22)}
 .pn a.nx{background:var(--navy);border-color:var(--navy)}
 .con .done{background:transparent;border:0;padding:0;margin:0}
 @media (max-width:860px){.top{background:var(--navy)}#main{padding:14px 10px 70px}.page{padding:26px 18px 130px;border-radius:12px}h1{font-size:30px}}
+/* ---- Study / Class mode ---- */
+.mode{display:flex;background:var(--soft);border-radius:99px;padding:4px;margin:0 4px 16px;gap:4px}
+.mode a{flex:1;text-align:center;text-decoration:none;font:700 14px Poppins,sans-serif;color:var(--navy);padding:8px 0;border-radius:99px}
+.mode a:hover{background:#fff}
+.mode a.on{background:var(--green);color:#26301a}
+.cnav{display:none;flex-direction:column;gap:2px}
+.cnav a{display:block;text-decoration:none;color:var(--ink);padding:9px 10px 9px 12px;border-radius:10px;font:600 14px/1.25 Poppins,sans-serif}
+.cnav a small{display:block;font:400 13px Lato,sans-serif;color:var(--muted);margin-top:1px}
+.cnav a:hover{background:var(--soft)}
+.cnav a.on{background:var(--navy);color:#fff}.cnav a.on small{color:#dfe4f0}
+#classview{display:none;flex:1;min-width:0;flex-direction:column;height:100vh;position:sticky;top:0}
+#classview iframe{flex:1;width:100%;border:0;background:#1a1c22}
+.cbar{display:flex;align-items:center;gap:12px;padding:8px 16px;background:#fff;border-bottom:1px solid var(--line);font:600 14px Poppins,sans-serif;color:var(--navy)}
+.cbar b{flex:1;font-weight:700}
+.cbar a{color:var(--navy);text-decoration:none;border:2px solid var(--line);border-radius:99px;padding:5px 14px;font-size:13px}
+.cbar a:hover{border-color:var(--navy)}
+body.cls #main,body.cls nav{display:none}
+body.cls .cnav{display:flex}
+body.cls #classview{display:flex}
+@media (max-width:860px){#classview{height:calc(100vh - 50px);top:50px}.cbar a.nt{display:none}}
+
 </style></head><body>
 <header class="top"><button type="button" id="mbtn" aria-label="Menu">&#9776;</button><b>Python Study Guide</b></header>
-<aside id="side"><div class="brand">Python<br><span>Study Guide</span></div><nav><a href="#home" data-id="home"><span class="dot"></span>Home</a><a href="#l1" data-id="l1"><span class="dot"></span>Lesson 1 · print, variables and input</a><a href="#l2" data-id="l2"><span class="dot"></span>Lesson 2 · Numbers</a><a href="#l3" data-id="l3"><span class="dot"></span>Lesson 3 · f-strings</a><a href="#l4" data-id="l4"><span class="dot"></span>Lesson 4 · Decisions</a><a href="#l56" data-id="l56"><span class="dot"></span>Lessons 5 and 6 · elif</a><a href="#l7" data-id="l7"><span class="dot"></span>Lesson 7 · or and and</a><a href="#l8" data-id="l8"><span class="dot"></span>Lesson 8 · while</a><a href="#l91011" data-id="l91011"><span class="dot"></span>Lessons 9, 10 and 11 · Review and projects</a><a href="#cheat" data-id="cheat"><span class="dot"></span>Cheat sheet</a></nav><div class="foot">Advanced Programming<br>Happy Code Saint Julians</div></aside>
+<aside id="side"><div class="brand">Python<br><span>Study Guide</span></div><div class="mode"><a href="#home" data-m="study">Study</a><a href="#class-1" data-m="class">Class</a></div>
+<nav><a href="#home" data-id="home"><span class="dot"></span>Home</a><a href="#l1" data-id="l1"><span class="dot"></span>Lesson 1 · print, variables and input</a><a href="#l2" data-id="l2"><span class="dot"></span>Lesson 2 · Numbers</a><a href="#l3" data-id="l3"><span class="dot"></span>Lesson 3 · f-strings</a><a href="#l4" data-id="l4"><span class="dot"></span>Lesson 4 · Decisions</a><a href="#l56" data-id="l56"><span class="dot"></span>Lessons 5 and 6 · elif</a><a href="#l7" data-id="l7"><span class="dot"></span>Lesson 7 · or and and</a><a href="#l8" data-id="l8"><span class="dot"></span>Lesson 8 · while</a><a href="#l91011" data-id="l91011"><span class="dot"></span>Lessons 9, 10 and 11 · Review and projects</a><a href="#cheat" data-id="cheat"><span class="dot"></span>Cheat sheet</a></nav><div class="cnav"><a href="#class-1" data-c="1">Class 1<small>print, variables, input</small></a><a href="#class-2" data-c="2">Class 2<small>review + int and float</small></a><a href="#class-3" data-c="3">Class 3<small>big review + f-strings</small></a><a href="#class-4" data-c="4">Class 4<small>review + if and else</small></a><a href="#class-5" data-c="5">Class 5<small>if/else review + elif</small></a><a href="#class-6" data-c="6">Class 6<small>elif in pairs</small></a><a href="#class-7" data-c="7">Class 7<small>or and and</small></a><a href="#class-8" data-c="8">Class 8<small>while</small></a><a href="#class-9" data-c="9">Class 9<small>Escape Room</small></a><a href="#class-10" data-c="10">Class 10<small>Project Day</small></a></div>
+<div class="foot">Advanced Programming<br>Happy Code Saint Julians</div></aside>
 <main id="main"><section id="p-home" class="page"><h1>Python Study Guide</h1>
 <p class="lead">Everything we learned in Advanced Programming, in one place. No repeats: each idea is explained once, with examples you can run.</p>
 <div class="two">
@@ -763,6 +786,8 @@ unlocked = <span class="k">False</span>
 <h3>Bug checklist</h3><p>Before you ask for help, check these:</p>
 <ul class="rules"><li>Did you close every <b>quote</b> and every <b>bracket</b>?</li><li>Is there a <b>colon</b> <code>:</code> after if, elif, else and while?</li><li>Are the lines inside <b>pushed in</b> (4 spaces)?</li><li><code>==</code> to compare, <code>=</code> to store?</li><li>Do the names match exactly? <code>name</code> is not <code>Name</code>, and <code>print</code> is not <code>prnt</code>.</li><li>Is the number wrapped in <code>int()</code> or <code>float()</code> before maths?</li><li>With <code>and</code> / <code>or</code>: is each side a <b>full comparison</b>?</li><li>With <code>while</code>: does something inside change the answer?</li><li>In an f-string: is the <b>f</b> there, and are the variables inside <code>{ }</code>?</li></ul>
 <div class="pn"><a href="#l91011">&larr; Back</a><a href="#home" class="nx">Home</a></div></section></main>
+<section id="classview"><div class="cbar"><b id="ctitle">Class 1</b><a id="cnew" class="nt" href="classes/aula1.html" target="_blank" rel="noopener">Open in new tab</a><a href="#home" data-m="study">&larr; Back to Study</a></div><iframe id="cframe" title="Class slides" allow="fullscreen" allowfullscreen></iframe></section>
+
 <script>(function(){
   var PYODIDE='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/', py=null, loading=null;
   var ids=[].map.call(document.querySelectorAll('nav a'),function(a){return a.dataset.id});
@@ -844,4 +869,31 @@ unlocked = <span class="k">False</span>
       .finally(function(){btn.disabled=false});
   }
 })();
-</script></body></html>
+</script><script>(function(){
+  /* Study / Class mode switch */
+  var MAX=10,frame=document.getElementById('cframe'),body=document.body;
+  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function route(){
+    var m=/^#class-(\d+)$/.exec(location.hash),n=m?+m[1]:0;
+    var cls=n>=1&&n<=MAX;
+    body.classList.toggle('cls',cls);
+    if(cls){
+      var src='classes/aula'+n+'.html';
+      if(frame.getAttribute('src')!==src) frame.setAttribute('src',src);
+      document.getElementById('ctitle').textContent='Class '+n;
+      document.getElementById('cnew').href=src;
+      document.querySelectorAll('.cnav a').forEach(function(a){a.classList.toggle('on',+a.dataset.c===n)});
+      put('lastClass',n);
+      document.getElementById('side').classList.remove('open');
+    }else if(location.hash){put('lastStudy',location.hash)}
+    document.querySelectorAll('.mode a').forEach(function(a){
+      a.classList.toggle('on',(a.dataset.m==='class')===cls);
+      if(a.dataset.m==='class') a.href='#class-'+(get('lastClass')||1);
+    });
+    document.querySelectorAll('a[data-m="study"]').forEach(function(a){a.href=get('lastStudy')||'#home'});
+  }
+  window.addEventListener('hashchange',route);route();
+})();</script>
+
+</body></html>
