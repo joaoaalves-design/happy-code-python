@@ -1,0 +1,1487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Advanced Programming Eight</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Lato:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+  :root{
+    --navy:#4c5e88; --navy-deep:#3b4771; --green:#acca51; --green-deep:#7d9c31;
+    --blob-a:#d5e4af; --blob-b:#c2d887;
+    --slide:#ffffff; --ink:#3d4457; --muted:#6b7385;
+    --chrome-bg:#eef0ea; --chrome-fg:#4a5160; --chrome-line:#d8dcd2; --chrome-card:#ffffff;
+    --code-bg:#1b1b20; --code-fg:#e6e6ea;
+    --kw:#c792ea; --var:#80cbc4; --str:#a5e844; --numc:#f78c6c; --fn:#82aaff; --com:#7f8496;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --chrome-bg:#1a1c22; --chrome-fg:#d7dae3; --chrome-line:#2e313a; --chrome-card:#23262e;
+    }
+  }
+  :root[data-theme="dark"]{
+    --chrome-bg:#1a1c22; --chrome-fg:#d7dae3; --chrome-line:#2e313a; --chrome-card:#23262e;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--chrome-bg); color:var(--chrome-fg);
+    font-family:"Lato",system-ui,-apple-system,"Segoe UI",sans-serif;
+    min-height:100%;
+  }
+  .wrap{padding-inline:16px; padding-block:16px 96px; max-width:1180px; margin:0 auto}
+
+  /* ---------- slide stage ---------- */
+  .stage{position:relative; width:100%; aspect-ratio:16/9; max-width:100%;
+    background:var(--slide); border-radius:10px; overflow:hidden;
+    box-shadow:0 12px 34px rgba(20,25,40,.18); container-type:inline-size}
+  .slide{position:absolute; inset:0; display:none; padding:5.5cqw 7cqw;
+    flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:2.2cqw}
+  .slide.on{display:flex}
+  .brand{position:absolute; top:4cqw; right:5cqw; font-family:"Poppins",sans-serif;
+    font-weight:700; font-size:1.55cqw; letter-spacing:.14em; color:var(--green); text-transform:uppercase; text-align:right; line-height:1.5}
+  .blobs{position:absolute; left:-6cqw; bottom:-9cqw; width:30cqw; height:22cqw}
+  .blobs i{position:absolute; border-radius:50%; display:block}
+  .blobs i:nth-child(1){inset:0; background:var(--blob-b); opacity:.75}
+  .blobs i:nth-child(2){left:7cqw; top:2cqw; width:26cqw; height:22cqw; background:var(--blob-a)}
+
+  h1{font-family:"Poppins",sans-serif; font-weight:700; color:var(--navy);
+     font-size:6.2cqw; margin:0; letter-spacing:-.01em; text-wrap:balance}
+  h2{font-family:"Poppins",sans-serif; font-weight:700; color:var(--navy);
+     font-size:4.6cqw; margin:0; text-wrap:balance}
+  .sub{font-size:2.5cqw; color:var(--navy); opacity:.85; margin:0}
+  .eyebrow{position:absolute; top:4.4cqw; left:6cqw; font-family:"Poppins",sans-serif;
+     font-weight:700; font-size:2.4cqw; letter-spacing:.06em; color:var(--green); text-transform:uppercase}
+  .tag{font-family:"Poppins",sans-serif; font-weight:700; color:var(--green); font-size:4.2cqw; margin:0}
+  .big-green{font-family:"Poppins",sans-serif; font-weight:700; color:var(--green); font-size:6cqw; margin:0}
+  .cap{font-size:2.3cqw; color:var(--navy); margin:0; max-width:78cqw; line-height:1.45}
+  .cap em{font-style:italic}
+  .rules{font-size:2cqw; color:var(--muted); margin:0; line-height:1.6; max-width:74cqw}
+  .rules b{color:var(--navy)}
+
+  /* MakeCode-style blocks */
+  .bwrap{background:#00a84f; border-radius:1.4cqw; padding:1.5cqw 1.6cqw 1.8cqw 1.6cqw;
+    display:flex; flex-direction:column; gap:.9cqw; align-items:flex-start; text-align:left;
+    box-shadow:0 .5cqw 1.2cqw rgba(20,25,40,.14); max-width:84cqw}
+  .blabel{font-family:"Poppins",sans-serif; font-weight:700; color:#fff; font-size:2.1cqw; letter-spacing:.01em}
+  .stack{display:flex; flex-direction:column; gap:.7cqw; padding-left:1.4cqw; align-items:flex-start}
+  .blk{display:inline-flex; align-items:center; gap:.7cqw; flex-wrap:wrap;
+    font-family:"Poppins",sans-serif; font-weight:600; color:#fff; font-size:1.85cqw;
+    border-radius:.9cqw; padding:.85cqw 1.3cqw; line-height:1.25}
+  .blk.sprites{background:#e63022} .blk.say{background:#4c97ff} .blk.scene{background:#3b4cc0}
+  .blk.info{background:#ee4b76} .blk.loops{background:#00a84f}
+  .inner{display:inline-flex; align-items:center; gap:.6cqw; background:#4c97ff;
+    border-radius:.7cqw; padding:.35cqw .9cqw; font-size:1.7cqw}
+  .blk.say .inner{background:rgba(255,255,255,.22)}
+  .val{background:#fff; color:#33384a; border-radius:99px; padding:.2cqw 1cqw; font-size:1.6cqw; font-weight:700}
+  .pix{width:2.3cqw; height:2.3cqw; border-radius:.35cqw; background:#e9edf5;
+    border:.18cqw solid rgba(0,0,0,.2); display:inline-block}
+  .pix.blue{background:#87f2ff}
+  .arrows{display:flex; flex-direction:column; gap:1cqw; text-align:left; max-width:80cqw}
+  .arrows div{font-size:2.1cqw; color:var(--navy); line-height:1.4}
+  .arrows b{font-family:"Poppins",sans-serif; color:var(--green-deep); margin-right:.6cqw}
+
+  .chips{display:flex; flex-wrap:wrap; gap:1.2cqw; justify-content:center; max-width:80cqw}
+  .chip{font-family:"Poppins",sans-serif; font-weight:600; color:#fff; font-size:1.9cqw;
+    padding:.8cqw 1.8cqw; border-radius:99px}
+  .steps{display:flex; gap:2cqw; justify-content:center; flex-wrap:wrap; width:100%}
+  .step{flex:1 1 20cqw; min-width:18cqw; background:#f6f8f1; border-radius:1.4cqw; padding:2.2cqw 2cqw;
+    text-align:left; border-left:.6cqw solid var(--green)}
+  .step b{display:block; font-family:"Poppins",sans-serif; color:var(--navy); font-size:2.1cqw; margin-bottom:.6cqw}
+  .step span{font-size:1.75cqw; color:var(--muted); line-height:1.5}
+  .step span b{display:inline; font-family:inherit; font-size:inherit; margin:0; color:var(--navy)}
+  .palette{display:grid; grid-template-columns:repeat(8,1fr); gap:.9cqw; max-width:62cqw; width:100%}
+  .sw{aspect-ratio:1; border-radius:.9cqw; display:flex; align-items:flex-end; justify-content:center;
+    font-family:"JetBrains Mono",monospace; font-size:1.35cqw; padding-bottom:.3cqw; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.45)}
+  .sw.dark-label{color:#2a2a2a; text-shadow:none}
+  .sw.transparent{background:
+      linear-gradient(45deg,#d9d9d9 25%,transparent 25%,transparent 75%,#d9d9d9 75%),
+      linear-gradient(45deg,#d9d9d9 25%,#fff 25%,#fff 75%,#d9d9d9 75%);
+    background-size:1.6cqw 1.6cqw; background-position:0 0,.8cqw .8cqw; color:#2a2a2a; text-shadow:none}
+  .algo.seq{grid-auto-flow:column; grid-template-rows:repeat(6,auto)}
+  .algo{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6cqw 3cqw; max-width:76cqw; text-align:left}
+  .algo div{font-size:1.85cqw; color:var(--ink); line-height:1.5}
+  .algo .num{font-family:"JetBrains Mono",monospace; color:var(--green-deep); font-weight:700; margin-right:.8cqw}
+  .algo .txt{font-family:inherit; color:var(--ink); font-weight:400}
+  .formula{font-family:"JetBrains Mono",monospace; font-size:2.6cqw; color:var(--navy); background:#f6f8f1;
+    padding:1.8cqw 2.6cqw; border-radius:1.2cqw}
+
+
+  /* block anatomy + block reference */
+  .blk.vars{background:#ff8f1f} .blk.ghost{background:rgba(255,255,255,.3); font-style:italic}
+  .inner.math{background:#cf63cf}
+  .legend{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.9cqw 3cqw; max-width:80cqw; text-align:left}
+  .legend>div{display:flex; gap:1cqw; align-items:flex-start}
+  .legend i{flex:none; width:1.7cqw; height:1.7cqw; border-radius:.4cqw; margin-top:.3cqw; display:block}
+  .legend i.pill{border-radius:99px; background:#fff; border:.16cqw solid #b9bfcc}
+  .legend i.sq{background:#e9edf5; border:.16cqw solid rgba(0,0,0,.28)}
+  .legend p{margin:0; font-size:1.62cqw; color:var(--ink); line-height:1.42}
+  .legend b{color:var(--navy)}
+  .bl-list{display:flex; flex-direction:column; gap:1.1cqw; width:100%; max-width:86cqw}
+  .bl-row{display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); gap:2.2cqw; align-items:center; text-align:left}
+  .bl-row .blk{justify-self:start; font-size:1.55cqw}
+  .bl-row p{margin:0; font-size:1.6cqw; color:var(--ink); line-height:1.42}
+  .bl-row p b{color:var(--navy)}
+
+
+  /* python code */
+  .code{background:var(--code-bg); color:var(--code-fg); border-radius:1.2cqw; padding:1.9cqw 2.3cqw;
+    font-family:"JetBrains Mono",monospace; font-size:1.72cqw; line-height:1.72; text-align:left;
+    max-width:86cqw; white-space:pre; box-shadow:0 .5cqw 1.4cqw rgba(20,25,40,.22)}
+  .code.sm{font-size:1.45cqw; line-height:1.62}
+  .kw{color:var(--kw)} .str{color:var(--str)} .nm{color:var(--numc)}
+  .fn{color:var(--fn)} .com{color:var(--com)} .cls{color:#ffcb6b}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:2.4cqw; width:100%; max-width:88cqw; align-items:start}
+  .two .bwrap{max-width:100%}
+  .two .blk{font-size:1.46cqw} .two .blabel{font-size:1.7cqw}
+  .two .inner{font-size:1.36cqw} .two .val{font-size:1.32cqw}
+  .two .pix{width:1.8cqw;height:1.8cqw}
+  .two .lbl{font-family:"Poppins",sans-serif; font-weight:700; font-size:1.75cqw;
+    color:var(--green-deep); margin:0 0 .9cqw; text-align:left; letter-spacing:.04em; text-transform:uppercase}
+  .rules2{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.1cqw 3cqw; max-width:84cqw; text-align:left}
+  .rules2>div{display:flex; gap:1cqw; align-items:flex-start}
+  .rules2 .n{flex:none; font-family:"JetBrains Mono",monospace; font-weight:700; color:var(--green-deep); font-size:1.75cqw; line-height:1.4}
+  .rules2 p{margin:0; font-size:1.6cqw; color:var(--ink); line-height:1.42}
+  .rules2 b{color:var(--navy)}
+  .rules2 tt{font-family:"JetBrains Mono",monospace; background:#eef1e6; border-radius:.35cqw;
+    padding:.08cqw .5cqw; color:var(--navy); font-size:1.46cqw}
+
+
+  /* the bloco-to-python pair, used on every concept slide */
+  .pair{display:grid; grid-template-columns:1fr auto 1fr; gap:1.6cqw; width:100%; max-width:90cqw; align-items:start}
+  .pair .arrow{align-self:center}
+  .pair .side{display:flex; flex-direction:column; gap:.9cqw; min-width:0}
+  .pair .cap2{font-family:"Poppins",sans-serif; font-weight:700; font-size:1.5cqw; letter-spacing:.06em;
+    text-transform:uppercase; margin:0; text-align:left}
+  .pair .cap2.b{color:#00a84f} .pair .cap2.p{color:var(--green-deep)}
+  .pair .arrow{font-size:3.4cqw; color:var(--green); font-weight:700; line-height:1}
+  .pair .bwrap{max-width:100%; padding:1.1cqw 1.2cqw 1.3cqw}
+  .pair .blk{font-size:1.4cqw; padding:.65cqw 1cqw} .pair .blabel{font-size:1.55cqw}
+  .pair .inner{font-size:1.3cqw} .pair .val{font-size:1.28cqw} .pair .pix{width:1.6cqw;height:1.6cqw}
+  .pair .code{font-size:1.55cqw; padding:1.4cqw 1.6cqw; max-width:100%}
+  .why{font-size:1.9cqw; color:var(--navy); margin:0; max-width:80cqw; line-height:1.45}
+  .why b{color:var(--green-deep)}
+  .method{display:flex; flex-direction:column; gap:1.4cqw; max-width:76cqw; width:100%}
+  .method div{display:flex; gap:1.4cqw; align-items:flex-start; text-align:left}
+  .method i{flex:none; width:3.2cqw; height:3.2cqw; border-radius:50%; background:var(--green);
+    color:#fff; font-family:"Poppins",sans-serif; font-weight:700; font-size:1.7cqw; font-style:normal;
+    display:flex; align-items:center; justify-content:center}
+  .method p{margin:0; font-size:1.95cqw; color:var(--ink); line-height:1.45}
+  .method b{color:var(--navy)}
+  .safety{display:grid; grid-template-columns:1fr 1fr; gap:2.4cqw; max-width:84cqw; width:100%; align-items:start}
+  .safety>div{background:#f6f8f1; border-radius:1.4cqw; padding:2cqw 2.2cqw; text-align:left;
+    border-left:.6cqw solid var(--green)}
+  .safety>div>b{display:block; font-family:"Poppins",sans-serif; color:var(--navy); font-size:2cqw; margin-bottom:.7cqw}
+  .safety span b{color:var(--navy)}
+  .safety span{font-size:1.7cqw; color:var(--muted); line-height:1.5}
+
+  /* concept slide, in the house grammar */
+  .kw2{font-family:"Poppins",sans-serif; font-weight:700; color:var(--navy); font-size:5.4cqw; margin:0}
+  .meaning{font-size:2.3cqw; color:var(--navy); margin:0; max-width:80cqw; line-height:1.45}
+  .meaning em{font-style:italic}
+  .vr{color:var(--var)}
+  .out{background:#eef1e6; border-radius:1cqw; padding:1.2cqw 1.8cqw; font-family:"JetBrains Mono",monospace;
+    font-size:1.65cqw; color:var(--navy); text-align:left; white-space:pre; line-height:1.6}
+  .out b{color:var(--green-deep); font-weight:700}
+  .picks{display:flex; flex-wrap:wrap; gap:1.2cqw; justify-content:center; max-width:78cqw}
+  .picks span{font-family:"Poppins",sans-serif; font-weight:600; color:#fff; background:var(--green);
+    font-size:1.95cqw; padding:.9cqw 2cqw; border-radius:99px}
+
+  /* pure-python mode: the bridge collapses away */
+  body.nobridge .pair{grid-template-columns:1fr; max-width:76cqw; justify-items:center}
+  body.nobridge .pair .side:first-child, body.nobridge .pair .arrow{display:none}
+  body.nobridge .pair .side{align-items:center}
+  body.nobridge .pair .cap2{text-align:center}
+  body.nobridge .pair .code{font-size:2cqw; padding:1.9cqw 2.2cqw}
+  body.nobridge .bridge-only{display:none}
+  body.nobridge .py-only{display:flex}
+  .py-only{display:none}
+
+  /* ---------- chrome ---------- */
+  .bar{position:fixed; left:0; right:0; bottom:0; background:var(--chrome-card);
+    border-top:1px solid var(--chrome-line); display:flex; align-items:center; gap:10px;
+    padding:10px 14px; padding-bottom:calc(10px + env(safe-area-inset-bottom,0px)); flex-wrap:wrap; z-index:5}
+  .bar button{font:600 13px/1 "Poppins",sans-serif; color:var(--chrome-fg); background:transparent;
+    border:1px solid var(--chrome-line); border-radius:8px; padding:8px 12px; cursor:pointer}
+  .bar button:hover{border-color:var(--green)}
+  .bar button[aria-pressed="true"]{background:var(--green); border-color:var(--green); color:#26301a}
+  .count{font:600 13px/1 "JetBrains Mono",monospace; font-variant-numeric:tabular-nums; color:var(--chrome-fg); opacity:.75}
+  .spacer{flex:1}
+  .progress{position:fixed; left:0; bottom:0; height:3px; background:var(--green); z-index:6; transition:width .18s ease}
+  .notes{margin-top:14px; background:var(--chrome-card); border:1px solid var(--chrome-line);
+    border-radius:10px; padding:14px 16px}
+  .notes h3{font:700 12px/1 "Poppins",sans-serif; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--green-deep); margin:0 0 8px}
+  .notes p{margin:0 0 6px; font-size:14.5px; line-height:1.6; color:var(--chrome-fg)}
+  .notes p:last-child{margin-bottom:0}
+  .hint{margin:10px 2px 0; font-size:12.5px; color:var(--chrome-fg); opacity:.6}
+  .hint kbd{font-family:"JetBrains Mono",monospace; border:1px solid var(--chrome-line);
+    border-radius:4px; padding:1px 5px}
+
+  /* print / all-slides view */
+  body.printing .bar,body.printing .progress,body.printing .hint{display:none}
+  body.printing .stage{display:none}
+  .sheet{display:none}
+  body.printing .sheet{display:block}
+  .sheet .card{background:var(--chrome-card); border:1px solid var(--chrome-line); border-radius:10px;
+    padding:12px; margin-bottom:14px; display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:14px}
+  .sheet .mini{position:relative; aspect-ratio:16/9; background:var(--slide); border-radius:8px; overflow:hidden; container-type:inline-size}
+  .sheet .mini .slide{display:flex}
+  .sheet .note{font-size:13.5px; line-height:1.55}
+  .sheet .note b{color:var(--green-deep)}
+  @media (max-width:720px){ .sheet .card{grid-template-columns:1fr} }
+  @media print{ .bar,.progress,.hint{display:none} body{background:#fff} }
+  @media (prefers-reduced-motion:reduce){ .progress{transition:none} }
+  .step code{font-family:"JetBrains Mono",monospace; font-size:1.55cqw; background:#eceff4; color:var(--navy); padding:.1cqw .6cqw; border-radius:.4cqw; margin-right:.4cqw; display:inline-block; margin-top:.6cqw}
+  /* ---------- live Python + timer ---------- */
+  .codebox{position:relative; display:inline-block; max-width:100%}
+  .runbtn{position:absolute; top:-1.3cqw; right:-1.3cqw; z-index:3; cursor:pointer;
+    font:700 1.35cqw/1 "Poppins",sans-serif; color:#26301a; background:var(--green);
+    border:0; border-radius:99px; padding:.75cqw 1.3cqw; box-shadow:0 .3cqw .9cqw rgba(20,25,40,.25)}
+  .runbtn:hover{background:#bcd96a}
+  .pair .runbtn{display:none}
+  .live{position:absolute; inset:0; z-index:20; background:rgba(27,27,32,.97); display:none;
+    grid-template-columns:1.15fr 1fr; grid-template-rows:auto 1fr; gap:1.4cqw; padding:2.4cqw}
+  .live.on{display:grid}
+  .live .top{grid-column:1/-1; display:flex; align-items:center; gap:1cqw}
+  .live .title{font:700 1.9cqw/1 "Poppins",sans-serif; color:var(--green); margin-right:auto}
+  .live .status{font-size:1.4cqw; color:#9aa0b0}
+  .live button{cursor:pointer; font:700 1.5cqw/1 "Poppins",sans-serif; border-radius:99px;
+    border:.15cqw solid #4a4f5e; background:transparent; color:#e6e6ea; padding:.8cqw 1.6cqw}
+  .live button.go{background:var(--green); border-color:var(--green); color:#26301a}
+  .live button:disabled{opacity:.45; cursor:wait}
+  .live textarea{width:100%; height:100%; resize:none; border:0; outline:0; border-radius:1cqw;
+    background:#111116; color:var(--code-fg); font:400 1.5cqw/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+    padding:1.6cqw; tab-size:4; white-space:pre; overflow:auto}
+  .live .console{background:#000; border-radius:1cqw; padding:1.6cqw; overflow:auto;
+    font:400 1.75cqw/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace; color:#e6e6ea; white-space:pre-wrap}
+  .live .console .ln{animation:lnIn .18s ease-out}
+  @keyframes lnIn{from{opacity:0; transform:translateY(.4cqw)} to{opacity:1; transform:none}}
+  .live .console .err{color:#ff7b72}
+  .live .console .hintx{color:#7f8496}
+  .live .console input{font:inherit; color:var(--str); background:transparent; border:0;
+    border-bottom:.15cqw solid var(--str); outline:0; width:22cqw}
+  .live .console .ans{color:var(--str)}
+  .live .console .done{color:#7f8496}
+  .timer{position:absolute; right:3.2cqw; bottom:3cqw; z-index:4; display:flex; align-items:center; gap:.7cqw;
+    background:#f6f8f1; border-radius:99px; padding:.6cqw .8cqw .6cqw 1.6cqw; border:.18cqw solid var(--chrome-line, #d8dcd2)}
+  .timer .t{font:700 3cqw/1 "JetBrains Mono",ui-monospace,monospace; color:var(--navy); min-width:10.5cqw; cursor:pointer}
+  .timer button{cursor:pointer; width:3.4cqw; height:3.4cqw; border-radius:50%; border:0;
+    font:700 1.7cqw/1 "Poppins",sans-serif; background:#fff; color:var(--navy); box-shadow:0 .15cqw .4cqw rgba(20,25,40,.15)}
+  .timer button.play{background:var(--green); color:#26301a}
+  .timer.running{border-color:var(--green)}
+  .timer.low .t{color:#e07a1f}
+  .timer.over{background:#ffe1dc; border-color:#e63022; animation:pulse 1s ease-in-out infinite}
+  .timer.over .t{color:#e63022}
+  @keyframes pulse{50%{transform:scale(1.06)}}
+  .sheet .runbtn,.sheet .timer{display:none}
+  /* ---------- ícone "o que já aprendemos" + setas no ecrã ---------- */
+  .recapbtn{position:absolute; left:1.6cqw; top:1.6cqw; z-index:16; cursor:pointer;
+    width:3.6cqw; height:3.6cqw; border-radius:50%; border:0; padding:0;
+    font:700 1.8cqw/1 "Poppins",sans-serif; color:#fff; background:var(--navy); opacity:.55;
+    display:flex; align-items:center; justify-content:center; box-shadow:0 .3cqw .9cqw rgba(20,25,40,.2)}
+  .recapbtn:hover,.recapbtn.on{opacity:1; background:var(--navy-deep)}
+  .recapbtn.hide{display:none}
+  .recap-ov{position:absolute; inset:0; z-index:15; background:var(--slide); display:none; cursor:pointer}
+  .recap-ov.on{display:block}
+  .recap-ov .slide{display:flex}
+  .navarrow{position:absolute; top:50%; transform:translateY(-50%); z-index:14; display:none; cursor:pointer;
+    width:4cqw; height:8cqw; border:0; border-radius:1cqw; background:rgba(76,94,136,.08);
+    color:var(--navy); font:700 4cqw/1 "Poppins",sans-serif; opacity:.35; padding:0}
+  .navarrow:hover{opacity:1; background:rgba(76,94,136,.16)}
+  .navarrow.l{left:.6cqw} .navarrow.r{right:.6cqw}
+  .stage:fullscreen .navarrow{display:block}
+  body.printing .recapbtn{display:none}
+  /* ---------- esquemas (diagramas) e tabelas True/False ---------- */
+  .diagram{width:100%; max-width:60cqw}
+  .diagram.wide{max-width:86cqw}
+  .diagram svg{width:100%; height:auto; display:block}
+  .diagram .t-mono{font:600 17px "JetBrains Mono",ui-monospace,monospace; fill:#3b4771}
+  .diagram .t-lbl{font:700 18px "Poppins",sans-serif; fill:#3d4457}
+  .diagram .t-yes{font:700 15px "Poppins",sans-serif; fill:#7d9c31}
+  .diagram .t-no{font:700 15px "Poppins",sans-serif; fill:#e07a1f}
+  .two.vcenter{align-items:center; grid-template-columns:1.5fr 1fr}
+  .tt{display:grid; grid-template-columns:repeat(3,auto); gap:.8cqw 1.4cqw; justify-content:center; align-items:center}
+  .tt span{font-family:"JetBrains Mono",monospace; font-size:1.45cqw; font-weight:700; padding:.35cqw 1.1cqw; border-radius:99px; text-align:center}
+  .tt .h{font-family:"Poppins",sans-serif; color:var(--navy); font-size:1.5cqw; padding:0}
+  .tt .T{background:#e3f0c4; color:#4d6a12}
+  .tt .F{background:#fde0dc; color:#b3261e}
+  .tt .r{box-shadow:0 0 0 .22cqw currentColor}
+  .cmp{display:flex; flex-direction:column; align-items:center; gap:1.4cqw; background:#f6f8f1; border-radius:1.4cqw; padding:2cqw 1.6cqw}
+  .lbl2{margin:0; font-family:"Poppins",sans-serif; font-weight:700; color:var(--navy); font-size:2cqw}
+  .kwbig{font-family:"JetBrains Mono",monospace; color:var(--kw); font-size:2.6cqw; margin-right:.6cqw}
+  .out .dim{color:var(--muted); font-weight:400}
+  /* ---------- esquemas interativos ---------- */
+  .diagram .w{fill:none; stroke:#c5cad6; stroke-width:2.5; transition:stroke .2s, stroke-width .2s}
+  .diagram .w.on{stroke:#7d9c31; stroke-width:4}
+  .diagram .node{fill:#eef1e6; stroke:#4c5e88; stroke-width:2}
+  .diagram .dia polygon{fill:#fff; stroke:#4c5e88; stroke-width:2.5}
+  .diagram .dia{transition:opacity .2s} .diagram .dia.off{opacity:.3}
+  .diagram .rbox rect,.diagram .res rect{fill:#f1f2f5; stroke:#c5cad6; stroke-width:2; transition:fill .2s}
+  .diagram .rbox text,.diagram .res text{fill:#9aa0b0}
+  .diagram .rbox.on rect,.diagram .res.on rect{fill:#e3f0c4; stroke:#7d9c31; stroke-width:3}
+  .diagram .rbox.on text,.diagram .res.on text{fill:#3d4457}
+  .diagram .gate{cursor:pointer; transition:opacity .2s}
+  .diagram .gate rect{fill:#fde0dc; stroke:#e63022; stroke-width:2.5; transition:fill .2s}
+  .diagram .gate:hover rect{stroke-width:4}
+  .diagram .gate.yes rect{fill:#e3f0c4; stroke:#7d9c31}
+  .diagram .gate .gstate{font:700 15px "Poppins",sans-serif; fill:#b3261e}
+  .diagram .gate.yes .gstate{fill:#4d6a12}
+  .diagram .gate.off{opacity:.35}
+  .pick{display:flex; gap:.8cqw; justify-content:center; align-items:center; margin-top:.8cqw;
+    font:700 1.6cqw/1 "JetBrains Mono",monospace; color:var(--navy)}
+  .pick button{font:700 1.5cqw/1 "JetBrains Mono",monospace; border:.18cqw solid #d8dcd2; background:#fff;
+    color:var(--navy); border-radius:99px; padding:.6cqw 1.4cqw; cursor:pointer}
+  .pick button:hover{border-color:var(--green)}
+  .pick button.on{background:var(--green); border-color:var(--green); color:#26301a}
+  .tt span{transition:opacity .2s}
+  .tt.lit span[data-row]:not(.hl){opacity:.28}
+  .sheet .pick{display:none}
+  /* ---------- Aula 8: esquemas animados do while (classes com prefixo w) ---------- */
+  .code,.live textarea,.live .console{font-variant-ligatures:none; font-feature-settings:"liga" 0,"calt" 0}
+  .w8d{position:relative; width:100%; max-width:80cqw}
+  .w8d.w8s1{max-width:70cqw}
+  .w8d svg{width:100%; height:auto; display:block}
+  .w8ctl{position:absolute; right:0; top:-3.7cqw; display:flex; gap:.6cqw; z-index:3}
+  .w8ctl button{cursor:pointer; font:700 1.25cqw/1 "Poppins",sans-serif; color:var(--navy); background:#eef1e6;
+    border:.16cqw solid var(--navy); border-radius:99px; padding:.55cqw 1.15cqw}
+  .w8ctl button:hover{background:#e3f0c4}
+  .w8ctl button.on{background:var(--green); border-color:var(--green); color:#26301a}
+  .sheet .w8ctl{display:none}
+  .w8d .wn{fill:#fff; stroke:#4c5e88; stroke-width:2.5; transition:fill .25s,stroke .25s}
+  .w8d .wn.wb{fill:#eef1e6}
+  .w8d .wn.wo{fill:#e3f0c4; stroke:#7d9c31}
+  .w8d .wn.won{fill:#fff0b8; stroke:#b8860b}
+  .w8d .wn.wo.won{fill:#bfe07a; stroke:#5f7d1c}
+  .w8d .wn.wstop{fill:#fde0dc; stroke:#c8301f}
+  .w8d .wn.wdim{opacity:.4; stroke-dasharray:6 5}
+  .w8d .wa{fill:none; stroke:#4c5e88; stroke-width:2.5; transition:stroke .25s,stroke-width .25s}
+  .w8d .wa.wlit{stroke:#f0a500; stroke-width:5}
+  .w8d .wtok{fill:#ffc83d; stroke:#3b4771; stroke-width:3}
+  .w8d .wtokglow{fill:#ffc83d; opacity:.35}
+  .w8d text{font-family:"Poppins",sans-serif; text-align:left}
+  .w8d .wmono,.w8d .wcode,.w8d .wbig,.w8d .wot,.w8d .wtag,.w8d .wkeyt{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace; font-weight:700;
+    font-variant-ligatures:none; font-feature-settings:"liga" 0,"calt" 0}
+  .w8d .wmono{font-size:15px; fill:#3b4771; text-anchor:middle}
+  .w8d .wlbl{font-weight:700; font-size:15px; fill:#3d4457; text-anchor:middle}
+  .w8d .wcap{font-weight:600; font-size:12px; fill:#6b7385; letter-spacing:.04em}
+  .w8d .wyes,.w8d .wno{font-weight:700; font-size:15px; opacity:.35; transition:opacity .2s; transform-box:fill-box; transform-origin:center}
+  .w8d .wyes{fill:#7d9c31}
+  .w8d .wno{fill:#e07a1f}
+  .w8d .whit{opacity:1}
+  .w8d .wcode{font-size:16px; fill:#e6e6ea}
+  .w8d .wc-kw{fill:#c792ea} .w8d .wc-var{fill:#80cbc4} .w8d .wc-str{fill:#a5e844}
+  .w8d .wc-nm{fill:#f78c6c} .w8d .wc-fn{fill:#82aaff} .w8d .wc-com{fill:#e8a05a} .w8d .wc-p{fill:#e6e6ea}
+  .w8d .wdimline{opacity:.35}
+  .w8d .whl{fill:rgba(172,202,81,0); transition:fill .2s}
+  .w8d .whl.won{fill:rgba(172,202,81,.34)}
+  .w8d .wbig{font-size:22px; fill:#3b4771}
+  .w8d .wval{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace; font-weight:700; font-size:22px; fill:#3b4771; text-anchor:middle;
+    transform-box:fill-box; transform-origin:center}
+  .w8d .wot{font-size:14px; fill:#e6e6ea}
+  .w8d .wpop{transform-box:fill-box; transform-origin:center}
+  .w8d .wfade{opacity:0; transition:opacity .35s}
+  .w8d .wfade.wshow{opacity:1}
+  .w8d .wrowt{font-weight:700; font-size:15px; fill:#6b7385}
+  .w8d .wtag{font-size:18px}
+  .w8d .wkey{fill:#fff; stroke:#3b4771; stroke-width:2.5}
+  .w8d .wkeyt{font-size:15px; fill:#3b4771; text-anchor:middle}
+  .w8inp{position:absolute; left:22%; top:62.2%; width:13.3%; height:8.8%; box-sizing:border-box; border:0; outline:0; padding:0;
+    background:transparent; text-align:center; z-index:2; border-radius:.7cqw; caret-color:#f0a500;
+    font:700 1.96cqw "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace; font-variant-ligatures:none; color:#3b4771}
+  .w8inp::placeholder{color:#b4bac8; font-size:1.7cqw; font-weight:600}
+  .w8inp:disabled{opacity:1; -webkit-text-fill-color:#3b4771; background:transparent; box-shadow:none}
+  .w8d .wcell{transition:stroke .2s, stroke-width .2s}
+  .w8d .wcell.wwait{stroke:#f0a500; stroke-width:3.2}
+
+  /* botao para sair de "Ver tudo" */
+  .backbtn{display:none}
+  body.printing .backbtn{display:flex; align-items:center; gap:8px; position:fixed; top:14px; left:14px; z-index:60; cursor:pointer;
+    font:700 15px/1 "Poppins",sans-serif; color:#3b4771; background:#fff; border:2px solid #4c5e88; border-radius:99px; padding:10px 18px; box-shadow:0 4px 14px rgba(0,0,0,.15)}
+  body.printing .backbtn:hover{background:#eef1e6}
+  @media print{ .backbtn{display:none !important} }
+</style>
+
+</head>
+<body>
+<button id="backBtn" class="backbtn" type="button" data-pt="&#8592; Voltar aos slides" data-en="&#8592; Back to slides">&#8592; Back to slides</button>
+<div class="wrap">
+  <div class="stage" id="stage">
+
+    <section class="slide on" data-note-pt="Boas-vindas (3 min). Plano (~85 min): ~6 min de aquecimento com or/and, ~10 min para perceber porque precisamos do while, ~20 min de while com a palavra-passe (2 esquemas animados), ~15 min com o contador (esquema + exercício), ~8 min de ciclo infinito e detetive, e ~25 min de atividade final: o cofre. Hoje cada um trabalha no seu computador. Os esquemas animados têm 3 botões (pausa, passo-a-passo e repetir): usa-os para parar e pedir previsões. Aviso: um ciclo infinito no botão Correr bloqueia o Python do navegador; se acontecer, é só recarregar a página (F5)." data-note-en="Welcome (3 min). Plan (~85 min): ~6 min or/and warm-up, ~10 min on why we need while, ~20 min of while with the password (2 animated diagrams), ~15 min on the counter (diagram + exercise), ~8 min of infinite loop and detective, and ~25 min final activity: the vault. Today everyone works on their own computer. The animated diagrams have 3 buttons (pause, step-by-step and replay): use them to stop and ask for predictions. Warning: an infinite loop on the Run button freezes the browser Python; if it happens, just reload the page (F5).">
+      <div class="blobs"><i></i><i></i></div>
+      <div class="brand">Code CREATORS<br>Python</div>
+      <h1>Advanced Programming</h1>
+      <p class="sub" data-pt="Aula 8 &#183; while" data-en="Lesson 8 &#183; while">Lesson 8 &#183; while</p>
+    </section>
+
+
+
+    <section class="slide" id="recap" data-note-pt="2 min. Os 4 tipos de coisas, sempre à mão no ícone ☰ (canto superior esquerdo) ou na tecla R. Hoje vamos juntar mais uma ideia: repetir coisas." data-note-en="2 min. The 4 kinds of things, always one click away with the ☰ icon (top left) or the R key. Today we add one more idea: repeating things.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <h2 data-pt="Os 4 tipos de coisas" data-en="The 4 kinds of things">The 4 kinds of things</h2>
+      <div class="steps">
+        <div class="step" style="border-left-color:var(--fn)"><b data-pt="Funções" data-en="Functions">Functions</b><span data-pt="palavras que o Python já conhece e que fazem algo<br><code>print</code> <code>input</code> <code>int</code> <code>float</code>" data-en="words Python already knows that do something<br><code>print</code> <code>input</code> <code>int</code> <code>float</code>">words Python already knows that do something<br><code>print</code> <code>input</code> <code>int</code> <code>float</code></span></div>
+        <div class="step" style="border-left-color:var(--var)"><b data-pt="Variáveis" data-en="Variables">Variables</b><span data-pt="uma caixa com nome<br><code>name</code> <code>age</code>" data-en="a box with a name<br><code>name</code> <code>age</code>">a box with a name<br><code>name</code> <code>age</code></span></div>
+        <div class="step" style="border-left-color:var(--str)"><b>Strings</b><span data-pt="texto entre aspas<br><code>&quot;Hello&quot;</code> <code>&quot;11&quot;</code> <code>f&quot;Hi {name}&quot;</code>" data-en="text inside quotes<br><code>&quot;Hello&quot;</code> <code>&quot;11&quot;</code> <code>f&quot;Hi {name}&quot;</code>">text inside quotes<br><code>"Hello"</code> <code>"11"</code> <code>f"Hi {name}"</code></span></div>
+        <div class="step" style="border-left-color:var(--numc)"><b data-pt="Números" data-en="Numbers">Numbers</b><span data-pt="sem aspas, fazem contas<br><code>11</code> <code>3.5</code>" data-en="no quotes, they do maths<br><code>11</code> <code>3.5</code>">no quotes, they do maths<br><code>11</code> <code>3.5</code></span></div>
+      </div>
+    </section>
+
+
+
+    <section class="slide" data-timer="3" data-note-pt="3 min. Aquecimento com o que aprendemos na aula passada: or e and. Adivinhar antes de correr. Lembra: and precisa dos DOIS lados True, or precisa só de UM." data-note-en="3 min. Warm-up with last lesson: or and and. Guess before running. Remind them: and needs BOTH sides True, or needs just ONE.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <p class="tag" data-pt="Exercício" data-en="Exercise">Exercise</p>
+      <h2 data-pt="True ou False?" data-en="True or False?">True or False?</h2>
+      <div class="code sm"><span class="vr">age</span> = <span class="nm">12</span>
+<span class="vr">height</span> = <span class="nm">1.35</span>
+
+<span class="fn">print</span>(<span class="vr">age</span> &gt;= <span class="nm">10</span> <span class="kw">and</span> <span class="vr">height</span> &gt;= <span class="nm">1.40</span>)
+<span class="fn">print</span>(<span class="vr">age</span> &gt;= <span class="nm">10</span> <span class="kw">or</span> <span class="vr">height</span> &gt;= <span class="nm">1.40</span>)
+<span class="fn">print</span>(<span class="vr">age</span> &lt; <span class="nm">5</span> <span class="kw">or</span> <span class="vr">age</span> &gt; <span class="nm">65</span>)
+<span class="fn">print</span>(<span class="vr">age</span> == <span class="nm">12</span> <span class="kw">and</span> <span class="vr">height</span> == <span class="nm">1.35</span>)</div>
+    </section>
+
+
+
+    <section class="slide" data-note-pt="2 min. Linha 1: 12 &gt;= 10 é True mas 1.35 &gt;= 1.40 é False, e o and precisa dos dois: False. Linha 2: com or chega um: True. Linha 3: os dois lados são False: False. Linha 4: os dois são True: True." data-note-en="2 min. Line 1: 12 &gt;= 10 is True but 1.35 &gt;= 1.40 is False, and and needs both: False. Line 2: with or one is enough: True. Line 3: both sides are False: False. Line 4: both are True: True.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <p class="tag" style="align-self:flex-start;text-align:left" data-pt="Solução" data-en="Solution">Solution</p>
+      <div class="out"><b>Output:</b>
+False
+True
+False
+True</div>
+      <p class="meaning" data-pt="<em>and</em> precisa dos dois True &#183; <em>or</em> precisa de um" data-en="<em>and</em> needs both True &#183; <em>or</em> needs one"><em>and</em> needs both True &#183; <em>or</em> needs one</p>
+    </section>
+
+
+
+    <section class="slide" data-note-pt="4 min. Começa a matéria nova. Se a pessoa errar a palavra-passe, só voltamos a perguntar uma vez. Para perguntar uma terceira vez era preciso mais um if dentro do else, e mais outro... Pergunta: 'E se quisermos perguntar até acertar? Quantos if precisávamos?' Deixa-os imaginar uma solução antes de avançares." data-note-en="4 min. The new material starts. If the person gets the password wrong, we only ask once more. To ask a third time we would need one more if inside the else, and another... Ask: 'What if we want to keep asking until it is right? How many if would we need?' Let them imagine a solution before you move on.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <h2 data-pt="A palavra-passe... outra vez" data-en="The password... again">The password... again</h2>
+      <div class="code sm"><span class="vr">password</span> = <span class="fn">input</span>(<span class="str">"Password? "</span>)
+
+<span class="kw">if</span> <span class="vr">password</span> == <span class="str">"python"</span>:
+    <span class="fn">print</span>(<span class="str">"Welcome!"</span>)
+<span class="kw">else</span>:
+    <span class="vr">password</span> = <span class="fn">input</span>(<span class="str">"Try again: "</span>)
+    <span class="kw">if</span> <span class="vr">password</span> == <span class="str">"python"</span>:
+        <span class="fn">print</span>(<span class="str">"Welcome!"</span>)
+    <span class="kw">else</span>:
+        <span class="vr">password</span> = <span class="fn">input</span>(<span class="str">"Try again: "</span>)
+        <span class="com"># ...and again... and again...</span></div>
+      <p class="meaning" data-pt="e se errar 10 vezes? precisamos de <em>repetir</em> até acertar" data-en="what if they get it wrong 10 times? we need to <em>repeat</em> until it is right">what if they get it wrong 10 times? we need to <em>repeat</em> until it is right</p>
+    </section>
+
+
+
+
+
+
+    <section class="slide" data-note-pt="5 min. A palavra nova: while. Corre com abc, 123 e python (três tentativas) e depois com python logo à primeira: o Wrong! nem aparece, porque a pergunta dá False logo e o ciclo é saltado. Repara que o segundo input está DENTRO do ciclo (com indentação) e o primeiro está fora, antes do while." data-note-en="5 min. The new word: while. Run it with abc, 123 and python (three tries), then with python straight away: Wrong! never shows, because the question is False at once and the loop is skipped. Note that the second input is INSIDE the loop (indented) and the first one is outside, before the while.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <p class="eyebrow" data-pt="Novo" data-en="New">New</p>
+      <p class="kw2">while</p>
+      <div class="code"><span class="vr">password</span> = <span class="fn">input</span>(<span class="str">"Password? "</span>)
+
+<span class="kw">while</span> <span class="vr">password</span> != <span class="str">"python"</span>:
+    <span class="fn">print</span>(<span class="str">"Wrong!"</span>)
+    <span class="vr">password</span> = <span class="fn">input</span>(<span class="str">"Try again: "</span>)
+
+<span class="fn">print</span>(<span class="str">"Welcome!"</span>)</div>
+      <p class="meaning" data-pt="<em>while</em> &#8594; repete as linhas com indentação <em>enquanto</em> a condição for True" data-en="<em>while</em> &#8594; repeats the indented lines <em>for as long as</em> the condition is True"><em>while</em> &#8594; repeats the indented lines <em>for as long as</em> the condition is True</p>
+    </section>
+
+
+
+    <section class="slide" data-note-pt="4 min. Os dois fluxogramas lado a lado, a andar sozinhos: o if passa uma vez e acabou; o while, depois de fazer o corpo, volta à pergunta, até dar False. ANTES de carregar em Repetir, pede previsões: 'quantas vezes vai correr o corpo no while?'. Botões: ❚❚ pausa, Passo (avança um passo de cada vez) e ↻ repetir." data-note-en="4 min. The two flowcharts side by side, moving on their own: the if goes through once and that is it; the while, after the body, goes back to the question, until it is False. BEFORE pressing replay, ask for predictions: 'how many times will the body run in the while?'. Buttons: ❚❚ pause, Step (moves one step at a time) and ↻ replay.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <h2 data-pt="if vs while" data-en="if vs while">if vs while</h2>
+      <div class="w8d w8s1">
+        <svg id="w8s1" viewBox="0 0 900 412" role="img" aria-label="if versus while flowchart"></svg>
+        <div class="w8ctl"><button type="button" class="w8pp" title="Pause / Play">&#10074;&#10074;</button><button type="button" class="w8st" data-pt="Passo &#9656;" data-en="Step &#9656;">Step &#9656;</button><button type="button" class="w8rp" title="Replay">&#8635;</button></div>
+      </div>
+      <p class="meaning" data-pt="o <em>if</em> passa uma vez &#183; o <em>while</em> volta atrás à pergunta" data-en="<em>if</em> goes through once &#183; <em>while</em> goes back to the question">the <em>if</em> goes through once &#183; <em>while</em> goes back to the question</p>
+    </section>
+
+
+
+    <section class="slide" data-note-pt="5 min. Usa o Passo: em cada volta o Python troca a variável pelo valor que lá está (no losango) e faz a pergunta. Com abc e 123 dá True e continua a pedir; com python dá False e sai para a direita. Pergunta: 'O que mudou entre as voltas?' (o valor da palavra-passe). Depois são os alunos que escrevem: clica na caixa password (já vem selecionada), escreve uma palavra-passe e carrega em Enter, e a bolinha corre o ciclo com o que escreveram (a palavra certa é python). Se acertarem logo à primeira, o ciclo nem corre. Enquanto a caixa está vazia, as setas continuam a mudar de slide. ↻ recomeça." data-note-en="5 min. Use Step: in each lap Python swaps the variable for the value that is in it (in the diamond) and asks the question. With abc and 123 it is True and keeps asking; with python it is False and exits to the right. Ask: 'What changed between laps?' (the value of password). Then the students take over: click the password box (it comes selected), type a password and press Enter, and the ball runs the loop with what they typed (the right word is python). If they get it right first time, the loop does not even run. While the box is empty the arrow keys still change slide. ↻ starts over.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <h2 data-pt="O ciclo da palavra-passe" data-en="The password loop">The password loop</h2>
+      <div class="w8d">
+        <svg id="w8s2" viewBox="0 0 900 350" role="img" aria-label="password while loop flowchart"></svg>
+        <div class="w8ctl"><button type="button" class="w8pp" title="Pause / Play">&#10074;&#10074;</button><button type="button" class="w8st" data-pt="Passo &#9656;" data-en="Step &#9656;">Step &#9656;</button><button type="button" class="w8rp" title="Replay">&#8635;</button></div>
+      </div>
+      <p class="meaning" data-pt="escreve na caixa <em>password</em> &#183; <em>True</em> repete, <em>False</em> sai" data-en="type in the <em>password</em> box &#183; <em>True</em> repeats, <em>False</em> leaves">type in the <em>password</em> box &#183; <em>True</em> repeats, <em>False</em> leaves</p>
+    </section>
+
+
+
+    <section class="slide" data-note-pt="3 min. As regras do while. A 4 é a mais importante: se nada lá dentro mudar a resposta, o ciclo nunca acaba. A 5 explica porque o primeiro input fica antes do while: a variável tem de existir antes da primeira pergunta. A 6: só as linhas com indentação se repetem." data-note-en="3 min. The while rules. Rule 4 is the most important: if nothing inside changes the answer, the loop never ends. Rule 5 explains why the first input sits before the while: the variable has to exist before the first question. Rule 6: only the indented lines repeat.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <h2 data-pt="As regras do while" data-en="The while rules">The while rules</h2>
+      <div class="rules2">
+        <div><span class="n">1</span><p data-pt="Como o if: a condição é <b>True ou False</b>" data-en="Like if: the condition is <b>True or False</b>">Like if: the condition is <b>True or False</b></p></div>
+        <div><span class="n">2</span><p data-pt="<b>True</b> &#8594; corre as linhas com indentação e <b>volta</b> à pergunta" data-en="<b>True</b> &#8594; runs the indented lines and <b>goes back</b> to the question"><b>True</b> &#8594; runs the indented lines and <b>goes back</b> to the question</p></div>
+        <div><span class="n">3</span><p data-pt="<b>False</b> &#8594; salta o ciclo e continua <b>por baixo</b>" data-en="<b>False</b> &#8594; skips the loop and carries on <b>below</b>"><b>False</b> &#8594; skips the loop and carries on <b>below</b></p></div>
+        <div><span class="n">4</span><p data-pt="Algo lá dentro tem de <b>mudar a resposta</b>, senão nunca acaba" data-en="Something inside must <b>change the answer</b>, or it never ends">Something inside must <b>change the answer</b>, or it never ends</p></div>
+        <div><span class="n">5</span><p data-pt="Cria a variável <b>antes</b> do while: <tt>password = input(...)</tt>" data-en="Create the variable <b>before</b> the while: <tt>password = input(...)</tt>">Create the variable <b>before</b> the while: <tt>password = input(...)</tt></p></div>
+        <div><span class="n">6</span><p data-pt="Só as linhas com <b>indentação</b> se repetem" data-en="Only the <b>indented</b> lines repeat">Only the <b>indented</b> lines repeat</p></div>
+      </div>
+    </section>
+
+
+
+    <section class="slide" data-note-pt="4 min. Contar com o while. Corre e vê 1, 2, 3 e Done!. Pergunta: porque é que pára no 3? (porque 4 &lt;= 3 é False). O que acontece se mudarmos para n &lt;= 5? E se começarmos em n = 10? (o ciclo nem corre)." data-note-en="4 min. Counting with while. Run it and see 1, 2, 3 and Done!. Ask: why does it stop at 3? (because 4 &lt;= 3 is False). What happens if we change it to n &lt;= 5? And if we start at n = 10? (the loop does not even run).">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <h2 data-pt="Contar com o while" data-en="Counting with while">Counting with while</h2>
+      <div class="code sm"><span class="vr">n</span> = <span class="nm">1</span>
+<span class="kw">while</span> <span class="vr">n</span> &lt;= <span class="nm">3</span>:
+    <span class="fn">print</span>(<span class="vr">n</span>)
+    <span class="vr">n</span> = <span class="vr">n</span> + <span class="nm">1</span>
+<span class="fn">print</span>(<span class="str">"Done!"</span>)</div>
+      <div class="out"><b>Output:</b>
+1
+2
+3
+Done!</div>
+      <p class="meaning" data-pt="o <em>n = n + 1</em> é o que faz o ciclo acabar" data-en="<em>n = n + 1</em> is what makes the loop end">the <em>n = n + 1</em> is what makes the loop end</p>
+    </section>
+
+
+
+    <section class="slide" data-note-pt="5 min. Passo-a-passo: acompanha o n volta a volta. Pausa na volta 2 e pergunta: 'Quanto vale o n agora? Na próxima pergunta dá True ou False?' A linha n = n + 1 é o que vai levando o n até ao fim, é o que faz o ciclo acabar. Repara que a linha do código acende ao mesmo tempo que a bolinha passa." data-note-en="5 min. Step by step: follow n lap by lap. Pause on lap 2 and ask: 'What is n now? On the next question, True or False?' The n = n + 1 line is what carries n to the end, it is what makes the loop finish. Note that the code line lights up while the ball passes.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <h2 data-pt="Segue o n" data-en="Follow the n">Follow the n</h2>
+      <div class="w8d">
+        <svg id="w8s3" viewBox="0 0 900 350" role="img" aria-label="counter while loop flowchart"></svg>
+        <div class="w8ctl"><button type="button" class="w8pp" title="Pause / Play">&#10074;&#10074;</button><button type="button" class="w8st" data-pt="Passo &#9656;" data-en="Step &#9656;">Step &#9656;</button><button type="button" class="w8rp" title="Replay">&#8635;</button></div>
+      </div>
+      <p class="meaning" data-pt="cada volta: <em>pergunta</em> &#8594; <em>print</em> &#8594; <em>n = n + 1</em> &#8594; volta atrás" data-en="each lap: <em>question</em> &#8594; <em>print</em> &#8594; <em>n = n + 1</em> &#8594; back again">each lap: <em>question</em> &#8594; <em>print</em> &#8594; <em>n = n + 1</em> &#8594; back again</p>
+    </section>
+
+
+
+    <section class="slide" data-timer="3" data-note-pt="3 min. Contagem decrescente. Adivinhar antes de correr. Quem quiser pode desenhar o fluxograma no papel: uma pergunta, uma seta para baixo, e uma seta que volta." data-note-en="3 min. Countdown. Guess before running. Anyone who wants can draw the flowchart on paper: one question, an arrow going down, and an arrow that goes back.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <p class="tag" data-pt="Exercício" data-en="Exercise">Exercise</p>
+      <h2 data-pt="O que aparece no ecrã?" data-en="What shows on the screen?">What shows on the screen?</h2>
+      <div class="code"><span class="vr">n</span> = <span class="nm">3</span>
+<span class="kw">while</span> <span class="vr">n</span> &gt; <span class="nm">0</span>:
+    <span class="fn">print</span>(<span class="vr">n</span>)
+    <span class="vr">n</span> = <span class="vr">n</span> - <span class="nm">1</span>
+<span class="fn">print</span>(<span class="str">"Go!"</span>)</div>
+    </section>
+
+
+
+    <section class="slide" data-note-pt="2 min. 3, 2, 1 e depois Go! O n vai diminuindo até 0 e a pergunta n &gt; 0 dá False. Desafio rápido para quem acabou: contar de 2 em 2 (n = n + 2) ou contar até 10." data-note-en="2 min. 3, 2, 1 and then Go! n goes down to 0 and the question n &gt; 0 becomes False. Quick challenge for early finishers: count in 2s (n = n + 2) or count up to 10.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <p class="tag" style="align-self:flex-start;text-align:left" data-pt="Solução" data-en="Solution">Solution</p>
+      <div class="out"><b>Output:</b>
+3
+2
+1
+Go!</div>
+      <p class="meaning" data-pt="quando <em>n &gt; 0</em> dá False, o ciclo acaba e corre o <em>Go!</em>" data-en="when <em>n &gt; 0</em> gives False, the loop ends and <em>Go!</em> runs">when <em>n &gt; 0</em> gives False, the loop ends and <em>Go!</em> runs</p>
+    </section>
+
+
+
+    <section class="slide" data-note-pt="4 min. O erro mais comum do while: esquecer de mudar a variável. Deixa correr até aparecer o ∞ e pergunta: 'O que é que falta no código?' Para parar um ciclo infinito: Ctrl+C no editor deles (ou o botão Stop). Aviso: no Python do navegador (botão Correr) um ciclo infinito bloqueia a página, é só recarregar com F5. Por isso este código não tem o botão Correr." data-note-en="4 min. The most common while mistake: forgetting to change the variable. Let it run until the ∞ appears and ask: 'What is missing from the code?' To stop an infinite loop: Ctrl+C in their editor (or the Stop button). Warning: in the browser Python (Run button) an infinite loop freezes the page, just reload with F5. That is why this code has no Run button.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <h2 data-pt="Cuidado: ciclo infinito" data-en="Careful: infinite loop">Careful: infinite loop</h2>
+      <div class="w8d">
+        <svg id="w8s4" viewBox="0 0 900 350" role="img" aria-label="infinite loop flowchart"></svg>
+        <div class="w8ctl"><button type="button" class="w8pp" title="Pause / Play">&#10074;&#10074;</button><button type="button" class="w8st" data-pt="Passo &#9656;" data-en="Step &#9656;">Step &#9656;</button><button type="button" class="w8rp" title="Replay">&#8635;</button></div>
+      </div>
+      <p class="meaning" data-pt="nada muda o <em>n</em> &#8594; sempre True &#183; <em>Ctrl + C</em> pára o programa" data-en="nothing changes <em>n</em> &#8594; always True &#183; <em>Ctrl + C</em> stops it">nothing changes <em>n</em> &#8594; always True &#183; <em>Ctrl + C</em> stops it</p>
+    </section>
+
+
+
+    <section class="slide" data-timer="4" data-note-pt="4 min. Detetive. Quatro erros: Input com I maiúsculo (o Python distingue maiúsculas de minúsculas), falta o : a seguir ao while, == em vez de != (o ciclo só correria com a palavra-passe CERTA) e o novo input fora do ciclo (sem indentação, nada lá dentro muda a resposta). O Python só mostra um erro de cada vez." data-note-en="4 min. Detective. Four bugs: Input with a capital I (Python is case-sensitive), a missing : after the while, == instead of != (the loop would only run with the RIGHT password) and the new input outside the loop (not indented, nothing inside changes the answer). Python only shows one error at a time.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <p class="tag" data-pt="Exercício" data-en="Exercise">Exercise</p>
+      <h2 data-pt="Detetive: encontra os 4 erros" data-en="Detective: find the 4 bugs">Detective: find the 4 bugs</h2>
+      <div class="code sm"><span class="vr">password</span> = <span class="fn">Input</span>(<span class="str">"Password? "</span>)
+
+<span class="kw">while</span> <span class="vr">password</span> == <span class="str">"python"</span>
+    <span class="fn">print</span>(<span class="str">"Wrong!"</span>)
+<span class="vr">password</span> = <span class="fn">input</span>(<span class="str">"Try again: "</span>)
+
+<span class="fn">print</span>(<span class="str">"Welcome!"</span>)</div>
+    </section>
+
+
+
+    <section class="slide" data-note-pt="2 min. (1) input com i pequeno; (2) != porque queremos repetir enquanto a palavra-passe estiver ERRADA; (3) os dois pontos no fim do while; (4) o input dentro do ciclo, com indentação, para a palavra-passe poder mudar." data-note-en="2 min. (1) input with a small i; (2) != because we want to repeat while the password is WRONG; (3) the colon at the end of the while; (4) the input inside the loop, indented, so the password can change.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <p class="tag" style="align-self:flex-start;text-align:left" data-pt="Solução" data-en="Solution">Solution</p>
+      <div class="code sm"><span class="vr">password</span> = <span class="fn">input</span>(<span class="str">"Password? "</span>)        <span class="com"># 1. small i</span>
+
+<span class="kw">while</span> <span class="vr">password</span> != <span class="str">"python"</span>:           <span class="com"># 2. !=   3. colon</span>
+    <span class="fn">print</span>(<span class="str">"Wrong!"</span>)
+    <span class="vr">password</span> = <span class="fn">input</span>(<span class="str">"Try again: "</span>)   <span class="com"># 4. inside the loop</span>
+
+<span class="fn">print</span>(<span class="str">"Welcome!"</span>)</div>
+    </section>
+
+
+
+    <section class="slide" data-timer="12" data-note-pt="25 min no total, cada um no seu computador. O temporizador está a 12 min: a meio faz um ponto de situação rápido e depois repõe. Base: o cofre pede a palavra-passe até acertar (a que quiserem). Extra: conta as tentativas (tries = tries + 1) e diz 'You opened it in 3 tries' numa f-string. Boss: adivinhar o número secreto (escolhido por eles, sem random): diz mais alto ou mais baixo com if / elif / else dentro do while e conta as tentativas. Desafio para quem acabar: no máximo 5 tentativas, com and (while guess != secret and tries &lt; 5). Sugere que desenhem o fluxograma no papel primeiro." data-note-en="25 min in total, each on their own computer. The timer is set to 12 min: do a quick check-in halfway and then reset it. Base: the vault asks for the password until it is right (any they like). Extra: count the tries (tries = tries + 1) and say 'You opened it in 3 tries' in an f-string. Boss: guess the secret number (chosen by them, no random): say higher or lower with if / elif / else inside the while and count the tries. Challenge for early finishers: at most 5 tries, with and (while guess != secret and tries &lt; 5). Suggest they draw the flowchart on paper first.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <p class="tag" data-pt="Atividade final" data-en="Final Activity">Final Activity</p>
+      <h2 data-pt="O cofre" data-en="The vault">The vault</h2>
+      <div class="steps">
+        <div class="step" style="border-left-color:var(--green)"><b>Base</b><span data-pt="o cofre pede a palavra-passe <b>até acertares</b> e depois diz Welcome" data-en="the vault asks for the password <b>until it is right</b>, then says Welcome">the vault asks for the password <b>until it is right</b>, then says Welcome</span></div>
+        <div class="step" style="border-left-color:#e0b12a"><b>Extra</b><span data-pt="<b>conta as tentativas</b> e diz quantas foram numa <b>f-string</b>" data-en="<b>count the tries</b> and say how many it took in an <b>f-string</b>">count the tries and say how many it took in an f-string</span></div>
+        <div class="step" style="border-left-color:#e07a1f"><b>Boss</b><span data-pt="<b>adivinha o número secreto</b>: diz mais alto ou mais baixo com if / elif / else" data-en="<b>guess the secret number</b>: say higher or lower with if / elif / else"><b>guess the secret number</b>: say higher or lower with if / elif / else</span></div>
+      </div>
+      <p class="rules" data-pt="<b>Dica:</b> desenha primeiro o fluxograma &#183; ecrã cheio de texto? <b>Ctrl + C</b>" data-en="<b>Tip:</b> draw the flowchart first &#183; screen full of text? <b>Ctrl + C</b>"><b>Tip:</b> draw the flowchart first &#183; screen full of text? <b>Ctrl + C</b></p>
+    </section>
+
+    <section class="slide" data-note-pt="4 min. Cada um mostra o seu cofre e os colegas tentam abri-lo (ou adivinhar o número). Pede a quem tiver um ciclo infinito acidental para o mostrar: é uma boa forma de ver o Ctrl + C a funcionar. Depois, mostra as 3 soluções (Base, Extra e Boss) nos slides seguintes." data-note-en="4 min. Each student shows their vault and classmates try to open it (or guess the number). Ask anyone who got an accidental infinite loop to show it: it is a nice way to see Ctrl + C at work. Then show the 3 solutions (Base, Extra and Boss) on the next slides.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <p class="big-green" data-pt="Apresentações" data-en="Presentations">Presentations</p>
+    </section>
+
+    <section class="slide" data-note-pt="1 min. Resolução do nível Base (a palavra-passe pode ser qualquer uma). A ideia toda: pergunta uma vez antes do ciclo, e dentro do ciclo pergunta outra vez, para a palavra-passe poder mudar. Sem a segunda pergunta seria um ciclo infinito." data-note-en="1 min. Solution for the Base level (the password can be anything). The whole idea: ask once before the loop, and ask again inside the loop so the password can change. Without the second ask it would be an infinite loop.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <p class="tag" style="align-self:flex-start;text-align:left" data-pt="Solução · Base" data-en="Solution · Base">Solution · Base</p>
+      <div class="code sm"><span class="vr">password</span> = <span class="fn">input</span>(<span class="str">"Password? "</span>)
+
+<span class="kw">while</span> <span class="vr">password</span> != <span class="str">"sesame"</span>:
+    <span class="fn">print</span>(<span class="str">"Wrong!"</span>)
+    <span class="vr">password</span> = <span class="fn">input</span>(<span class="str">"Try again: "</span>)
+
+<span class="fn">print</span>(<span class="str">"Welcome! The vault is open."</span>)</div>
+      <p class="why" data-pt="Pergunta <b>antes</b> do ciclo e <b>outra vez dentro</b>: assim a palavra-passe pode mudar." data-en="Ask <b>before</b> the loop and <b>again inside</b> it: that is how the password can change.">Ask <b>before</b> the loop and <b>again inside</b> it: that is how the password can change.</p>
+    </section>
+    <section class="slide" data-note-pt="2 min. Resolução do nível Extra. tries começa em 1 porque a primeira pergunta já conta como uma tentativa; dentro do ciclo, cada nova pergunta soma 1 com tries = tries + 1. Se alguém começou em 0, também funciona se somar 1 antes da primeira pergunta: o importante é a conta bater certo (abre à primeira = 1 tentativa). A f-string mete o número no texto com chavetas." data-note-en="2 min. Solution for the Extra level. tries starts at 1 because the first ask already counts as one try; inside the loop, every new ask adds 1 with tries = tries + 1. If someone started at 0 that also works as long as the count comes out right (opens first time = 1 try). The f-string puts the number in the text with curly brackets.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <p class="tag" style="align-self:flex-start;text-align:left" data-pt="Solução · Extra" data-en="Solution · Extra">Solution · Extra</p>
+      <div class="code sm"><span class="vr">tries</span> = <span class="nm">1</span>                                     <span class="com"># the first try already counts</span>
+<span class="vr">password</span> = <span class="fn">input</span>(<span class="str">"Password? "</span>)
+
+<span class="kw">while</span> <span class="vr">password</span> != <span class="str">"sesame"</span>:
+    <span class="vr">password</span> = <span class="fn">input</span>(<span class="str">"Try again: "</span>)
+    <span class="vr">tries</span> = <span class="vr">tries</span> + <span class="nm">1</span>                         <span class="com"># +1 every new try</span>
+
+<span class="fn">print</span>(<span class="str">f"You opened it in {tries} tries"</span>)</div>
+      <p class="why" data-pt="O contador <b>muda dentro do ciclo</b>, uma vez por cada nova tentativa." data-en="The counter <b>changes inside the loop</b>, once for every new try.">The counter <b>changes inside the loop</b>, once for every new try.</p>
+    </section>
+    <section class="slide" data-note-pt="2 min. Resolução do nível Boss (o número secreto é 7, mas pode ser qualquer um). O while corre enquanto guess != secret, por isso dentro do ciclo já sabemos que são diferentes: basta if (menor) e elif (maior), não é preciso else. int(input(...)) transforma o texto em número. Desafio para quem acabou: no máximo 5 tentativas com while guess != secret and tries &lt; 5." data-note-en="2 min. Solution for the Boss level (the secret number is 7, but it can be anything). The while runs as long as guess != secret, so inside the loop we already know they are different: if (smaller) and elif (bigger) are enough, no else needed. int(input(...)) turns the text into a number. Challenge for early finishers: at most 5 tries with while guess != secret and tries &lt; 5.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <p class="tag" style="align-self:flex-start;text-align:left" data-pt="Solução · Boss" data-en="Solution · Boss">Solution · Boss</p>
+      <div class="code sm" style="font-size:1.3cqw;line-height:1.5"><span class="vr">secret</span> = <span class="nm">7</span>
+<span class="vr">tries</span> = <span class="nm">1</span>
+<span class="vr">guess</span> = <span class="fn">int</span>(<span class="fn">input</span>(<span class="str">"Guess: "</span>))
+
+<span class="kw">while</span> <span class="vr">guess</span> != <span class="vr">secret</span>:
+    <span class="kw">if</span> <span class="vr">guess</span> &lt; <span class="vr">secret</span>:
+        <span class="fn">print</span>(<span class="str">"Higher!"</span>)
+    <span class="kw">elif</span> <span class="vr">guess</span> &gt; <span class="vr">secret</span>:
+        <span class="fn">print</span>(<span class="str">"Lower!"</span>)
+    <span class="vr">guess</span> = <span class="fn">int</span>(<span class="fn">input</span>(<span class="str">"Guess: "</span>))
+    <span class="vr">tries</span> = <span class="vr">tries</span> + <span class="nm">1</span>
+
+<span class="fn">print</span>(<span class="str">f"Got it in {tries} tries!"</span>)</div>
+      <p class="why" data-pt="Dentro do ciclo já são diferentes: basta <b>if</b> e <b>elif</b>, sem else." data-en="Inside the loop they are already different: <b>if</b> and <b>elif</b> are enough, no else.">Inside the loop they are already different: <b>if</b> and <b>elif</b> are enough, no else.</p>
+    </section>
+    <section class="slide" data-note-pt="Fecho (1 min). Recapitula: o while repete enquanto a pergunta der True; algo lá dentro tem de mudar a resposta; Ctrl + C pára um ciclo infinito. Próxima aula: a combinar." data-note-en="Wrap up (1 min). Recap: while repeats as long as the question is True; something inside must change the answer; Ctrl + C stops an infinite loop. Next lesson: to be decided.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <h1 data-pt="Obrigado!" data-en="Thank you!">Thank you!</h1>
+    </section>
+
+
+  </div>
+
+  <div class="notes" id="notesBox">
+    <h3 data-pt="Guião do professor" data-en="Teacher's script">Teacher's script</h3>
+    <p id="noteText"></p>
+  </div>
+
+  <p class="hint">
+    <kbd>←</kbd> <kbd>→</kbd> <span data-pt="mudar de slide (só as setas)" data-en="change slide (arrows only)">mudar de slide (só as setas)</span> ·
+    <kbd>Esc</kbd> <span data-pt="fechar o Python / o resumo" data-en="close Python / the summary">fechar o Python / o resumo</span> ·
+    <kbd>N</kbd> <span data-pt="guião" data-en="notes">guião</span> ·
+    <kbd>P</kbd> <span data-pt="ver tudo para imprimir" data-en="print view">ver tudo para imprimir</span> ·
+    <kbd>F</kbd> <span data-pt="ecrã inteiro" data-en="fullscreen">ecrã inteiro</span> ·
+    <kbd>T</kbd> <span data-pt="temporizador" data-en="timer">temporizador</span> ·
+    <kbd>R</kbd> <span data-pt="&#9776; os 4 tipos" data-en="&#9776; the 4 kinds">&#9776; os 4 tipos</span> ·
+    <span data-pt="&#9654; Correr abre o Python ao vivo (precisa de internet)" data-en="&#9654; Run opens live Python (needs internet)">&#9654; Correr abre o Python ao vivo (precisa de internet)</span>
+  </p>
+
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<div class="progress" id="progress" style="width:0"></div>
+
+<div class="bar">
+  <button id="prev" type="button" aria-label="Anterior">‹</button>
+  <button id="next" type="button" aria-label="Seguinte">›</button>
+  <span class="count" id="count">1 / 22</span>
+  <span class="spacer"></span>
+  <button id="lang" type="button">EN</button>
+  <button id="notesBtn" type="button" aria-pressed="true" data-pt="Guião" data-en="Script">Guião</button>
+  <button id="printBtn" type="button" aria-pressed="false" data-pt="Ver tudo" data-en="All slides">Ver tudo</button>
+  <button id="fs" type="button" data-pt="Ecrã inteiro" data-en="Fullscreen">Ecrã inteiro</button>
+</div>
+
+<script>
+/* ---------- Python ao vivo + temporizador ---------- */
+(function(){
+  var stage = document.getElementById('stage');
+  var PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+
+  /* --- botao Run em cada bloco de codigo --- */
+  document.querySelectorAll('#stage .slide .code').forEach(function(code){
+    if (code.closest('.pair') || code.classList.contains('norun')) return;
+    var box = document.createElement('span'); box.className = 'codebox';
+    code.parentNode.insertBefore(box, code); box.appendChild(code);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'runbtn';
+    b.setAttribute('data-pt', '&#9654; Correr'); b.setAttribute('data-en', '&#9654; Run'); b.innerHTML = '&#9654; Run';
+    b.addEventListener('click', function(e){ e.stopPropagation(); openLive(code.textContent); });
+    box.appendChild(b);
+  });
+
+  /* --- painel do editor --- */
+  var live = document.createElement('div'); live.className = 'live';
+  live.innerHTML =
+    '<div class="top"><span class="title">Python</span><span class="status"></span>' +
+    '<button type="button" class="go" data-pt="&#9654; Correr" data-en="&#9654; Run">&#9654; Run</button>' +
+    '<button type="button" class="reset" data-pt="Repor" data-en="Reset">Reset</button>' +
+    '<button type="button" class="close" data-pt="Fechar &#10005;" data-en="Close &#10005;">Close &#10005;</button></div>' +
+    '<textarea spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>' +
+    '<div class="console"></div>';
+  stage.appendChild(live);
+  var ta = live.querySelector('textarea'), con = live.querySelector('.console'),
+      goBtn = live.querySelector('.go'), status = live.querySelector('.status');
+  var original = '', py = null, loading = null, running = false;
+  ['click','mousedown'].forEach(function(ev){ live.addEventListener(ev, function(e){ e.stopPropagation(); }); });
+
+  function pt(){ return document.getElementById('lang').textContent === 'EN'; } /* botao mostra EN quando a lingua e PT */
+  function T(p, e){ return pt() ? p : e; }
+
+  function openLive(src){
+    original = src; ta.value = src; con.innerHTML = '';
+    hint(T('Carrega em Correr (ou Ctrl+Enter) para correr o código.', 'Press Run (or Ctrl+Enter) to run the code.'));
+    live.classList.add('on'); ta.focus(); ta.setSelectionRange(0, 0); ta.scrollLeft = 0; ta.scrollTop = 0; boot();
+  }
+  var pendingStop = null;
+  function closeLive(){ live.classList.remove('on'); if (pendingStop){ var s = pendingStop; pendingStop = null; s(); } }
+  document.addEventListener('closelive', closeLive);
+  document.addEventListener('slidechange', closeLive);
+  live.querySelector('.close').onclick = closeLive;
+  live.querySelector('.reset').onclick = function(){ ta.value = original; con.innerHTML = ''; ta.focus(); };
+  goBtn.onclick = run;
+
+  ta.addEventListener('keydown', function(e){
+    if (e.key === 'Tab'){ e.preventDefault();
+      var s = ta.selectionStart; ta.setRangeText('    ', s, ta.selectionEnd, 'end'); }
+    else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); run(); }
+  });
+
+  function boot(){
+    if (py || loading) return loading;
+    status.textContent = T('A carregar o Python… (só da primeira vez)', 'Loading Python… (first time only)');
+    goBtn.disabled = true;
+    loading = new Promise(function(res, rej){
+      var s = document.createElement('script'); s.src = PYODIDE + 'pyodide.js';
+      s.onload = function(){ loadPyodide({indexURL: PYODIDE}).then(res, rej); };
+      s.onerror = rej; document.head.appendChild(s);
+    }).then(function(p){
+      py = p; status.textContent = T('Python pronto', 'Python ready'); goBtn.disabled = false;
+      py.setStdout({batched: function(t){ line(t); }});
+      py.setStderr({batched: function(t){ line(t, 'err'); }});
+    }).catch(function(){
+      loading = null; goBtn.disabled = false;
+      status.textContent = T('Sem internet — não foi possível carregar o Python', 'No internet - could not load Python');
+    });
+    return loading;
+  }
+
+  function line(t, cls){
+    var d = document.createElement('div'); d.className = 'ln' + (cls ? ' ' + cls : '');
+    d.textContent = t; con.appendChild(d); con.scrollTop = con.scrollHeight; return d;
+  }
+  function hint(t){ con.innerHTML = ''; line(t, 'hintx'); }
+
+  /* input() espera pela resposta escrita na consola */
+  function ainput(msg){
+    msg = (msg === undefined || msg === null) ? '' : String(msg);
+    return new Promise(function(resolve, reject){
+      pendingStop = function(){ reject(new Error('stopped')); };
+      var d = document.createElement('div'); d.className = 'ln';
+      d.appendChild(document.createTextNode(msg));
+      var f = document.createElement('input'); f.type = 'text'; f.spellcheck = false;
+      d.appendChild(f); con.appendChild(d); con.scrollTop = con.scrollHeight; f.focus();
+      f.addEventListener('keydown', function(e){
+        e.stopPropagation();
+        if (e.key === 'Enter'){
+          var v = f.value, a = document.createElement('span'); a.className = 'ans'; a.textContent = v;
+          d.replaceChild(a, f); pendingStop = null; resolve(v);
+        }
+      });
+    });
+  }
+
+  function run(){
+    if (running) return;
+    if (!py){ boot(); if (loading) loading.then(function(){ if (py) run(); }); return; }
+    running = true; goBtn.disabled = true; con.innerHTML = '';
+    var src = ta.value.replace(/\binput\s*\(/g, 'await _ainput(');
+    var ns = py.toPy({});
+    ns.set('_ainput', ainput);
+    py.runPythonAsync(src, {globals: ns}).then(function(){
+      line(T('— fim —', '— end —'), 'done');
+    }).catch(function(err){
+      var msg = String(err && err.message || err).trim().split('\n');
+      var last = msg[msg.length - 1];
+      var m = String(err && err.message || '').match(/line (\d+)/g);
+      var where = m ? ' (' + T('linha ', 'line ') + m[m.length - 1].replace('line ', '') + ')' : '';
+      line(last.replace(/_ainput/g, 'input') + where, 'err');
+    }).finally(function(){
+      try { ns.destroy(); } catch(e){}
+      running = false; goBtn.disabled = false;
+    });
+  }
+
+  /* --- temporizador nos exercicios --- */
+  var TIMED = ['Exercise', 'Challenge', 'Final Activity', 'Pair work', 'Experts'];
+  var ctx = null;
+  function beep(){
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      [0, .35, .7].forEach(function(t){
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
+        g.gain.setValueAtTime(.25, ctx.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + t + .3);
+        o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + .3);
+      });
+    } catch(e){}
+  }
+  document.querySelectorAll('#stage .slide').forEach(function(slide){
+    var tag = slide.querySelector('.tag');
+    if (!tag || TIMED.indexOf(tag.getAttribute('data-en')) < 0) return;
+    var total = parseInt(slide.getAttribute('data-timer') || '5', 10) * 60;
+    var left = total, tick = null, warned = false;
+    var el = document.createElement('div'); el.className = 'timer';
+    el.innerHTML = '<span class="t"></span><button type="button" class="minus" title="-30 s / -1 min">&#8722;</button>' +
+      '<button type="button" class="play" title="Start / Pause">&#9654;</button>' +
+      '<button type="button" class="plus" title="+30 s / +1 min">+</button>' +
+      '<button type="button" class="rs" title="Reset">&#8634;</button>';
+    slide.appendChild(el);
+    var t = el.querySelector('.t'), play = el.querySelector('.play');
+    function draw(){
+      var a = Math.abs(left), s = (left < 0 ? '-' : '') + Math.floor(a / 60) + ':' + ('0' + a % 60).slice(-2);
+      t.textContent = s;
+      el.classList.toggle('low', left > 0 && left <= 60);
+      el.classList.toggle('over', left <= 0);
+    }
+    function toggle(){
+      if (tick){ clearInterval(tick); tick = null; el.classList.remove('running'); play.innerHTML = '&#9654;'; return; }
+      el.classList.add('running'); play.innerHTML = '&#10074;&#10074;';
+      tick = setInterval(function(){
+        left--; draw();
+        if (left === 0 && !warned){ warned = true; beep(); }
+      }, 1000);
+    }
+    function reset(){ if (tick) toggle(); left = total; warned = false; draw(); }
+    el.addEventListener('click', function(e){ e.stopPropagation(); });
+    t.onclick = toggle; play.onclick = toggle;
+    el.querySelector('.rs').onclick = reset;
+    el.querySelector('.minus').onclick = function(){ var st = total > 180 ? 60 : 30; if (total > 30){ total -= st; left = Math.max(left - st, 0); if (!tick) left = total; warned = left <= 0; draw(); } };
+    el.querySelector('.plus').onclick = function(){ var st = total >= 180 ? 60 : 30; total += st; left += st; if (!tick) left = total; warned = left <= 0; draw(); };
+    slide._timerToggle = toggle;
+    draw();
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.target.closest && e.target.closest('textarea, input')) return;
+    if (e.key === 't' || e.key === 'T'){
+      var s = document.querySelector('#stage .slide.on');
+      if (s && s._timerToggle) s._timerToggle();
+    }
+  });
+})();
+</script>
+
+<script>
+/* ---------- navegação: só setas (teclado ou ecrã) + resumo dos 4 tipos ---------- */
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('#stage .slide'));
+  var i = 0, lang = 'en', notesOn = true, printing = false;
+  var stage = document.getElementById('stage');
+  var noteText = document.getElementById('noteText');
+  var notesBox = document.getElementById('notesBox');
+  var countEl = document.getElementById('count');
+  var progress = document.getElementById('progress');
+  var sheet = document.getElementById('sheet');
+  var recap = document.getElementById('recap');
+
+  /* --- resumo "o que já aprendemos" (ícone ☰ no canto superior esquerdo) --- */
+  var ov = document.createElement('div'); ov.className = 'recap-ov';
+  var clone = recap.cloneNode(true); clone.removeAttribute('id'); clone.classList.add('on');
+  ov.appendChild(clone); stage.appendChild(ov);
+  var rbtn = document.createElement('button'); rbtn.type = 'button'; rbtn.className = 'recapbtn';
+  rbtn.innerHTML = '&#9776;'; stage.appendChild(rbtn);
+  function recapOpen(){ return ov.classList.contains('on'); }
+  function openRecap(){ ov.classList.add('on'); rbtn.classList.add('on'); }
+  function closeRecap(){ ov.classList.remove('on'); rbtn.classList.remove('on'); }
+  function toggleRecap(){ recapOpen() ? closeRecap() : openRecap(); }
+  rbtn.addEventListener('click', function(){ toggleRecap(); rbtn.blur(); });
+  ov.addEventListener('click', closeRecap);
+
+  /* --- setas no ecrã, dentro do slide (para o ecrã inteiro) --- */
+  ['l','r'].forEach(function(side){
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'navarrow ' + side;
+    b.innerHTML = side === 'l' ? '&#8249;' : '&#8250;';
+    b.addEventListener('click', function(){ go(side === 'l' ? -1 : 1); b.blur(); });
+    stage.appendChild(b);
+  });
+
+  function liveOpen(){ return !!document.querySelector('.live.on'); }
+  function closeLive(){ document.dispatchEvent(new Event('closelive')); }
+
+  function applyLang(){
+    document.querySelectorAll('[data-pt]').forEach(function(el){
+      var v = el.getAttribute('data-' + lang);
+      if (v !== null) el.innerHTML = v;
+    });
+    document.getElementById('lang').textContent = lang === 'pt' ? 'EN' : 'PT';
+    rbtn.title = lang === 'pt' ? 'O que já aprendemos (R)' : 'What we learned (R)';
+    rbtn.setAttribute('aria-label', rbtn.title);
+    show(i);
+    if (printing) buildSheet();
+  }
+  function visible(){
+    var hide = document.body.classList.contains('nobridge');
+    return slides.filter(function(s){ return !(hide && s.classList.contains('bridge-only')); });
+  }
+  function show(n){
+    var L = visible();
+    i = Math.max(0, Math.min(L.length - 1, n));
+    slides.forEach(function(s){ s.classList.remove('on'); });
+    L[i].classList.add('on');
+    countEl.textContent = (i + 1) + ' / ' + L.length;
+    progress.style.width = ((i + 1) / L.length * 100) + '%';
+    noteText.textContent = L[i].getAttribute('data-note-' + lang) || '';
+    closeRecap();
+    rbtn.classList.toggle('hide', recap.classList.contains('on'));
+    document.dispatchEvent(new Event('slidechange'));
+  }
+  /* com o Python ou o resumo abertos, as setas só fecham e voltam ao slide onde estavas */
+  function go(d){
+    if (liveOpen()){ closeLive(); return; }
+    if (recapOpen()){ closeRecap(); return; }
+    show(i + d);
+  }
+  function buildSheet(){
+    sheet.innerHTML = '';
+    visible().forEach(function(s, k){
+      var card = document.createElement('div'); card.className = 'card';
+      var mini = document.createElement('div'); mini.className = 'mini';
+      var c = s.cloneNode(true); c.classList.add('on'); c.removeAttribute('id'); mini.appendChild(c);
+      var note = document.createElement('div'); note.className = 'note';
+      note.innerHTML = '<b>' + (k + 1) + '.</b> ' + (s.getAttribute('data-note-' + lang) || '');
+      card.appendChild(mini); card.appendChild(note); sheet.appendChild(card);
+    });
+  }
+  function blurAfter(btn, fn){ btn.onclick = function(){ fn.call(btn); btn.blur(); }; }
+  blurAfter(document.getElementById('prev'), function(){ go(-1); });
+  blurAfter(document.getElementById('next'), function(){ go(1); });
+  blurAfter(document.getElementById('lang'), function(){ lang = (lang === 'pt') ? 'en' : 'pt'; applyLang(); });
+  blurAfter(document.getElementById('notesBtn'), function(){
+    notesOn = !notesOn; notesBox.hidden = !notesOn;
+    this.setAttribute('aria-pressed', String(notesOn));
+  });
+  blurAfter(document.getElementById('printBtn'), function(){
+    printing = !printing; document.body.classList.toggle('printing', printing);
+    this.setAttribute('aria-pressed', String(printing));
+    if (printing) buildSheet();
+  });
+
+  /* ecrã inteiro: o Esc fica para a aula (fechar Python/resumo) e não tira do ecrã inteiro */
+  function lockEsc(){
+    try { if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['Escape']).catch(function(){}); } catch(e){}
+  }
+  blurAfter(document.getElementById('fs'), function(){
+    if (!document.fullscreenElement){ var p = stage.requestFullscreen && stage.requestFullscreen(); if (p && p.then) p.then(lockEsc); }
+    else { document.exitFullscreen(); }
+  });
+  document.addEventListener('fullscreenchange', function(){
+    if (!document.fullscreenElement){ try { navigator.keyboard && navigator.keyboard.unlock && navigator.keyboard.unlock(); } catch(e){} }
+  });
+
+  window.addEventListener('keydown', function(e){
+    var k = e.key;
+    if (k === 'Escape'){
+      e.preventDefault(); e.stopPropagation();
+      if (liveOpen()) closeLive();
+      else if (recapOpen()) closeRecap();
+      else if (document.fullscreenElement) document.exitFullscreen();
+      return;
+    }
+    if (liveOpen()) return;                       /* no editor: as teclas são para escrever */
+    if (e.target.closest && e.target.closest('textarea, input')) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (k === 'ArrowRight'){ e.preventDefault(); go(1); }
+    else if (k === 'ArrowLeft'){ e.preventDefault(); go(-1); }
+    else if (k === 'r' || k === 'R'){ toggleRecap(); }
+    else if (k === 'n' || k === 'N'){ document.getElementById('notesBtn').click(); }
+    else if (k === 'p' || k === 'P'){ document.getElementById('printBtn').click(); }
+    else if (k === 'f' || k === 'F'){ document.getElementById('fs').click(); }
+    else if (k === ' ' ){ e.preventDefault(); }   /* o espaço não muda de slide */
+  }, true);
+
+  applyLang();
+})();
+</script>
+
+<script>
+/* ---------- Aula 8: esquemas animados do while ---------- */
+(function(){
+  var stage = document.getElementById('stage');
+  var NS = 'http://www.w3.org/2000/svg';
+  var FAST = false;
+  function $(id){ return document.getElementById(id); }
+  function isPT(){ return document.getElementById('lang').textContent === 'EN'; }
+  function Tt(en, pt){ return isPT() ? pt : en; }
+  var raf = function(){ return new Promise(function(r){ requestAnimationFrame(r); }); };
+  function Cancel(){}
+  function chk(S, g){ if (S.gen !== g) throw new Cancel(); }
+  function ease(t){ return t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2; }
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function L(en, pt){ return {en: en, pt: pt === undefined ? en : pt}; }
+  function txt(attrs, o){
+    var d = (o.pt !== o.en) ? ' data-pt="' + esc(o.pt) + '" data-en="' + esc(o.en) + '"' : '';
+    return '<text ' + attrs + d + '>' + esc(o.en) + '</text>';
+  }
+
+  /* ---- motor de animação (por esquema) ---- */
+  async function tick(S, g, ms){
+    chk(S, g);
+    if (FAST) return;
+    var dur = ms, t = 0, last = performance.now();
+    while (t < dur){ await raf(); chk(S, g); var n = performance.now(); if (!S.paused) t += n - last; last = n; }
+  }
+  function release(S){ if (S.release){ var r = S.release; S.release = null; r(); } }
+  async function cp(S, g){
+    chk(S, g); S.cpn++;
+    if (S.stop != null && S.cpn === S.stop){ S.halted = true; await new Promise(function(){}); }
+    if (S.stepMode && !FAST){
+      S.waiting = true; drawCtl(S);
+      await new Promise(function(r){ S.release = r; });
+      S.waiting = false; drawCtl(S); chk(S, g);
+    }
+  }
+  function setTok(tok, x, y){ tok.setAttribute('transform', 'translate(' + x + ',' + y + ')'); tok._x = x; tok._y = y; }
+  async function slide(S, g, tok, x1, y1, ms){
+    var x0 = tok._x, y0 = tok._y;
+    if (FAST){ setTok(tok, x1, y1); chk(S, g); return; }
+    var dur = ms, t = 0, last = performance.now();
+    while (t < dur){
+      await raf(); chk(S, g); var n = performance.now(); if (!S.paused) t += n - last; last = n;
+      var k = ease(Math.min(1, t / dur)); setTok(tok, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k);
+    }
+    setTok(tok, x1, y1);
+  }
+  async function along(S, g, tok, path, ms, pre){
+    if (ms === undefined) ms = 900; if (pre === undefined) pre = 220;
+    var Len = path.getTotalLength(), p0 = path.getPointAtLength(0);
+    if (Math.hypot(tok._x - p0.x, tok._y - p0.y) > 1) await slide(S, g, tok, p0.x, p0.y, pre);
+    path.classList.add('wlit');
+    if (FAST){ var pe = path.getPointAtLength(Len); setTok(tok, pe.x, pe.y); chk(S, g); return; }
+    var dur = ms, t = 0, last = performance.now();
+    while (t < dur){
+      await raf(); chk(S, g); var n = performance.now(); if (!S.paused) t += n - last; last = n;
+      var p = path.getPointAtLength(Len * ease(Math.min(1, t / dur))); setTok(tok, p.x, p.y);
+    }
+    var pf = path.getPointAtLength(Len); setTok(tok, pf.x, pf.y);
+  }
+  function popEl(el, scale){
+    if (FAST || !el.animate) return;
+    el.animate([{transform: 'scale(' + (scale || 1.45) + ')'}, {transform: 'scale(1)'}], {duration: 380, easing: 'ease-out'});
+  }
+  function setOn(svg, el){
+    svg.querySelectorAll('.wn.won').forEach(function(n){ n.classList.remove('won'); });
+    if (el) el.classList.add('won');
+  }
+  function clearLit(svg){ svg.querySelectorAll('.wa.wlit').forEach(function(a){ a.classList.remove('wlit'); }); }
+  function mk(tag, attrs, parent){
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e); return e;
+  }
+  function token(svg, id){
+    var g = mk('g', {id: id, 'class': 'wtokg'}, svg);
+    mk('circle', {r: 19, 'class': 'wtokglow'}, g); mk('circle', {r: 11, 'class': 'wtok'}, g); return g;
+  }
+  var MARK = function(id){ return '<defs><marker id="' + id + '" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4c5e88"/></marker></defs>'; };
+
+  /* ============ fluxogramas 2, 3 e 4 ============ */
+  function BODY_Y(i){ return 214 + i * 62; } function BODY_C(i){ return 234 + i * 62; }
+  function buildFlow(cfg){
+    var svg = $(cfg.id), P = cfg.id + '-', nl = cfg.code.length, codeH = nl * 34 + 28, mid = cfg.id + 'ah';
+    var h = MARK(mid);
+    var AH = ' marker-end="url(#' + mid + ')"';
+    h += '<rect x="10" y="10" width="350" height="' + codeH + '" rx="14" fill="#1b1b20"/>';
+    cfg.code.forEach(function(ln, i){
+      var y0 = 24 + i * 34;
+      h += '<rect id="' + P + 'hl' + i + '" class="whl" x="16" y="' + y0 + '" width="338" height="32" rx="6"/>';
+      h += '<text class="wcode' + (ln.dim ? ' wdimline' : '') + '" x="' + (28 + ln.ind * 38.4) + '" y="' + (y0 + 22) + '">' +
+        ln.t.map(function(a){ return '<tspan class="wc-' + a[0] + '">' + esc(a[1]) + '</tspan>'; }).join('') + '</text>';
+    });
+    var vy = 10 + codeH + 16, nameW = cfg.varName.length * 13.2, eqX = 26 + nameW + 10, cellX = eqX + 30, cellW = 340 - cellX;
+    h += '<rect x="10" y="' + vy + '" width="350" height="72" rx="14" fill="#eef1e6" stroke="#4c5e88" stroke-width="2"/>';
+    h += txt('x="26" y="' + (vy + 19) + '" class="wcap"', L('MEMORY', 'MEMÓRIA'));
+    h += '<text x="26" y="' + (vy + 56) + '" class="wbig">' + cfg.varName + '</text><text x="' + eqX + '" y="' + (vy + 56) + '" class="wbig">=</text>';
+    h += '<rect id="' + P + 'cell" class="wcell" x="' + cellX + '" y="' + (vy + 24) + '" width="' + cellW + '" height="38" rx="10" fill="#fff" stroke="#4c5e88" stroke-width="2"/>';
+    h += '<text id="' + P + 'var" class="wval" x="' + (cellX + cellW / 2) + '" y="' + (vy + 51) + '"></text>';
+    h += '<path id="' + P + 'p-top" class="wa" d="M560,57 V82"' + AH + '/>';
+    h += '<path id="' + P + 'p-true" class="wa" d="M560,174 V212"' + AH + '/>';
+    for (var i = 0; i < cfg.bodies.length - 1; i++)
+      h += '<path id="' + P + 'p-b' + i + '" class="wa" d="M560,' + (BODY_Y(i) + 40) + ' V' + (BODY_Y(i + 1) - 2) + '"' + AH + '/>';
+    var last = cfg.bodies.length - 1;
+    h += '<path id="' + P + 'p-back" class="wa" d="M460,' + BODY_C(last) + ' H412 V128 H446"' + AH + '/>';
+    h += '<path id="' + P + 'p-false" class="wa" d="M672,128 H723"' + AH + '/>';
+    h += '<rect id="' + P + 'top" class="wn wb" x="460" y="19" width="200" height="38" rx="12"/>' + txt('class="wlbl" x="560" y="43"', cfg.topLabel);
+    h += '<polygon id="' + P + 'dia" class="wn" points="560,82 672,128 560,174 448,128"/><text id="' + P + 'dia-t" class="wmono wpop" style="font-size:14px" x="560" y="133">' + esc(cfg.diaLabel) + '</text>';
+    cfg.bodies.forEach(function(b, i){
+      h += '<rect id="' + P + 'b' + i + '" class="wn wb" x="460" y="' + BODY_Y(i) + '" width="200" height="40" rx="12"/>' + txt('class="wlbl" x="560" y="' + (BODY_C(i) + 5) + '"', b);
+    });
+    h += '<text id="' + P + 'lt" class="wyes" x="578" y="199">True</text><text id="' + P + 'lf" class="wno" x="698" y="118" text-anchor="middle">False</text>';
+    h += '<rect id="' + P + 'out" class="wn wo' + (cfg.exitDim ? ' wdim' : '') + '" x="725" y="106" width="165" height="44" rx="12"/>' + txt('class="wlbl" style="font-size:14px" x="807" y="133"', cfg.exitLabel);
+    h += '<rect x="725" y="185" width="165" height="150" rx="12" fill="#1b1b20"/>' + txt('class="wcap" style="fill:#9aa0b3" x="741" y="206"', L('OUTPUT', 'SAÍDA'));
+    for (var k = 0; k < 5; k++) h += '<text id="' + P + 'o' + k + '" class="wot" x="741" y="' + (234 + k * 22) + '"></text>';
+    h += cfg.extra || '';
+    svg.innerHTML = h;
+    token(svg, P + 'tok');
+  }
+  function Flow(cfg){
+    this.cfg = cfg; this.id = cfg.id; this.P = cfg.id + '-'; buildFlow(cfg);
+    this.svg = $(cfg.id); this.tok = $(this.P + 'tok'); this.gen = 0; this.stop = null; this.cpn = 0; this.lines = [];
+    this.paused = false; this.stepMode = false; this.waiting = false; this.release = null;
+  }
+  Flow.prototype = {
+    el: function(n){ return $(this.P + n); },
+    center: function(n){
+      if (n === 'top') return [560, 19]; if (n === 'dia') return [560, 154]; if (n === 'out') return [807, 106];
+      return [560, BODY_Y(+n.slice(1))];
+    },
+    reset: function(){
+      var c = this.cfg; clearLit(this.svg); setOn(this.svg, null);
+      this.svg.querySelectorAll('.wn.wstop').forEach(function(n){ n.classList.remove('wstop'); });
+      for (var i = 0; i < c.code.length; i++) this.el('hl' + i).classList.remove('won');
+      this.el('dia-t').textContent = c.diaLabel; this.el('var').textContent = c.varInit;
+      this.el('lt').classList.remove('whit'); this.el('lf').classList.remove('whit');
+      this.lines = []; this.renderOut(); setTok(this.tok, 560, 19);
+      if (c.onReset) c.onReset(this);
+    },
+    hl: function(i){ for (var k = 0; k < this.cfg.code.length; k++) this.el('hl' + k).classList.toggle('won', k === i); },
+    visit: async function(S, g, n, ms){ setOn(this.svg, this.el(n)); var c = this.center(n); await slide(S, g, this.tok, c[0], c[1], ms || 300); },
+    setVar: function(v){ var e = this.el('var'); e.textContent = v; popEl(e); },
+    dia: function(t){ var e = this.el('dia-t'); e.textContent = t; popEl(e, 1.15); },
+    res: function(b){ this.el('lt').classList.toggle('whit', b); this.el('lf').classList.toggle('whit', !b); popEl(this.el(b ? 'lt' : 'lf'), 1.5); },
+    clearRes: function(){ this.el('lt').classList.remove('whit'); this.el('lf').classList.remove('whit'); },
+    print: function(s, color){ this.lines.push([s, color]); if (this.lines.length > 5) this.lines.shift(); this.renderOut(); },
+    renderOut: function(){ for (var i = 0; i < 5; i++){ var e = this.el('o' + i), l = this.lines[i]; e.textContent = l ? l[0] : ''; e.style.fill = l && l[1] ? l[1] : ''; } },
+    along: function(S, g, n, ms, pre){ return along(S, g, this.tok, this.el(n), ms, pre); }
+  };
+
+  /* ---- esquema 2: palavra-passe (o aluno escreve na própria caixa "password") ---- */
+  var S2 = new Flow({id: 'w8s2', varName: 'password', varInit: '', topLabel: L('ask password', 'pede a palavra-passe'), diaLabel: 'password != "python"',
+    bodies: [L('ask again', 'pede outra vez')], exitLabel: L('print("Welcome!")'),
+    code: [
+      {ind: 0, t: [['var','password'],['p',' = '],['fn','input'],['p','('],['str','"Password? "'],['p',')']]},
+      {ind: 0, t: [['kw','while'],['p',' '],['var','password'],['p',' != '],['str','"python"'],['p',':']]},
+      {ind: 1, t: [['var','password'],['p',' = '],['fn','input'],['p','('],['str','"Again: "'],['p',')']]},
+      {ind: 0, t: [['fn','print'],['p','('],['str','"Welcome!"'],['p',')']]}],
+    extra: '<text class="wbig" x="181" y="241">"</text><text class="wbig" x="322" y="241">"</text>' +
+      txt('id="w8s2-hint" class="wlbl" x="10" y="292" style="fill:#8a92a6;font-size:14px;text-anchor:start"', L('', '')),
+    onReset: function(){
+      var i = $('w8s2-inp'); i.value = ''; i.disabled = true; i.placeholder = ''; $('w8s2-cell').classList.remove('wwait');
+      $('w8s2-hint').textContent = '';
+    }});
+  (function makeInput(){
+    var i = document.createElement('input');
+    i.id = 'w8s2-inp'; i.className = 'w8inp'; i.type = 'text'; i.maxLength = 8; i.autocomplete = 'off'; i.spellcheck = false;
+    i.setAttribute('autocapitalize', 'off'); i.setAttribute('aria-label', 'password');
+    $('w8s2').parentNode.appendChild(i);
+    /* com a caixa vazia, as setas continuam a mudar de slide */
+    i.addEventListener('keydown', function(e){
+      if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && i.value === ''){
+        e.preventDefault(); i.blur(); document.getElementById(e.key === 'ArrowRight' ? 'next' : 'prev').click();
+      }
+    });
+  })();
+  function askInput(S, g, again){
+    var inp = $('w8s2-inp'), hint = $('w8s2-hint');
+    return new Promise(function(res){
+      inp.disabled = false; $('w8s2-cell').classList.add('wwait');
+      if (again){ inp.placeholder = ''; setTimeout(function(){ inp.focus(); inp.select(); }, 30); }
+      else { inp.value = ''; inp.placeholder = Tt('type…', 'escreve…'); setTimeout(function(){ inp.focus(); }, 30); }
+      function h(e){
+        if (e.key === 'Enter'){
+          e.preventDefault(); inp.removeEventListener('keydown', h); S.inputResolve = null;
+          inp.disabled = true; $('w8s2-cell').classList.remove('wwait'); hint.textContent = ''; res(inp.value);
+        }
+      }
+      inp.addEventListener('keydown', h);
+      S.inputResolve = function(){ inp.removeEventListener('keydown', h); res(null); };
+    }).then(function(v){ chk(S, g); return v; });
+  }
+  function shortV(v){ return v.length > 9 ? v.slice(0, 8) + '…' : v; }
+  S2.run = async function(g){
+    var S = this; S.cpn = 0; S.reset(); await cp(S, g);
+    await S.visit(S, g, 'top'); S.hl(0);
+    var v = await askInput(S, g, false); await tick(S, g, 500); await cp(S, g);
+    var prev = 'p-top';
+    for (;;){
+      await S.along(S, g, prev, prev === 'p-top' ? 600 : 900);
+      await S.visit(S, g, 'dia'); S.hl(1); S.clearRes(); S.dia('"' + shortV(v) + '" != "python"'); await tick(S, g, 900);
+      var ok = v !== 'python'; S.res(ok); await tick(S, g, 900); await cp(S, g);
+      if (!ok) break;
+      clearLit(S.svg);
+      await S.along(S, g, 'p-true', 700); await S.visit(S, g, 'b0'); S.hl(2);
+      v = await askInput(S, g, true); await tick(S, g, 500); await cp(S, g);
+      prev = 'p-back';
+    }
+    await S.along(S, g, 'p-false', 700); await S.visit(S, g, 'out'); S.hl(3); S.print('Welcome!'); await tick(S, g, 500); await cp(S, g);
+    $('w8s2-hint').textContent = Tt('↻ to play again', '↻ para repetir');
+    await new Promise(function(res){ S.inputResolve = res; });
+    chk(S, g);
+  };
+
+  /* ---- esquema 3: contador ---- */
+  var S3 = new Flow({id: 'w8s3', varName: 'n', varInit: '', topLabel: L('n = 1'), diaLabel: 'n <= 3', bodies: [L('print(n)'), L('n = n + 1')], exitLabel: L('print("Done!")'),
+    code: [
+      {ind: 0, t: [['var','n'],['p',' = '],['nm','1']]},
+      {ind: 0, t: [['kw','while'],['p',' '],['var','n'],['p',' <= '],['nm','3'],['p',':']]},
+      {ind: 1, t: [['fn','print'],['p','('],['var','n'],['p',')']]},
+      {ind: 1, t: [['var','n'],['p',' = '],['var','n'],['p',' + '],['nm','1']]},
+      {ind: 0, t: [['fn','print'],['p','('],['str','"Done!"'],['p',')']]}]});
+  S3.run = async function(g){
+    var S = this; S.cpn = 0; S.reset(); await cp(S, g);
+    await S.visit(S, g, 'top'); S.hl(0); S.setVar('1'); await tick(S, g, 800); await cp(S, g);
+    var n = 1, prev = 'p-top';
+    for (;;){
+      await S.along(S, g, prev, prev === 'p-top' ? 600 : 900);
+      await S.visit(S, g, 'dia'); S.hl(1); S.clearRes(); S.dia(n + ' <= 3'); await tick(S, g, 900);
+      var ok = n <= 3; S.res(ok); await tick(S, g, 900); await cp(S, g);
+      if (!ok) break;
+      clearLit(S.svg);
+      await S.along(S, g, 'p-true', 700); await S.visit(S, g, 'b0'); S.hl(2); S.print(String(n)); await tick(S, g, 800); await cp(S, g);
+      await S.along(S, g, 'p-b0', 500); await S.visit(S, g, 'b1'); S.hl(3); n++; S.setVar(String(n)); await tick(S, g, 900); await cp(S, g);
+      clearLit(S.svg); prev = 'p-back';
+    }
+    await S.along(S, g, 'p-false', 700); await S.visit(S, g, 'out'); S.hl(4); S.print('Done!'); await tick(S, g, 500); await cp(S, g);
+    await tick(S, g, 3800);
+  };
+
+  /* ---- esquema 4: ciclo infinito ---- */
+  function lapsText(v){ return Tt('laps', 'voltas') + ': ' + v; }
+  var S4 = new Flow({id: 'w8s4', varName: 'n', varInit: '', topLabel: L('n = 1'), diaLabel: 'n <= 3', bodies: [L('print(n)')], exitLabel: L('print("Done!")'), exitDim: true,
+    code: [
+      {ind: 0, t: [['var','n'],['p',' = '],['nm','1']]},
+      {ind: 0, t: [['kw','while'],['p',' '],['var','n'],['p',' <= '],['nm','3'],['p',':']]},
+      {ind: 1, t: [['fn','print'],['p','('],['var','n'],['p',')']]},
+      {ind: 1, t: [['com','# forgot: n = n + 1 !']]},
+      {ind: 0, dim: true, t: [['fn','print'],['p','('],['str','"Done!"'],['p',')']]}],
+    extra: '<rect x="430" y="288" width="132" height="46" rx="14" fill="#fff" stroke="#4c5e88" stroke-width="2.5" id="w8s4-lapbox"/><text id="w8s4-lap" class="wlbl" x="496" y="318" style="font-size:17px">laps: 0</text>' +
+      '<g id="w8s4-keys" class="wfade"><rect class="wkey" x="574" y="290" width="58" height="38" rx="8"/><text class="wkeyt" x="603" y="315">Ctrl</text><text class="wlbl" x="646" y="316">+</text><rect id="w8s4-keyc" class="wkey" x="660" y="290" width="38" height="38" rx="8"/><text class="wkeyt" x="679" y="315">C</text></g>' +
+      txt('id="w8s4-note" class="wfade" x="10" y="335" style="font-weight:700;font-size:14px;fill:#e07a1f"', L('n is still 1: nothing changes it!', 'o n continua a 1: nada o muda!')),
+    onReset: function(f){
+      var l = $('w8s4-lap'); l.textContent = lapsText(0); l.style.fill = ''; $('w8s4-lapbox').style.stroke = '';
+      $('w8s4-keys').classList.remove('wshow'); $('w8s4-note').classList.remove('wshow'); $('w8s4-keyc').style.fill = '';
+    }});
+  S4.run = async function(g){
+    var S = this; S.cpn = 0; S.reset(); await cp(S, g);
+    await S.visit(S, g, 'top'); S.hl(0); S.setVar('1'); await tick(S, g, 700); await cp(S, g);
+    var f = [1, .72, .5, .36], prev = 'p-top', lap = 0;
+    for (var i = 0; i < 4; i++){
+      var k = f[i]; lap++;
+      await S.along(S, g, prev, (prev === 'p-top' ? 600 : 900) * k);
+      await S.visit(S, g, 'dia', 300 * k); S.hl(1); S.clearRes(); S.dia('1 <= 3'); await tick(S, g, 700 * k); S.res(true); await tick(S, g, 600 * k); await cp(S, g);
+      clearLit(S.svg);
+      await S.along(S, g, 'p-true', 650 * k); await S.visit(S, g, 'b0', 300 * k); S.hl(2); S.print('1'); $('w8s4-lap').textContent = lapsText(lap);
+      await tick(S, g, 600 * k);
+      if (i === 0){ S.hl(3); $('w8s4-note').classList.add('wshow'); await tick(S, g, 1300); }
+      await cp(S, g);
+      clearLit(S.svg); prev = 'p-back';
+    }
+    var N = FAST ? 6 : 18, count = lap;
+    for (var j = 0; j < N; j++){
+      await S.along(S, g, 'p-back', 120, 60);
+      count += 11 + ((j * 7) % 19); S.dia('1 <= 3'); S.res(true);
+      await S.along(S, g, 'p-true', 120, 60); S.print('1'); $('w8s4-lap').textContent = lapsText(count);
+      clearLit(S.svg);
+    }
+    await cp(S, g);
+    var lp = $('w8s4-lap'); lp.textContent = lapsText('∞'); lp.style.fill = '#c8301f'; $('w8s4-lapbox').style.stroke = '#c8301f';
+    await tick(S, g, 900);
+    $('w8s4-keys').classList.add('wshow'); await tick(S, g, 900);
+    $('w8s4-keyc').style.fill = '#ffd9a0';
+    S.print('KeyboardInterrupt', '#ff9b7a');
+    S.el('dia').classList.add('wstop'); S.el('b0').classList.add('wstop');
+    await tick(S, g, 3800); await cp(S, g);
+  };
+
+  /* ============ esquema 1: if vs while ============ */
+  var S1 = {id: 'w8s1', gen: 0, stop: null, cpn: 0, paused: false, stepMode: false, waiting: false, release: null};
+  function buildS1(){
+    var svg = $('w8s1'), h = MARK('w8s1ah'), AH = ' marker-end="url(#w8s1ah)"';
+    var rows = [
+      {k: 'a', cy: 92, ty: 28, title: ['if', L('runs the body ONCE', 'corre o corpo UMA vez')]},
+      {k: 'b', cy: 300, ty: 214, title: ['while', L('runs the body again and again', 'corre o corpo outra vez e outra vez')]}];
+    rows.forEach(function(r){
+      var k = r.k, cy = r.cy, P = 'w8s1-' + k + '-';
+      h += '<text class="wtag" x="20" y="' + r.ty + '" style="fill:#c792ea">' + r.title[0] + '</text>' + txt('class="wrowt" x="' + (20 + r.title[0].length * 11 + 14) + '" y="' + r.ty + '"', r.title[1]);
+      h += '<path id="' + P + 'p1" class="wa" d="M104,' + cy + ' H184"' + AH + '/>';
+      h += '<path id="' + P + 'p2" class="wa" d="M354,' + cy + ' H426"' + AH + '/>';
+      if (k === 'a'){
+        h += '<path id="' + P + 'p3" class="wa" d="M560,' + cy + ' H736"' + AH + '/>';
+        h += '<path id="' + P + 'pf" class="wa" d="M270,' + (cy + 42) + ' V' + (cy + 78) + ' H810 V' + (cy + 26) + '"' + AH + '/>';
+      } else {
+        h += '<path id="' + P + 'back" class="wa" d="M495,' + (cy + 23) + ' V' + (cy + 78) + ' H270 V' + (cy + 44) + '"' + AH + '/>';
+        h += '<path id="' + P + 'pf" class="wa" d="M270,' + (cy - 42) + ' V' + (cy - 70) + ' H810 V' + (cy - 26) + '"' + AH + '/>';
+      }
+      h += '<rect id="' + P + 'start" class="wn wb" x="20" y="' + (cy - 18) + '" width="84" height="36" rx="18"/>' + txt('class="wlbl" x="62" y="' + (cy + 5) + '"', L('start', 'início'));
+      h += '<polygon id="' + P + 'dia" class="wn" points="186,' + cy + ' 270,' + (cy - 42) + ' 354,' + cy + ' 270,' + (cy + 42) + '"/>' + txt('class="wmono" style="font-size:13px" x="270" y="' + (cy + 5) + '"', L('condition?', 'condição?'));
+      h += '<text id="' + P + 'lt" class="wyes" x="390" y="' + (cy - 12) + '" text-anchor="middle">True</text>';
+      h += '<text id="' + P + 'lf" class="wno" x="284" y="' + (k === 'a' ? cy + 60 : cy - 52) + '">False</text>';
+      h += '<rect id="' + P + 'body" class="wn wb" x="430" y="' + (cy - 22) + '" width="130" height="44" rx="12"/>' + txt('class="wlbl" x="495" y="' + (cy + 5) + '"', L('body', 'corpo'));
+      h += '<rect id="' + P + 'after" class="wn wo" x="740" y="' + (cy - 22) + '" width="140" height="44" rx="12"/>' + txt('class="wlbl" x="810" y="' + (cy + 5) + '"', L('after', 'depois'));
+      h += '<text id="' + P + 'cnt" class="wfade wlbl" x="508" y="' + (cy + 52) + '" style="fill:#b8860b;font-size:16px;text-anchor:start"></text>';
+      h += '<text id="' + P + 'sum" class="wfade wlbl" x="880" y="' + r.ty + '" style="font-size:15px;fill:#7d9c31;text-anchor:end"></text>';
+    });
+    h += txt('class="wlbl" x="382" y="396" style="fill:#e07a1f;font-size:14px"', L('goes back and asks again', 'volta atrás e pergunta outra vez'));
+    h += '<line x1="20" y1="190" x2="880" y2="190" stroke="#d8dcd2" stroke-width="2" stroke-dasharray="6 6"/>';
+    svg.innerHTML = h; token(svg, 'w8s1-ta'); token(svg, 'w8s1-tb');
+  }
+  S1.reset = function(){
+    var svg = $('w8s1'); clearLit(svg); setOn(svg, null);
+    ['a', 'b'].forEach(function(k){
+      $('w8s1-' + k + '-lt').classList.remove('whit'); $('w8s1-' + k + '-lf').classList.remove('whit');
+      $('w8s1-' + k + '-cnt').classList.remove('wshow'); $('w8s1-' + k + '-sum').classList.remove('wshow');
+    });
+    setTok($('w8s1-ta'), 62, 74); setTok($('w8s1-tb'), 62, 282);
+  };
+  S1.run = async function(g){
+    var S = this, svg = $('w8s1'); S.cpn = 0; S.reset(); await cp(S, g);
+    var ta = $('w8s1-ta'), tb = $('w8s1-tb'), E = function(id){ return $('w8s1-' + id); };
+    function res(k, b){ E(k + '-lt').classList.toggle('whit', b); E(k + '-lf').classList.toggle('whit', !b); popEl(E(k + (b ? '-lt' : '-lf')), 1.5); }
+    async function vis(tok, id, ms){
+      var el = E(id), row = id.slice(0, 2);
+      svg.querySelectorAll('[id^="w8s1-' + row + '"].wn.won').forEach(function(n){ n.classList.remove('won'); });
+      el.classList.add('won');
+      var bb = el.getBBox(), py = el.tagName === 'polygon' ? bb.y + bb.height * 0.78 : bb.y;
+      await slide(S, g, tok, bb.x + bb.width / 2, py, ms || 300);
+    }
+    async function A(){
+      await vis(ta, 'a-start', 200);
+      await along(S, g, ta, E('a-p1'), 700); await vis(ta, 'a-dia'); await tick(S, g, 800); res('a', true); await tick(S, g, 800);
+      await along(S, g, ta, E('a-p2'), 700); await vis(ta, 'a-body'); await tick(S, g, 800);
+      await along(S, g, ta, E('a-p3'), 900); await vis(ta, 'a-after');
+      var s = E('a-sum'); s.textContent = Tt('body ran 1 time', 'o corpo correu 1 vez'); s.classList.add('wshow');
+    }
+    async function B(){
+      await vis(tb, 'b-start', 200);
+      var prev = E('b-p1');
+      for (var lap = 1; lap <= 4; lap++){
+        await along(S, g, tb, prev, lap === 1 ? 700 : 900);
+        await vis(tb, 'b-dia'); await tick(S, g, 800);
+        var ok = lap <= 3; res('b', ok); await tick(S, g, 800);
+        if (!ok) break;
+        svg.querySelectorAll('[id^="w8s1-b-"].wa.wlit').forEach(function(a){ a.classList.remove('wlit'); });
+        await along(S, g, tb, E('b-p2'), 700); await vis(tb, 'b-body');
+        var c = E('b-cnt'); c.textContent = Tt('lap ', 'volta ') + lap; c.classList.add('wshow'); popEl(c, 1.3);
+        await tick(S, g, 800); await cp(S, g);
+        prev = E('b-back');
+      }
+      await along(S, g, tb, E('b-pf'), 1100); await vis(tb, 'b-after');
+      var s = E('b-sum'); s.textContent = Tt('body ran 3 times', 'o corpo correu 3 vezes'); s.classList.add('wshow');
+    }
+    await Promise.all([A(), B()]);
+    await cp(S, g);
+    await tick(S, g, 3800);
+  };
+
+  /* ============ controlos e arranque ============ */
+  var ALL = {w8s1: S1, w8s2: S2, w8s3: S3, w8s4: S4};
+  function drawCtl(S){
+    if (!S.ui) return;
+    S.ui.pp.textContent = (S.paused || (S.stepMode && S.waiting)) ? '▶' : '❚❚';
+    S.ui.st.classList.toggle('on', !!S.stepMode);
+  }
+  async function loop(S){
+    for (;;){
+      var g = ++S.gen;
+      try { await S.run(g); }
+      catch (e){ if (e instanceof Cancel) return; try { console.warn(e); } catch (x){} return; }
+      if (S.stop != null) return;
+    }
+  }
+  function cancelInput(S){ if (S.inputResolve){ var f = S.inputResolve; S.inputResolve = null; f(); } }
+  function start(S){ S.gen++; release(S); cancelInput(S); S.halted = false; loop(S); }
+  function stopRun(S){ S.gen++; release(S); cancelInput(S); }
+  function wire(S){
+    var root = $(S.id).parentNode;
+    var pp = root.querySelector('.w8pp'), st = root.querySelector('.w8st'), rp = root.querySelector('.w8rp');
+    S.ui = {pp: pp, st: st};
+    pp.onclick = function(){
+      if (S.stepMode){ S.stepMode = false; S.paused = false; release(S); }
+      else S.paused = !S.paused;
+      drawCtl(S); pp.blur();
+    };
+    st.onclick = function(){
+      S.paused = false;
+      if (S.waiting) release(S); else S.stepMode = true;
+      drawCtl(S); st.blur();
+    };
+    rp.onclick = function(){ S.paused = false; S.stepMode = false; start(S); drawCtl(S); rp.blur(); };
+    drawCtl(S);
+  }
+  buildS1();
+  [S1, S2, S3, S4].forEach(function(S){ if ($(S.id)) wire(S); });
+  [S1, S2, S3, S4].forEach(function(S){ if (S !== S1) S.reset(); else S1.reset(); });
+
+  function sync(){
+    var printing = document.body.classList.contains('printing');
+    Object.keys(ALL).forEach(function(id){
+      var S = ALL[id], svg = $(id), slide = svg && svg.closest('.slide');
+      var on = !!(slide && slide.classList.contains('on')) && !printing;
+      if (on){ S.paused = false; S.stepMode = false; drawCtl(S); start(S); }
+      else if (S.running) stopRun(S);
+      S.running = on;
+    });
+  }
+  document.addEventListener('slidechange', sync);
+  sync();
+  window.__w8 = {
+    all: ALL,
+    shot: async function(id, n){
+      var S = ALL[id]; FAST = true; S.gen++; S.stop = n; S.halted = false; S.cpn = 0;
+      var g = ++S.gen; var p = S.run(g).catch(function(e){ if (!(e instanceof Cancel)) throw e; });
+      if (n == null) await p; else { for (var i = 0; i < 200 && !S.halted; i++) await new Promise(function(r){ setTimeout(r, 5); }); }
+      return S.cpn;
+    },
+    cpTotal: async function(id){ var S = ALL[id]; FAST = true; S.stop = null; var g = ++S.gen; await S.run(g); return S.cpn; },
+    fast: function(v){ FAST = v; }
+  };
+})();
+
+(function(){
+  var pb = document.getElementById('printBtn');
+  document.getElementById('backBtn').addEventListener('click', function(){ pb.click(); });
+  window.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && document.body.classList.contains('printing')){ e.preventDefault(); pb.click(); }
+  }, true);
+})();
+</script>
+
+</body>
+</html>

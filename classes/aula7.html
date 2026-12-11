@@ -1,0 +1,1150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Advanced Programming Seven</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Lato:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+  :root{
+    --navy:#4c5e88; --navy-deep:#3b4771; --green:#acca51; --green-deep:#7d9c31;
+    --blob-a:#d5e4af; --blob-b:#c2d887;
+    --slide:#ffffff; --ink:#3d4457; --muted:#6b7385;
+    --chrome-bg:#eef0ea; --chrome-fg:#4a5160; --chrome-line:#d8dcd2; --chrome-card:#ffffff;
+    --code-bg:#1b1b20; --code-fg:#e6e6ea;
+    --kw:#c792ea; --var:#80cbc4; --str:#a5e844; --numc:#f78c6c; --fn:#82aaff; --com:#7f8496;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --chrome-bg:#1a1c22; --chrome-fg:#d7dae3; --chrome-line:#2e313a; --chrome-card:#23262e;
+    }
+  }
+  :root[data-theme="dark"]{
+    --chrome-bg:#1a1c22; --chrome-fg:#d7dae3; --chrome-line:#2e313a; --chrome-card:#23262e;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--chrome-bg); color:var(--chrome-fg);
+    font-family:"Lato",system-ui,-apple-system,"Segoe UI",sans-serif;
+    min-height:100%;
+  }
+  .wrap{padding-inline:16px; padding-block:16px 96px; max-width:1180px; margin:0 auto}
+
+  /* ---------- slide stage ---------- */
+  .stage{position:relative; width:100%; aspect-ratio:16/9; max-width:100%;
+    background:var(--slide); border-radius:10px; overflow:hidden;
+    box-shadow:0 12px 34px rgba(20,25,40,.18); container-type:inline-size}
+  .slide{position:absolute; inset:0; display:none; padding:5.5cqw 7cqw;
+    flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:2.2cqw}
+  .slide.on{display:flex}
+  .brand{position:absolute; top:4cqw; right:5cqw; font-family:"Poppins",sans-serif;
+    font-weight:700; font-size:1.55cqw; letter-spacing:.14em; color:var(--green); text-transform:uppercase; text-align:right; line-height:1.5}
+  .blobs{position:absolute; left:-6cqw; bottom:-9cqw; width:30cqw; height:22cqw}
+  .blobs i{position:absolute; border-radius:50%; display:block}
+  .blobs i:nth-child(1){inset:0; background:var(--blob-b); opacity:.75}
+  .blobs i:nth-child(2){left:7cqw; top:2cqw; width:26cqw; height:22cqw; background:var(--blob-a)}
+
+  h1{font-family:"Poppins",sans-serif; font-weight:700; color:var(--navy);
+     font-size:6.2cqw; margin:0; letter-spacing:-.01em; text-wrap:balance}
+  h2{font-family:"Poppins",sans-serif; font-weight:700; color:var(--navy);
+     font-size:4.6cqw; margin:0; text-wrap:balance}
+  .sub{font-size:2.5cqw; color:var(--navy); opacity:.85; margin:0}
+  .eyebrow{position:absolute; top:4.4cqw; left:6cqw; font-family:"Poppins",sans-serif;
+     font-weight:700; font-size:2.4cqw; letter-spacing:.06em; color:var(--green); text-transform:uppercase}
+  .tag{font-family:"Poppins",sans-serif; font-weight:700; color:var(--green); font-size:4.2cqw; margin:0}
+  .big-green{font-family:"Poppins",sans-serif; font-weight:700; color:var(--green); font-size:6cqw; margin:0}
+  .cap{font-size:2.3cqw; color:var(--navy); margin:0; max-width:78cqw; line-height:1.45}
+  .cap em{font-style:italic}
+  .rules{font-size:2cqw; color:var(--muted); margin:0; line-height:1.6; max-width:74cqw}
+  .rules b{color:var(--navy)}
+
+  /* MakeCode-style blocks */
+  .bwrap{background:#00a84f; border-radius:1.4cqw; padding:1.5cqw 1.6cqw 1.8cqw 1.6cqw;
+    display:flex; flex-direction:column; gap:.9cqw; align-items:flex-start; text-align:left;
+    box-shadow:0 .5cqw 1.2cqw rgba(20,25,40,.14); max-width:84cqw}
+  .blabel{font-family:"Poppins",sans-serif; font-weight:700; color:#fff; font-size:2.1cqw; letter-spacing:.01em}
+  .stack{display:flex; flex-direction:column; gap:.7cqw; padding-left:1.4cqw; align-items:flex-start}
+  .blk{display:inline-flex; align-items:center; gap:.7cqw; flex-wrap:wrap;
+    font-family:"Poppins",sans-serif; font-weight:600; color:#fff; font-size:1.85cqw;
+    border-radius:.9cqw; padding:.85cqw 1.3cqw; line-height:1.25}
+  .blk.sprites{background:#e63022} .blk.say{background:#4c97ff} .blk.scene{background:#3b4cc0}
+  .blk.info{background:#ee4b76} .blk.loops{background:#00a84f}
+  .inner{display:inline-flex; align-items:center; gap:.6cqw; background:#4c97ff;
+    border-radius:.7cqw; padding:.35cqw .9cqw; font-size:1.7cqw}
+  .blk.say .inner{background:rgba(255,255,255,.22)}
+  .val{background:#fff; color:#33384a; border-radius:99px; padding:.2cqw 1cqw; font-size:1.6cqw; font-weight:700}
+  .pix{width:2.3cqw; height:2.3cqw; border-radius:.35cqw; background:#e9edf5;
+    border:.18cqw solid rgba(0,0,0,.2); display:inline-block}
+  .pix.blue{background:#87f2ff}
+  .arrows{display:flex; flex-direction:column; gap:1cqw; text-align:left; max-width:80cqw}
+  .arrows div{font-size:2.1cqw; color:var(--navy); line-height:1.4}
+  .arrows b{font-family:"Poppins",sans-serif; color:var(--green-deep); margin-right:.6cqw}
+
+  .chips{display:flex; flex-wrap:wrap; gap:1.2cqw; justify-content:center; max-width:80cqw}
+  .chip{font-family:"Poppins",sans-serif; font-weight:600; color:#fff; font-size:1.9cqw;
+    padding:.8cqw 1.8cqw; border-radius:99px}
+  .steps{display:flex; gap:2cqw; justify-content:center; flex-wrap:wrap; width:100%}
+  .step{flex:1 1 20cqw; min-width:18cqw; background:#f6f8f1; border-radius:1.4cqw; padding:2.2cqw 2cqw;
+    text-align:left; border-left:.6cqw solid var(--green)}
+  .step b{display:block; font-family:"Poppins",sans-serif; color:var(--navy); font-size:2.1cqw; margin-bottom:.6cqw}
+  .step span{font-size:1.75cqw; color:var(--muted); line-height:1.5}
+  .step span b{display:inline; font-family:inherit; font-size:inherit; margin:0; color:var(--navy)}
+  .palette{display:grid; grid-template-columns:repeat(8,1fr); gap:.9cqw; max-width:62cqw; width:100%}
+  .sw{aspect-ratio:1; border-radius:.9cqw; display:flex; align-items:flex-end; justify-content:center;
+    font-family:"JetBrains Mono",monospace; font-size:1.35cqw; padding-bottom:.3cqw; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.45)}
+  .sw.dark-label{color:#2a2a2a; text-shadow:none}
+  .sw.transparent{background:
+      linear-gradient(45deg,#d9d9d9 25%,transparent 25%,transparent 75%,#d9d9d9 75%),
+      linear-gradient(45deg,#d9d9d9 25%,#fff 25%,#fff 75%,#d9d9d9 75%);
+    background-size:1.6cqw 1.6cqw; background-position:0 0,.8cqw .8cqw; color:#2a2a2a; text-shadow:none}
+  .algo.seq{grid-auto-flow:column; grid-template-rows:repeat(6,auto)}
+  .algo{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6cqw 3cqw; max-width:76cqw; text-align:left}
+  .algo div{font-size:1.85cqw; color:var(--ink); line-height:1.5}
+  .algo .num{font-family:"JetBrains Mono",monospace; color:var(--green-deep); font-weight:700; margin-right:.8cqw}
+  .algo .txt{font-family:inherit; color:var(--ink); font-weight:400}
+  .formula{font-family:"JetBrains Mono",monospace; font-size:2.6cqw; color:var(--navy); background:#f6f8f1;
+    padding:1.8cqw 2.6cqw; border-radius:1.2cqw}
+
+
+  /* block anatomy + block reference */
+  .blk.vars{background:#ff8f1f} .blk.ghost{background:rgba(255,255,255,.3); font-style:italic}
+  .inner.math{background:#cf63cf}
+  .legend{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.9cqw 3cqw; max-width:80cqw; text-align:left}
+  .legend>div{display:flex; gap:1cqw; align-items:flex-start}
+  .legend i{flex:none; width:1.7cqw; height:1.7cqw; border-radius:.4cqw; margin-top:.3cqw; display:block}
+  .legend i.pill{border-radius:99px; background:#fff; border:.16cqw solid #b9bfcc}
+  .legend i.sq{background:#e9edf5; border:.16cqw solid rgba(0,0,0,.28)}
+  .legend p{margin:0; font-size:1.62cqw; color:var(--ink); line-height:1.42}
+  .legend b{color:var(--navy)}
+  .bl-list{display:flex; flex-direction:column; gap:1.1cqw; width:100%; max-width:86cqw}
+  .bl-row{display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); gap:2.2cqw; align-items:center; text-align:left}
+  .bl-row .blk{justify-self:start; font-size:1.55cqw}
+  .bl-row p{margin:0; font-size:1.6cqw; color:var(--ink); line-height:1.42}
+  .bl-row p b{color:var(--navy)}
+
+
+  /* python code */
+  .code{background:var(--code-bg); color:var(--code-fg); border-radius:1.2cqw; padding:1.9cqw 2.3cqw;
+    font-family:"JetBrains Mono",monospace; font-size:1.72cqw; line-height:1.72; text-align:left;
+    max-width:86cqw; white-space:pre; box-shadow:0 .5cqw 1.4cqw rgba(20,25,40,.22)}
+  .code.sm{font-size:1.45cqw; line-height:1.62}
+  .kw{color:var(--kw)} .str{color:var(--str)} .nm{color:var(--numc)}
+  .fn{color:var(--fn)} .com{color:var(--com)} .cls{color:#ffcb6b}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:2.4cqw; width:100%; max-width:88cqw; align-items:start}
+  .two .bwrap{max-width:100%}
+  .two .blk{font-size:1.46cqw} .two .blabel{font-size:1.7cqw}
+  .two .inner{font-size:1.36cqw} .two .val{font-size:1.32cqw}
+  .two .pix{width:1.8cqw;height:1.8cqw}
+  .two .lbl{font-family:"Poppins",sans-serif; font-weight:700; font-size:1.75cqw;
+    color:var(--green-deep); margin:0 0 .9cqw; text-align:left; letter-spacing:.04em; text-transform:uppercase}
+  .rules2{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.1cqw 3cqw; max-width:84cqw; text-align:left}
+  .rules2>div{display:flex; gap:1cqw; align-items:flex-start}
+  .rules2 .n{flex:none; font-family:"JetBrains Mono",monospace; font-weight:700; color:var(--green-deep); font-size:1.75cqw; line-height:1.4}
+  .rules2 p{margin:0; font-size:1.6cqw; color:var(--ink); line-height:1.42}
+  .rules2 b{color:var(--navy)}
+  .rules2 tt{font-family:"JetBrains Mono",monospace; background:#eef1e6; border-radius:.35cqw;
+    padding:.08cqw .5cqw; color:var(--navy); font-size:1.46cqw}
+
+
+  /* the bloco-to-python pair, used on every concept slide */
+  .pair{display:grid; grid-template-columns:1fr auto 1fr; gap:1.6cqw; width:100%; max-width:90cqw; align-items:start}
+  .pair .arrow{align-self:center}
+  .pair .side{display:flex; flex-direction:column; gap:.9cqw; min-width:0}
+  .pair .cap2{font-family:"Poppins",sans-serif; font-weight:700; font-size:1.5cqw; letter-spacing:.06em;
+    text-transform:uppercase; margin:0; text-align:left}
+  .pair .cap2.b{color:#00a84f} .pair .cap2.p{color:var(--green-deep)}
+  .pair .arrow{font-size:3.4cqw; color:var(--green); font-weight:700; line-height:1}
+  .pair .bwrap{max-width:100%; padding:1.1cqw 1.2cqw 1.3cqw}
+  .pair .blk{font-size:1.4cqw; padding:.65cqw 1cqw} .pair .blabel{font-size:1.55cqw}
+  .pair .inner{font-size:1.3cqw} .pair .val{font-size:1.28cqw} .pair .pix{width:1.6cqw;height:1.6cqw}
+  .pair .code{font-size:1.55cqw; padding:1.4cqw 1.6cqw; max-width:100%}
+  .why{font-size:1.9cqw; color:var(--navy); margin:0; max-width:80cqw; line-height:1.45}
+  .why b{color:var(--green-deep)}
+  .method{display:flex; flex-direction:column; gap:1.4cqw; max-width:76cqw; width:100%}
+  .method div{display:flex; gap:1.4cqw; align-items:flex-start; text-align:left}
+  .method i{flex:none; width:3.2cqw; height:3.2cqw; border-radius:50%; background:var(--green);
+    color:#fff; font-family:"Poppins",sans-serif; font-weight:700; font-size:1.7cqw; font-style:normal;
+    display:flex; align-items:center; justify-content:center}
+  .method p{margin:0; font-size:1.95cqw; color:var(--ink); line-height:1.45}
+  .method b{color:var(--navy)}
+  .safety{display:grid; grid-template-columns:1fr 1fr; gap:2.4cqw; max-width:84cqw; width:100%; align-items:start}
+  .safety>div{background:#f6f8f1; border-radius:1.4cqw; padding:2cqw 2.2cqw; text-align:left;
+    border-left:.6cqw solid var(--green)}
+  .safety>div>b{display:block; font-family:"Poppins",sans-serif; color:var(--navy); font-size:2cqw; margin-bottom:.7cqw}
+  .safety span b{color:var(--navy)}
+  .safety span{font-size:1.7cqw; color:var(--muted); line-height:1.5}
+
+  /* concept slide, in the house grammar */
+  .kw2{font-family:"Poppins",sans-serif; font-weight:700; color:var(--navy); font-size:5.4cqw; margin:0}
+  .meaning{font-size:2.3cqw; color:var(--navy); margin:0; max-width:80cqw; line-height:1.45}
+  .meaning em{font-style:italic}
+  .vr{color:var(--var)}
+  .out{background:#eef1e6; border-radius:1cqw; padding:1.2cqw 1.8cqw; font-family:"JetBrains Mono",monospace;
+    font-size:1.65cqw; color:var(--navy); text-align:left; white-space:pre; line-height:1.6}
+  .out b{color:var(--green-deep); font-weight:700}
+  .picks{display:flex; flex-wrap:wrap; gap:1.2cqw; justify-content:center; max-width:78cqw}
+  .picks span{font-family:"Poppins",sans-serif; font-weight:600; color:#fff; background:var(--green);
+    font-size:1.95cqw; padding:.9cqw 2cqw; border-radius:99px}
+
+  /* pure-python mode: the bridge collapses away */
+  body.nobridge .pair{grid-template-columns:1fr; max-width:76cqw; justify-items:center}
+  body.nobridge .pair .side:first-child, body.nobridge .pair .arrow{display:none}
+  body.nobridge .pair .side{align-items:center}
+  body.nobridge .pair .cap2{text-align:center}
+  body.nobridge .pair .code{font-size:2cqw; padding:1.9cqw 2.2cqw}
+  body.nobridge .bridge-only{display:none}
+  body.nobridge .py-only{display:flex}
+  .py-only{display:none}
+
+  /* ---------- chrome ---------- */
+  .bar{position:fixed; left:0; right:0; bottom:0; background:var(--chrome-card);
+    border-top:1px solid var(--chrome-line); display:flex; align-items:center; gap:10px;
+    padding:10px 14px; padding-bottom:calc(10px + env(safe-area-inset-bottom,0px)); flex-wrap:wrap; z-index:5}
+  .bar button{font:600 13px/1 "Poppins",sans-serif; color:var(--chrome-fg); background:transparent;
+    border:1px solid var(--chrome-line); border-radius:8px; padding:8px 12px; cursor:pointer}
+  .bar button:hover{border-color:var(--green)}
+  .bar button[aria-pressed="true"]{background:var(--green); border-color:var(--green); color:#26301a}
+  .count{font:600 13px/1 "JetBrains Mono",monospace; font-variant-numeric:tabular-nums; color:var(--chrome-fg); opacity:.75}
+  .spacer{flex:1}
+  .progress{position:fixed; left:0; bottom:0; height:3px; background:var(--green); z-index:6; transition:width .18s ease}
+  .notes{margin-top:14px; background:var(--chrome-card); border:1px solid var(--chrome-line);
+    border-radius:10px; padding:14px 16px}
+  .notes h3{font:700 12px/1 "Poppins",sans-serif; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--green-deep); margin:0 0 8px}
+  .notes p{margin:0 0 6px; font-size:14.5px; line-height:1.6; color:var(--chrome-fg)}
+  .notes p:last-child{margin-bottom:0}
+  .hint{margin:10px 2px 0; font-size:12.5px; color:var(--chrome-fg); opacity:.6}
+  .hint kbd{font-family:"JetBrains Mono",monospace; border:1px solid var(--chrome-line);
+    border-radius:4px; padding:1px 5px}
+
+  /* print / all-slides view */
+  body.printing .bar,body.printing .progress,body.printing .hint{display:none}
+  body.printing .stage{display:none}
+  .sheet{display:none}
+  body.printing .sheet{display:block}
+  .sheet .card{background:var(--chrome-card); border:1px solid var(--chrome-line); border-radius:10px;
+    padding:12px; margin-bottom:14px; display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:14px}
+  .sheet .mini{position:relative; aspect-ratio:16/9; background:var(--slide); border-radius:8px; overflow:hidden; container-type:inline-size}
+  .sheet .mini .slide{display:flex}
+  .sheet .note{font-size:13.5px; line-height:1.55}
+  .sheet .note b{color:var(--green-deep)}
+  @media (max-width:720px){ .sheet .card{grid-template-columns:1fr} }
+  @media print{ .bar,.progress,.hint{display:none} body{background:#fff} }
+  @media (prefers-reduced-motion:reduce){ .progress{transition:none} }
+  .step code{font-family:"JetBrains Mono",monospace; font-size:1.55cqw; background:#eceff4; color:var(--navy); padding:.1cqw .6cqw; border-radius:.4cqw; margin-right:.4cqw; display:inline-block; margin-top:.6cqw}
+  /* ---------- live Python + timer ---------- */
+  .codebox{position:relative; display:inline-block; max-width:100%}
+  .runbtn{position:absolute; top:-1.3cqw; right:-1.3cqw; z-index:3; cursor:pointer;
+    font:700 1.35cqw/1 "Poppins",sans-serif; color:#26301a; background:var(--green);
+    border:0; border-radius:99px; padding:.75cqw 1.3cqw; box-shadow:0 .3cqw .9cqw rgba(20,25,40,.25)}
+  .runbtn:hover{background:#bcd96a}
+  .pair .runbtn{display:none}
+  .live{position:absolute; inset:0; z-index:20; background:rgba(27,27,32,.97); display:none;
+    grid-template-columns:1.15fr 1fr; grid-template-rows:auto 1fr; gap:1.4cqw; padding:2.4cqw}
+  .live.on{display:grid}
+  .live .top{grid-column:1/-1; display:flex; align-items:center; gap:1cqw}
+  .live .title{font:700 1.9cqw/1 "Poppins",sans-serif; color:var(--green); margin-right:auto}
+  .live .status{font-size:1.4cqw; color:#9aa0b0}
+  .live button{cursor:pointer; font:700 1.5cqw/1 "Poppins",sans-serif; border-radius:99px;
+    border:.15cqw solid #4a4f5e; background:transparent; color:#e6e6ea; padding:.8cqw 1.6cqw}
+  .live button.go{background:var(--green); border-color:var(--green); color:#26301a}
+  .live button:disabled{opacity:.45; cursor:wait}
+  .live textarea{width:100%; height:100%; resize:none; border:0; outline:0; border-radius:1cqw;
+    background:#111116; color:var(--code-fg); font:400 1.5cqw/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+    padding:1.6cqw; tab-size:4; white-space:pre; overflow:auto}
+  .live .console{background:#000; border-radius:1cqw; padding:1.6cqw; overflow:auto;
+    font:400 1.75cqw/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace; color:#e6e6ea; white-space:pre-wrap}
+  .live .console .ln{animation:lnIn .18s ease-out}
+  @keyframes lnIn{from{opacity:0; transform:translateY(.4cqw)} to{opacity:1; transform:none}}
+  .live .console .err{color:#ff7b72}
+  .live .console .hintx{color:#7f8496}
+  .live .console input{font:inherit; color:var(--str); background:transparent; border:0;
+    border-bottom:.15cqw solid var(--str); outline:0; width:22cqw}
+  .live .console .ans{color:var(--str)}
+  .live .console .done{color:#7f8496}
+  .timer{position:absolute; right:3.2cqw; bottom:3cqw; z-index:4; display:flex; align-items:center; gap:.7cqw;
+    background:#f6f8f1; border-radius:99px; padding:.6cqw .8cqw .6cqw 1.6cqw; border:.18cqw solid var(--chrome-line, #d8dcd2)}
+  .timer .t{font:700 3cqw/1 "JetBrains Mono",ui-monospace,monospace; color:var(--navy); min-width:10.5cqw; cursor:pointer}
+  .timer button{cursor:pointer; width:3.4cqw; height:3.4cqw; border-radius:50%; border:0;
+    font:700 1.7cqw/1 "Poppins",sans-serif; background:#fff; color:var(--navy); box-shadow:0 .15cqw .4cqw rgba(20,25,40,.15)}
+  .timer button.play{background:var(--green); color:#26301a}
+  .timer.running{border-color:var(--green)}
+  .timer.low .t{color:#e07a1f}
+  .timer.over{background:#ffe1dc; border-color:#e63022; animation:pulse 1s ease-in-out infinite}
+  .timer.over .t{color:#e63022}
+  @keyframes pulse{50%{transform:scale(1.06)}}
+  .sheet .runbtn,.sheet .timer{display:none}
+  /* ---------- ícone "o que já aprendemos" + setas no ecrã ---------- */
+  .recapbtn{position:absolute; left:1.6cqw; top:1.6cqw; z-index:16; cursor:pointer;
+    width:3.6cqw; height:3.6cqw; border-radius:50%; border:0; padding:0;
+    font:700 1.8cqw/1 "Poppins",sans-serif; color:#fff; background:var(--navy); opacity:.55;
+    display:flex; align-items:center; justify-content:center; box-shadow:0 .3cqw .9cqw rgba(20,25,40,.2)}
+  .recapbtn:hover,.recapbtn.on{opacity:1; background:var(--navy-deep)}
+  .recapbtn.hide{display:none}
+  .recap-ov{position:absolute; inset:0; z-index:15; background:var(--slide); display:none; cursor:pointer}
+  .recap-ov.on{display:block}
+  .recap-ov .slide{display:flex}
+  .navarrow{position:absolute; top:50%; transform:translateY(-50%); z-index:14; display:none; cursor:pointer;
+    width:4cqw; height:8cqw; border:0; border-radius:1cqw; background:rgba(76,94,136,.08);
+    color:var(--navy); font:700 4cqw/1 "Poppins",sans-serif; opacity:.35; padding:0}
+  .navarrow:hover{opacity:1; background:rgba(76,94,136,.16)}
+  .navarrow.l{left:.6cqw} .navarrow.r{right:.6cqw}
+  .stage:fullscreen .navarrow{display:block}
+  body.printing .recapbtn{display:none}
+  /* ---------- esquemas (diagramas) e tabelas True/False ---------- */
+  .diagram{width:100%; max-width:60cqw}
+  .diagram.wide{max-width:86cqw}
+  .diagram svg{width:100%; height:auto; display:block}
+  .diagram .t-mono{font:600 17px "JetBrains Mono",ui-monospace,monospace; fill:#3b4771}
+  .diagram .t-lbl{font:700 18px "Poppins",sans-serif; fill:#3d4457}
+  .diagram .t-yes{font:700 15px "Poppins",sans-serif; fill:#7d9c31}
+  .diagram .t-no{font:700 15px "Poppins",sans-serif; fill:#e07a1f}
+  .two.vcenter{align-items:center; grid-template-columns:1.5fr 1fr}
+  .tt{display:grid; grid-template-columns:repeat(3,auto); gap:.8cqw 1.4cqw; justify-content:center; align-items:center}
+  .tt span{font-family:"JetBrains Mono",monospace; font-size:1.45cqw; font-weight:700; padding:.35cqw 1.1cqw; border-radius:99px; text-align:center}
+  .tt .h{font-family:"Poppins",sans-serif; color:var(--navy); font-size:1.5cqw; padding:0}
+  .tt .T{background:#e3f0c4; color:#4d6a12}
+  .tt .F{background:#fde0dc; color:#b3261e}
+  .tt .r{box-shadow:0 0 0 .22cqw currentColor}
+  .cmp{display:flex; flex-direction:column; align-items:center; gap:1.4cqw; background:#f6f8f1; border-radius:1.4cqw; padding:2cqw 1.6cqw}
+  .lbl2{margin:0; font-family:"Poppins",sans-serif; font-weight:700; color:var(--navy); font-size:2cqw}
+  .kwbig{font-family:"JetBrains Mono",monospace; color:var(--kw); font-size:2.6cqw; margin-right:.6cqw}
+  .out .dim{color:var(--muted); font-weight:400}
+  /* ---------- esquemas interativos ---------- */
+  .diagram .w{fill:none; stroke:#c5cad6; stroke-width:2.5; transition:stroke .2s, stroke-width .2s}
+  .diagram .w.on{stroke:#7d9c31; stroke-width:4}
+  .diagram .node{fill:#eef1e6; stroke:#4c5e88; stroke-width:2}
+  .diagram .dia polygon{fill:#fff; stroke:#4c5e88; stroke-width:2.5}
+  .diagram .dia{transition:opacity .2s} .diagram .dia.off{opacity:.3}
+  .diagram .rbox rect,.diagram .res rect{fill:#f1f2f5; stroke:#c5cad6; stroke-width:2; transition:fill .2s}
+  .diagram .rbox text,.diagram .res text{fill:#9aa0b0}
+  .diagram .rbox.on rect,.diagram .res.on rect{fill:#e3f0c4; stroke:#7d9c31; stroke-width:3}
+  .diagram .rbox.on text,.diagram .res.on text{fill:#3d4457}
+  .diagram .gate{cursor:pointer; transition:opacity .2s}
+  .diagram .gate rect{fill:#fde0dc; stroke:#e63022; stroke-width:2.5; transition:fill .2s}
+  .diagram .gate:hover rect{stroke-width:4}
+  .diagram .gate.yes rect{fill:#e3f0c4; stroke:#7d9c31}
+  .diagram .gate .gstate{font:700 15px "Poppins",sans-serif; fill:#b3261e}
+  .diagram .gate.yes .gstate{fill:#4d6a12}
+  .diagram .gate.off{opacity:.35}
+  .pick{display:flex; gap:.8cqw; justify-content:center; align-items:center; margin-top:.8cqw;
+    font:700 1.6cqw/1 "JetBrains Mono",monospace; color:var(--navy)}
+  .pick button{font:700 1.5cqw/1 "JetBrains Mono",monospace; border:.18cqw solid #d8dcd2; background:#fff;
+    color:var(--navy); border-radius:99px; padding:.6cqw 1.4cqw; cursor:pointer}
+  .pick button:hover{border-color:var(--green)}
+  .pick button.on{background:var(--green); border-color:var(--green); color:#26301a}
+  .tt span{transition:opacity .2s}
+  .tt.lit span[data-row]:not(.hl){opacity:.28}
+  .sheet .pick{display:none}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <div class="stage" id="stage">
+
+    <section class="slide on" data-note-pt="Boas-vindas (3 min). Plano: ~15 min de aquecimento com elif (com um esquema para seguir o caminho com o dedo), ~28 min de or, ~25 min de and e ~18 min de projeto final: o parque de diversões. Hoje cada um trabalha no seu computador. Os esquemas servem para VER a lógica: aponta com o dedo ou com o rato o caminho que o Python faz." data-note-en="Welcome (3 min). Plan: ~15 min elif warm-up (with a diagram to trace the path with a finger), ~28 min of or, ~25 min of and and ~18 min final project: the theme park. Today everyone works on their own computer. The diagrams are there to SEE the logic: trace the path Python takes with your finger or the mouse.">
+      <div class="blobs"><i></i><i></i></div>
+      <div class="brand">Code CREATORS<br>Python</div>
+      <h1>Advanced Programming</h1>
+      <p class="sub" data-pt="Aula 7 &#183; or e and" data-en="Lesson 7 &#183; or and and">Lesson 7 &#183; or and and</p>
+    </section>
+
+
+
+    <section class="slide" id="recap" data-note-pt="3 min. Os 4 tipos de coisas — tudo o que aprendemos até agora cabe aqui. Pergunta primeiro: 'Lembram-se dos 4 tipos?' e deixa-os responder antes de mostrares. Hoje vamos comparar números e strings, e juntar comparações com or e and. Este slide está sempre à mão no ícone ☰ (canto superior esquerdo) ou na tecla R." data-note-en="3 min. The 4 kinds of things - everything we have learned so far fits here. Ask first: 'Do you remember the 4 kinds?' and let them answer before you reveal. Today we compare numbers and strings, and join comparisons with or and and. This slide is always one click away with the ☰ icon (top left) or the R key.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <h2 data-pt="Os 4 tipos de coisas" data-en="The 4 kinds of things">The 4 kinds of things</h2>
+      <div class="steps">
+        <div class="step" style="border-left-color:var(--fn)"><b data-pt="Funções" data-en="Functions">Functions</b><span data-pt="palavras que o Python já conhece e que fazem algo<br><code>print</code> <code>input</code> <code>int</code> <code>float</code>" data-en="words Python already knows that do something<br><code>print</code> <code>input</code> <code>int</code> <code>float</code>">words Python already knows that do something<br><code>print</code> <code>input</code> <code>int</code> <code>float</code></span></div>
+        <div class="step" style="border-left-color:var(--var)"><b data-pt="Variáveis" data-en="Variables">Variables</b><span data-pt="uma caixa com nome<br><code>name</code> <code>age</code>" data-en="a box with a name<br><code>name</code> <code>age</code>">a box with a name<br><code>name</code> <code>age</code></span></div>
+        <div class="step" style="border-left-color:var(--str)"><b>Strings</b><span data-pt="texto entre aspas<br><code>&quot;Hello&quot;</code> <code>&quot;11&quot;</code> <code>f&quot;Hi {name}&quot;</code>" data-en="text inside quotes<br><code>&quot;Hello&quot;</code> <code>&quot;11&quot;</code> <code>f&quot;Hi {name}&quot;</code>">text inside quotes<br><code>"Hello"</code> <code>"11"</code> <code>f"Hi {name}"</code></span></div>
+        <div class="step" style="border-left-color:var(--numc)"><b data-pt="Números" data-en="Numbers">Numbers</b><span data-pt="sem aspas, fazem contas<br><code>11</code> <code>3.5</code>" data-en="no quotes, they do maths<br><code>11</code> <code>3.5</code>">no quotes, they do maths<br><code>11</code> <code>3.5</code></span></div>
+      </div>
+    </section>
+
+
+
+    <section class="slide" data-note-pt="4 min. Aquecimento. O esquema é interativo: carrega nos botões 95, 70, 50 e 30 por baixo e o caminho acende a verde. ANTES de carregar, pede-lhes para preverem onde vai parar. Com 70: a primeira pergunta dá False, vai para a direita; a segunda dá True, desce — Good. Com 95 a segunda pergunta fica apagada: o Python nem lá chega. O 50 é o caso-limite. Repara que o Python pára no primeiro True e nunca chega às outras perguntas." data-note-en="4 min. Warm-up. The diagram is interactive: press the 95, 70, 50 and 30 buttons below it and the path lights up green. BEFORE pressing, ask them to predict where it ends. With 70: the first question is False, go right; the second is True, go down - Good. With 95 the second question fades out: Python never gets there. 50 is the edge case. Note that Python stops at the first True and never reaches the other questions.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <h2 data-pt="Como o Python lê o elif" data-en="How Python reads elif">How Python reads elif</h2>
+      <div class="diagram wide flow" data-start="70">
+        <svg viewBox="0 0 900 290" role="img" aria-label="elif flowchart" data-mg="mG1" data-mn="mN1">
+          <defs><marker id="mG1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7d9c31"/></marker><marker id="mN1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c5cad6"/></marker></defs>
+          <rect class="node" x="10" y="62" width="130" height="56" rx="28"/>
+          <text x="75" y="96" class="t-mono fstart" text-anchor="middle">score = 70</text>
+          <line class="w" data-on="start" x1="140" y1="90" x2="178" y2="90" marker-end="url(#mN1)"/>
+          <g class="dia" data-d="1"><polygon points="290,30 400,90 290,150 180,90"/><text x="290" y="96" class="t-mono" text-anchor="middle">score &gt;= 90?</text></g>
+          <line class="w" data-on="d1F" x1="400" y1="90" x2="448" y2="90" marker-end="url(#mN1)"/>
+          <text x="424" y="80" class="t-no" text-anchor="middle">False</text>
+          <g class="dia" data-d="2"><polygon points="560,30 670,90 560,150 450,90"/><text x="560" y="96" class="t-mono" text-anchor="middle">score &gt;= 50?</text></g>
+          <line class="w" data-on="d2F" x1="670" y1="90" x2="728" y2="90" marker-end="url(#mN1)"/>
+          <text x="699" y="80" class="t-no" text-anchor="middle">False</text>
+          <g class="rbox" data-r="3"><rect x="730" y="62" width="150" height="56" rx="12"/><text x="805" y="96" class="t-lbl" text-anchor="middle">"Try again"</text></g>
+          <line class="w" data-on="d1T" x1="290" y1="150" x2="290" y2="208" marker-end="url(#mN1)"/>
+          <text x="302" y="184" class="t-yes">True</text>
+          <g class="rbox" data-r="1"><rect x="215" y="210" width="150" height="56" rx="12"/><text x="290" y="244" class="t-lbl" text-anchor="middle">"Excellent!"</text></g>
+          <line class="w" data-on="d2T" x1="560" y1="150" x2="560" y2="208" marker-end="url(#mN1)"/>
+          <text x="572" y="184" class="t-yes">True</text>
+          <g class="rbox" data-r="2"><rect x="485" y="210" width="150" height="56" rx="12"/><text x="560" y="244" class="t-lbl" text-anchor="middle">"Good"</text></g>
+        </svg>
+        <div class="pick"><span>score =</span><button type="button">95</button><button type="button">70</button><button type="button">50</button><button type="button">30</button></div>
+      </div>
+      <p class="meaning" data-pt="escolhe o <em>score</em> e vê o caminho &#183; <em>True</em> desce, <em>False</em> segue para a direita" data-en="pick the <em>score</em> and watch the path &#183; <em>True</em> goes down, <em>False</em> goes right">pick the <em>score</em> and watch the path &#183; <em>True</em> goes down, <em>False</em> goes right</p>
+    </section>
+
+
+
+    <section class="slide" data-timer="3" data-note-pt="3 min. Adivinhar antes de correr. Quem quiser pode desenhar o esquema no papel, com um losango por pergunta." data-note-en="3 min. Guess before running. Anyone who wants can draw the diagram on paper, one diamond per question.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <p class="tag" data-pt="Exercício" data-en="Exercise">Exercise</p>
+      <h2 data-pt="O que aparece no ecrã?" data-en="What shows on the screen?">What shows on the screen?</h2>
+      <div class="code"><span class="vr">age</span> = <span class="nm">70</span>
+
+<span class="kw">if</span> <span class="vr">age</span> &lt; <span class="nm">12</span>:
+    <span class="fn">print</span>(<span class="str">"Child ticket"</span>)
+<span class="kw">elif</span> <span class="vr">age</span> &lt; <span class="nm">65</span>:
+    <span class="fn">print</span>(<span class="str">"Adult ticket"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="str">"Senior ticket"</span>)</div>
+    </section>
+
+
+
+    <section class="slide" data-note-pt="2 min. 70 &lt; 12 é False, 70 &lt; 65 é False, por isso vai para o else. Muda para 8 e para 30 e corre outra vez." data-note-en="2 min. 70 &lt; 12 is False, 70 &lt; 65 is False, so it goes to else. Change it to 8 and to 30 and run it again.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <p class="tag" style="align-self:flex-start;text-align:left" data-pt="Solução" data-en="Solution">Solution</p>
+      <div class="out"><b>Output:</b>
+Senior ticket</div>
+      <p class="meaning" data-pt="False &#8594; False &#8594; <em>else</em>: quando nada é True, corre o else" data-en="False &#8594; False &#8594; <em>else</em>: when nothing is True, else runs">False &#8594; False &#8594; <em>else</em>: when nothing is True, else runs</p>
+    </section>
+
+
+
+    <section class="slide" data-note-pt="3 min. Começa a matéria nova. Lembram-se do semáforo da aula passada? Para aceitar green e Green foram precisos dois elif iguais para cada cor. Pergunta: não dava para dizer 'se for green OU Green'? Dá — com o or." data-note-en="3 min. The new material starts. Remember last lesson's traffic light? To accept green and Green we needed two identical elif for each colour. Ask: could we not say 'if it is green OR Green'? We can - with or.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <p class="eyebrow" data-pt="Novo" data-en="New">New</p>
+      <h2 data-pt="Lembras-te do semáforo?" data-en="Remember the traffic light?">Remember the traffic light?</h2>
+      <div class="code"><span class="kw">if</span> <span class="vr">colour</span> == <span class="str">"green"</span>:
+    <span class="fn">print</span>(<span class="str">"Go!"</span>)
+<span class="kw">elif</span> <span class="vr">colour</span> == <span class="str">"Green"</span>:
+    <span class="fn">print</span>(<span class="str">"Go!"</span>)</div>
+      <p class="meaning" data-pt="o mesmo <em>print</em> duas vezes &#8594; e se disséssemos &#8220;green <em>ou</em> Green&#8221;?" data-en="the same <em>print</em> twice &#8594; what if we said &#8220;green <em>or</em> Green&#8221;?">the same <em>print</em> twice &#8594; what if we said &#8220;green <em>or</em> Green&#8221;?</p>
+    </section>
+
+
+
+    <section class="slide bridge-only" data-note-pt="2 min. Ponte com o bloco ou do Arcade (categoria Lógica): dois espaços para condições, ligados pela palavra ou." data-note-en="2 min. Bridge with the Arcade or block (Logic category): two slots for conditions, joined by the word or.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <p class="eyebrow" data-pt="Ponte" data-en="Bridge">Bridge</p>
+      <h2 data-pt="Já fizeste isto" data-en="You have done this before">You have done this before</h2>
+      <div class="pair">
+        <div class="side"><p class="cap2 b" data-pt="o que fazias em blocos" data-en="what you did in blocks">what you did in blocks</p><div class="bwrap" style="background:#5b80a5"><span class="blabel"><span data-pt="se" data-en="if">if</span> <span class="inner" style="background:rgba(255,255,255,.22)"><span class="val">lives</span> = <span class="val">0</span> <span data-pt="ou" data-en="or">or</span> <span class="val">time</span> = <span class="val">0</span></span> <span data-pt="então" data-en="then">then</span></span><div class="stack"><span class="blk" style="background:#4b6584"><span data-pt="fim do jogo" data-en="game over">game over</span></span></div></div></div>
+        <div class="arrow">&#8594;</div>
+        <div class="side"><p class="cap2 p" data-pt="o que escreves agora" data-en="what you write now">what you write now</p><div class="code"><span class="kw">if</span> <span class="vr">lives</span> == <span class="nm">0</span> <span class="kw">or</span> <span class="vr">time</span> == <span class="nm">0</span>:
+    <span class="fn">print</span>(<span class="str">"Game over"</span>)</div></div>
+      </div>
+      <p class="why" data-pt="O bloco <b>ou</b> junta duas condições — chega <b>uma</b> ser verdade." data-en="The <b>or</b> block joins two conditions - <b>one</b> being true is enough.">The <b>or</b> block joins two conditions - <b>one</b> being true is enough.</p>
+    </section>
+
+
+
+    <section class="slide" data-note-pt="4 min. O or junta duas comparações: basta UMA ser True para tudo ser True. Corre com green, com Green e com blue." data-note-en="4 min. or joins two comparisons: just ONE being True makes the whole thing True. Run it with green, Green and blue.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <p class="kw2">or</p>
+      <div class="code"><span class="vr">colour</span> = <span class="fn">input</span>(<span class="str">"Colour of the light? "</span>)
+
+<span class="kw">if</span> <span class="vr">colour</span> == <span class="str">"green"</span> <span class="kw">or</span> <span class="vr">colour</span> == <span class="str">"Green"</span>:
+    <span class="fn">print</span>(<span class="str">"Go!"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="str">"Wait..."</span>)</div>
+      <p class="meaning" data-pt="<em>or</em> &#8594; é True se <em>pelo menos uma</em> das comparações for True" data-en="<em>or</em> &#8594; it is True if <em>at least one</em> of the comparisons is True"><em>or</em> &#8594; it is True if <em>at least one</em> of the comparisons is True</p>
+    </section>
+
+
+
+    <section class="slide" data-note-pt="4 min. O esquema do or é interativo: clica num portão para o pôr True (verde, aberto) ou False (vermelho, fechado); o caminho, o resultado e a linha da tabela mudam sozinhos. Pede a um aluno que venha experimentar as 4 combinações. Dois portões LADO A LADO. Para chegar ao Go! basta passar por UM deles. Na tabela, a única linha que dá False é quando os dois portões estão fechados. Pergunta: com &quot;GREEN&quot; em maiúsculas, algum portão abre?" data-note-en="4 min. The or diagram is interactive: click a gate to make it True (green, open) or False (red, closed); the path, the result and the table row update by themselves. Ask a student to come up and try all 4 combinations. Two gates SIDE BY SIDE. To reach Go! you only need to get through ONE of them. In the table, the only row that gives False is when both gates are closed. Ask: with &quot;GREEN&quot; in capitals, does any gate open?">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <h2 data-pt="or = portões lado a lado" data-en="or = gates side by side">or = gates side by side</h2>
+      <div class="two vcenter">
+        <div class="diagram gates" data-op="or" data-g0="0" data-g1="1">
+          <svg viewBox="0 0 560 260" role="img" aria-label="or diagram" data-mg="mG2" data-mn="mN2">
+            <defs><marker id="mG2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7d9c31"/></marker><marker id="mN2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c5cad6"/></marker></defs>
+            <circle cx="30" cy="130" r="12" fill="#4c5e88"/>
+            <path class="w" data-on="always" d="M42,130 H80 V62 H118" marker-end="url(#mN2)"/>
+            <path class="w" data-on="always" d="M80,130 V198 H118" marker-end="url(#mN2)"/>
+            <g class="gate" data-g="0"><rect x="120" y="30" width="250" height="64" rx="12"/><text x="245" y="58" class="t-mono" text-anchor="middle">colour == "green"</text><text x="245" y="82" class="gstate" text-anchor="middle">False</text></g>
+            <g class="gate" data-g="1"><rect x="120" y="166" width="250" height="64" rx="12"/><text x="245" y="194" class="t-mono" text-anchor="middle">colour == "Green"</text><text x="245" y="218" class="gstate" text-anchor="middle">True</text></g>
+            <path class="w" data-on="g0" d="M370,62 H420 V130"/>
+            <path class="w" data-on="g1" d="M370,198 H420 V130"/>
+            <path class="w" data-on="res" d="M420,130 H448" marker-end="url(#mN2)"/>
+            <g class="res" data-t="&quot;Go!&quot;" data-f="&quot;Wait...&quot;"><rect x="450" y="100" width="104" height="60" rx="12"/><text x="502" y="136" class="t-lbl" text-anchor="middle">"Go!"</text></g>
+          </svg>
+        </div>
+        <div class="tt">
+          <span class="h" data-pt="1.º" data-en="1st">1st</span><span class="h" data-pt="2.º" data-en="2nd">2nd</span><span class="h">or</span>
+          <span data-row="0" class="T">True</span><span data-row="0" class="T">True</span><span data-row="0" class="T r">True</span>
+          <span data-row="1" class="T">True</span><span data-row="1" class="F">False</span><span data-row="1" class="T r">True</span>
+          <span data-row="2" class="F">False</span><span data-row="2" class="T">True</span><span data-row="2" class="T r">True</span>
+          <span data-row="3" class="F">False</span><span data-row="3" class="F">False</span><span data-row="3" class="F r">False</span>
+        </div>
+      </div>
+      <p class="meaning" data-pt="clica nos portões para mudar True / False &#183; basta passar <em>um</em>" data-en="click the gates to switch True / False &#183; getting through <em>one</em> is enough">click the gates to switch True / False &#183; getting through <em>one</em> is enough</p>
+    </section>
+
+
+
+    <section class="slide" data-note-pt="3 min. As regras do or. A 3 é o erro que toda a gente faz: escreve no projetor colour == &quot;green&quot; or &quot;Green&quot;, corre com &quot;blue&quot; e mostra que dá Go! O segundo portão não tem pergunta nenhuma, por isso está sempre aberto." data-note-en="3 min. The or rules. Rule 3 is the mistake everyone makes: type colour == &quot;green&quot; or &quot;Green&quot; on the projector, run it with &quot;blue&quot; and show that it says Go! The second gate has no question at all, so it is always open.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <h2 data-pt="As regras do or" data-en="The or rules">The or rules</h2>
+      <div class="rules2">
+        <div><span class="n">1</span><p data-pt="O <b>or</b> junta duas comparações numa só" data-en="<b>or</b> joins two comparisons into one"><b>or</b> joins two comparisons into one</p></div>
+        <div><span class="n">2</span><p data-pt="Chega <b>uma</b> ser True para tudo ser True" data-en="<b>One</b> being True is enough for all of it to be True"><b>One</b> being True is enough for all of it to be True</p></div>
+        <div><span class="n">3</span><p data-pt="Cada lado é uma <b>comparação completa</b>: <tt>c == &quot;a&quot; or c == &quot;b&quot;</tt>" data-en="Each side is a <b>full comparison</b>: <tt>c == &quot;a&quot; or c == &quot;b&quot;</tt>">Each side is a <b>full comparison</b>: <tt>c == "a" or c == "b"</tt></p></div>
+        <div><span class="n">4</span><p data-pt="Podes juntar mais: <tt>a or b or c</tt>" data-en="You can join more: <tt>a or b or c</tt>">You can join more: <tt>a or b or c</tt></p></div>
+      </div>
+    </section>
+
+
+
+    <section class="slide" data-timer="3" data-note-pt="3 min. True ou False? De pé = True, sentados = False. Se precisarem, volta dois slides atrás para verem a tabela do or." data-note-en="3 min. True or False? Standing = True, sitting = False. They can use the or table (go back a couple of slides if needed).">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <p class="tag" data-pt="Exercício" data-en="Exercise">Exercise</p>
+      <h2 data-pt="True ou False?" data-en="True or False?">True or False?</h2>
+      <div class="code sm"><span class="vr">age</span> = <span class="nm">8</span>
+<span class="vr">day</span> = <span class="str">"Saturday"</span>
+
+<span class="fn">print</span>(<span class="vr">age</span> &lt; <span class="nm">5</span> <span class="kw">or</span> <span class="vr">age</span> &gt; <span class="nm">65</span>)
+<span class="fn">print</span>(<span class="vr">age</span> == <span class="nm">8</span> <span class="kw">or</span> <span class="vr">age</span> == <span class="nm">9</span>)
+<span class="fn">print</span>(<span class="vr">day</span> == <span class="str">"Saturday"</span> <span class="kw">or</span> <span class="vr">day</span> == <span class="str">"Sunday"</span>)
+<span class="fn">print</span>(<span class="vr">day</span> == <span class="str">"Monday"</span> <span class="kw">or</span> <span class="vr">age</span> == <span class="nm">10</span>)</div>
+    </section>
+
+
+
+    <section class="slide" data-note-pt="2 min. A primeira e a última dão False porque os DOIS portões estão fechados. Basta um aberto para dar True." data-note-en="2 min. The first and the last give False because BOTH gates are closed. One open gate is enough to give True.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <p class="tag" style="align-self:flex-start;text-align:left" data-pt="Solução" data-en="Solution">Solution</p>
+      <div class="out"><b>Output:</b>
+False
+True
+True
+False</div>
+      <p class="meaning" data-pt="<em>or</em> só dá False quando os <em>dois lados</em> são False" data-en="<em>or</em> only gives False when <em>both sides</em> are False"><em>or</em> only gives False when <em>both sides</em> are False</p>
+    </section>
+
+
+
+    <section class="slide" data-timer="6" data-note-pt="6 min. Cada um pega no semáforo da aula passada (nível Extra, com dois elif para cada cor) e encolhe-o com or. Se não o tiverem guardado, escrevem-no já com or. Quem acabar cedo: aceitar também GREEN, tudo em maiúsculas (or ... or)." data-note-en="6 min. Everyone takes last lesson's traffic light (Extra level, two elif per colour) and shrinks it with or. If they did not save it, they write it with or straight away. Early finishers: also accept GREEN, all in capitals (or ... or).">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <p class="tag" data-pt="Exercício" data-en="Exercise">Exercise</p>
+      <h2 data-pt="Encolhe o semáforo com or" data-en="Shrink the traffic light with or">Shrink the traffic light with or</h2>
+      <p class="rules" data-pt="Em vez de dois elif para cada cor, usa <b>um só</b> com or. Tem de aceitar green/Green, yellow/Yellow e red/Red.<br><b>Regras:</b> input() + if / elif / else + or" data-en="Instead of two elif for each colour, use <b>just one</b> with or. It must accept green/Green, yellow/Yellow and red/Red.<br><b>Rules:</b> input() + if / elif / else + or">Instead of two elif for each colour, use <b>just one</b> with or. It must accept green/Green, yellow/Yellow and red/Red.<br><b>Rules:</b> input() + if / elif / else + or</p>
+    </section>
+
+
+
+    <section class="slide" data-note-pt="2 min. De 14 linhas de if passou para 8, e faz exatamente o mesmo. É para isso que serve o or." data-note-en="2 min. From 14 lines of if down to 8, and it does exactly the same. That is what or is for.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <p class="tag" style="align-self:flex-start;text-align:left" data-pt="Solução" data-en="Solution">Solution</p>
+      <div class="code sm"><span class="vr">colour</span> = <span class="fn">input</span>(<span class="str">"Colour of the light? "</span>)
+
+<span class="kw">if</span> <span class="vr">colour</span> == <span class="str">"green"</span> <span class="kw">or</span> <span class="vr">colour</span> == <span class="str">"Green"</span>:
+    <span class="fn">print</span>(<span class="str">"Go!"</span>)
+<span class="kw">elif</span> <span class="vr">colour</span> == <span class="str">"yellow"</span> <span class="kw">or</span> <span class="vr">colour</span> == <span class="str">"Yellow"</span>:
+    <span class="fn">print</span>(<span class="str">"Slow down"</span>)
+<span class="kw">elif</span> <span class="vr">colour</span> == <span class="str">"red"</span> <span class="kw">or</span> <span class="vr">colour</span> == <span class="str">"Red"</span>:
+    <span class="fn">print</span>(<span class="str">"Stop!"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="str">"Not a traffic light colour"</span>)</div>
+      <div class="out"><b>Output:</b>
+Colour of the light? Yellow
+Slow down</div>
+    </section>
+
+
+
+    <section class="slide" data-note-pt="4 min. Agora o and. Na montanha-russa é preciso ter altura suficiente E idade suficiente — as duas ao mesmo tempo. Corre com 1.50 e 11 (pode), com 1.30 e 11 (não pode), com 1.50 e 8 (não pode). Lembra: altura com ponto (1.40, não 1,40)." data-note-en="4 min. Now and. On the rollercoaster you need to be tall enough AND old enough - both at the same time. Run it with 1.50 and 11 (can ride), 1.30 and 11 (cannot), 1.50 and 8 (cannot). Remind them: height with a point (1.40, not 1,40).">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <p class="eyebrow" data-pt="Novo" data-en="New">New</p>
+      <p class="kw2">and</p>
+      <div class="code"><span class="vr">height</span> = <span class="fn">float</span>(<span class="fn">input</span>(<span class="str">"Height in metres? "</span>))
+<span class="vr">age</span> = <span class="fn">int</span>(<span class="fn">input</span>(<span class="str">"Age? "</span>))
+
+<span class="kw">if</span> <span class="vr">height</span> &gt;= <span class="nm">1.40</span> <span class="kw">and</span> <span class="vr">age</span> &gt;= <span class="nm">10</span>:
+    <span class="fn">print</span>(<span class="str">"You can ride the rollercoaster!"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="str">"Sorry, not today"</span>)</div>
+      <p class="meaning" data-pt="<em>and</em> &#8594; só é True se as <em>duas</em> comparações forem True" data-en="<em>and</em> &#8594; it is only True if <em>both</em> comparisons are True"><em>and</em> &#8594; it is only True if <em>both</em> comparisons are True</p>
+    </section>
+
+
+
+    <section class="slide bridge-only" data-note-pt="2 min. Ponte com o bloco e do Arcade (também na categoria Lógica). Mesma forma que o ou, mas aqui as duas condições têm de ser verdade." data-note-en="2 min. Bridge with the Arcade and block (also in the Logic category). Same shape as or, but here both conditions have to be true.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <p class="eyebrow" data-pt="Ponte" data-en="Bridge">Bridge</p>
+      <h2 data-pt="Já fizeste isto" data-en="You have done this before">You have done this before</h2>
+      <div class="pair">
+        <div class="side"><p class="cap2 b" data-pt="o que fazias em blocos" data-en="what you did in blocks">what you did in blocks</p><div class="bwrap" style="background:#5b80a5"><span class="blabel"><span data-pt="se" data-en="if">if</span> <span class="inner" style="background:rgba(255,255,255,.22)"><span class="val">lives</span> &gt; <span class="val">0</span> <span data-pt="e" data-en="and">and</span> <span class="val">score</span> &#8805; <span class="val">100</span></span> <span data-pt="então" data-en="then">then</span></span><div class="stack"><span class="blk say"><span class="val">mySprite</span> <span data-pt="dizer" data-en="say">say</span> <span class="inner">&#8220;Next level!&#8221;</span></span></div></div></div>
+        <div class="arrow">&#8594;</div>
+        <div class="side"><p class="cap2 p" data-pt="o que escreves agora" data-en="what you write now">what you write now</p><div class="code"><span class="kw">if</span> <span class="vr">lives</span> &gt; <span class="nm">0</span> <span class="kw">and</span> <span class="vr">score</span> &gt;= <span class="nm">100</span>:
+    <span class="fn">print</span>(<span class="str">"Next level!"</span>)</div></div>
+      </div>
+      <p class="why" data-pt="O bloco <b>e</b> junta duas condições — têm de ser <b>as duas</b> verdade." data-en="The <b>and</b> block joins two conditions - <b>both</b> have to be true.">The <b>and</b> block joins two conditions - <b>both</b> have to be true.</p>
+    </section>
+
+
+
+    <section class="slide" data-note-pt="4 min. O esquema do and também é interativo: clica nos portões. Repara que, se o primeiro estiver fechado, o segundo fica apagado — o caminho nem lá chega. Dois portões UM A SEGUIR AO OUTRO. Para chegar à montanha-russa tens de passar pelos DOIS. Na tabela, a única linha que dá True é quando os dois portões estão abertos. Compara com o esquema do or: lá os portões estavam lado a lado." data-note-en="4 min. The and diagram is interactive too: click the gates. Notice that if the first is closed, the second fades out - the path never reaches it. Two gates ONE AFTER THE OTHER. To reach the rollercoaster you have to get through BOTH. In the table, the only row that gives True is when both gates are open. Compare with the or diagram: there the gates were side by side.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <h2 data-pt="and = portões em fila" data-en="and = gates in a row">and = gates in a row</h2>
+      <div class="two vcenter">
+        <div class="diagram gates" data-op="and" data-g0="1" data-g1="0">
+          <svg viewBox="0 0 560 260" role="img" aria-label="and diagram" data-mg="mG3" data-mn="mN3">
+            <defs><marker id="mG3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7d9c31"/></marker><marker id="mN3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c5cad6"/></marker></defs>
+            <circle cx="30" cy="62" r="12" fill="#4c5e88"/>
+            <line class="w" data-on="always" x1="42" y1="62" x2="98" y2="62" marker-end="url(#mN3)"/>
+            <g class="gate" data-g="0"><rect x="100" y="30" width="250" height="64" rx="12"/><text x="225" y="58" class="t-mono" text-anchor="middle">height &gt;= 1.40</text><text x="225" y="82" class="gstate" text-anchor="middle">True</text></g>
+            <path class="w" data-on="g0" d="M350,62 H400 V130 H160 V198 H188" marker-end="url(#mN3)"/>
+            <g class="gate" data-g="1"><rect x="190" y="166" width="250" height="64" rx="12"/><text x="315" y="194" class="t-mono" text-anchor="middle">age &gt;= 10</text><text x="315" y="218" class="gstate" text-anchor="middle">False</text></g>
+            <path class="w" data-on="res" d="M440,198 H462" marker-end="url(#mN3)"/>
+            <g class="res" data-t="Ride!" data-f="No ride"><rect x="464" y="168" width="92" height="60" rx="12"/><text x="510" y="204" class="t-lbl" text-anchor="middle">Ride!</text></g>
+          </svg>
+        </div>
+        <div class="tt">
+          <span class="h" data-pt="1.º" data-en="1st">1st</span><span class="h" data-pt="2.º" data-en="2nd">2nd</span><span class="h">and</span>
+          <span data-row="0" class="T">True</span><span data-row="0" class="T">True</span><span data-row="0" class="T r">True</span>
+          <span data-row="1" class="T">True</span><span data-row="1" class="F">False</span><span data-row="1" class="F r">False</span>
+          <span data-row="2" class="F">False</span><span data-row="2" class="T">True</span><span data-row="2" class="F r">False</span>
+          <span data-row="3" class="F">False</span><span data-row="3" class="F">False</span><span data-row="3" class="F r">False</span>
+        </div>
+      </div>
+      <p class="meaning" data-pt="clica nos portões para mudar True / False &#183; tens de passar <em>os dois</em>" data-en="click the gates to switch True / False &#183; you have to get through <em>both</em>">click the gates to switch True / False &#183; you have to get through <em>both</em></p>
+    </section>
+
+
+
+    <section class="slide" data-note-pt="3 min. or e and lado a lado — é o slide mais importante da aula. Lê as duas frases em voz alta. Truque para lembrar: or = 'basta um', and = 'tem de ser tudo'. Repara que as tabelas são quase o contrário uma da outra." data-note-en="3 min. or and and side by side - the most important slide of the lesson. Read both sentences out loud. Trick to remember: or = 'one is enough', and = 'it must be all'. Note that the tables are almost the opposite of each other.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <h2 data-pt="or ou and?" data-en="or vs and?">or vs and?</h2>
+      <div class="two">
+        <div class="cmp">
+          <p class="lbl2"><span class="kwbig">or</span> <span data-pt="basta um" data-en="one is enough">one is enough</span></p>
+          <div class="tt">
+            <span class="h" data-pt="1.º" data-en="1st">1st</span><span class="h" data-pt="2.º" data-en="2nd">2nd</span><span class="h" data-pt="resultado" data-en="result">result</span>
+            <span class="T">True</span><span class="T">True</span><span class="T r">True</span>
+            <span class="T">True</span><span class="F">False</span><span class="T r">True</span>
+            <span class="F">False</span><span class="T">True</span><span class="T r">True</span>
+            <span class="F">False</span><span class="F">False</span><span class="F r">False</span>
+          </div>
+        </div>
+        <div class="cmp">
+          <p class="lbl2"><span class="kwbig">and</span> <span data-pt="têm de ser os dois" data-en="both are needed">both are needed</span></p>
+          <div class="tt">
+            <span class="h" data-pt="1.º" data-en="1st">1st</span><span class="h" data-pt="2.º" data-en="2nd">2nd</span><span class="h" data-pt="resultado" data-en="result">result</span>
+            <span class="T">True</span><span class="T">True</span><span class="T r">True</span>
+            <span class="T">True</span><span class="F">False</span><span class="F r">False</span>
+            <span class="F">False</span><span class="T">True</span><span class="F r">False</span>
+            <span class="F">False</span><span class="F">False</span><span class="F r">False</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+
+    <section class="slide" data-timer="3" data-note-pt="3 min. True ou False, com or e and misturados. Dica: para cada linha, primeiro decide cada lado (True/False) e só depois junta com a tabela." data-note-en="3 min. True or False, with or and and mixed. Tip: for each line, first decide each side (True/False) and only then combine them with the table.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <p class="tag" data-pt="Exercício" data-en="Exercise">Exercise</p>
+      <h2 data-pt="True ou False?" data-en="True or False?">True or False?</h2>
+      <div class="code sm"><span class="vr">age</span> = <span class="nm">11</span>
+<span class="vr">height</span> = <span class="nm">1.35</span>
+
+<span class="fn">print</span>(<span class="vr">age</span> &gt;= <span class="nm">10</span> <span class="kw">and</span> <span class="vr">height</span> &gt;= <span class="nm">1.40</span>)
+<span class="fn">print</span>(<span class="vr">age</span> &gt;= <span class="nm">10</span> <span class="kw">or</span> <span class="vr">height</span> &gt;= <span class="nm">1.40</span>)
+<span class="fn">print</span>(<span class="vr">age</span> == <span class="nm">11</span> <span class="kw">and</span> <span class="vr">height</span> &lt; <span class="nm">1.50</span>)
+<span class="fn">print</span>(<span class="vr">age</span> &lt; <span class="nm">5</span> <span class="kw">or</span> <span class="vr">height</span> &gt; <span class="nm">2</span>)</div>
+    </section>
+
+
+
+    <section class="slide" data-note-pt="2 min. Linha 1: True and False = False. Linha 2: True or False = True. Linha 3: True and True = True. Linha 4: False or False = False. As linhas 1 e 2 têm as MESMAS comparações — só muda o and/or." data-note-en="2 min. Line 1: True and False = False. Line 2: True or False = True. Line 3: True and True = True. Line 4: False or False = False. Lines 1 and 2 have the SAME comparisons - only and/or changes.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <p class="tag" style="align-self:flex-start;text-align:left" data-pt="Solução" data-en="Solution">Solution</p>
+      <div class="out"><b>Output:</b>
+False     <span class="dim"># True and False</span>
+True      <span class="dim"># True or False</span>
+True      <span class="dim"># True and True</span>
+False     <span class="dim"># False or False</span></div>
+      <p class="meaning" data-pt="mesmas comparações, resultado diferente &#8594; <em>and</em> e <em>or</em> mudam tudo" data-en="same comparisons, different result &#8594; <em>and</em> and <em>or</em> change everything">same comparisons, different result &#8594; <em>and</em> and <em>or</em> change everything</p>
+    </section>
+
+
+
+    <section class="slide" data-timer="4" data-note-pt="4 min. Detetive. Dois dos erros são novos e muito comuns: escrever só metade da comparação depois do and/or. O age == 6 or 7 é traiçoeiro: não dá erro, mas é SEMPRE True (o 7 sozinho conta como verdade)." data-note-en="4 min. Detective. Two of the bugs are new and very common: writing only half the comparison after and/or. age == 6 or 7 is sneaky: no error, but it is ALWAYS True (7 on its own counts as true).">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <p class="tag" data-pt="Exercício" data-en="Exercise">Exercise</p>
+      <h2 data-pt="Detetive: encontra os 4 erros" data-en="Detective: find the 4 bugs">Detective: find the 4 bugs</h2>
+      <div class="code sm"><span class="vr">age</span> = <span class="fn">input</span>(<span class="str">"Age? "</span>)
+
+<span class="kw">if</span> <span class="vr">age</span> &gt;= <span class="nm">10</span> <span class="kw">and</span> &lt;= <span class="nm">15</span>:
+    <span class="fn">print</span>(<span class="str">"Junior ride"</span>)
+<span class="kw">elif</span> <span class="vr">age</span> == <span class="nm">6</span> <span class="kw">or</span> <span class="nm">7</span>:
+    <span class="fn">print</span>(<span class="str">"Kiddie ride"</span>)
+<span class="kw">else</span>
+    <span class="fn">print</span>(<span class="str">"Big ride"</span>)</div>
+    </section>
+
+
+
+    <section class="slide" data-note-pt="2 min. (1) sem int() não há comparações com números; (2) depois do and vem uma comparação completa: age &lt;= 15; (3) o mesmo no or: age == 7; (4) o else leva dois pontos." data-note-en="2 min. (1) without int() there are no comparisons with numbers; (2) after and comes a full comparison: age &lt;= 15; (3) the same with or: age == 7; (4) else needs a colon.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <p class="tag" style="align-self:flex-start;text-align:left" data-pt="Solução" data-en="Solution">Solution</p>
+      <div class="code sm"><span class="vr">age</span> = <span class="fn">int</span>(<span class="fn">input</span>(<span class="str">"Age? "</span>))              <span class="com"># 1. int()</span>
+
+<span class="kw">if</span> <span class="vr">age</span> &gt;= <span class="nm">10</span> <span class="kw">and</span> <span class="vr">age</span> &lt;= <span class="nm">15</span>:            <span class="com"># 2. full comparison</span>
+    <span class="fn">print</span>(<span class="str">"Junior ride"</span>)
+<span class="kw">elif</span> <span class="vr">age</span> == <span class="nm">6</span> <span class="kw">or</span> <span class="vr">age</span> == <span class="nm">7</span>:             <span class="com"># 3. full comparison</span>
+    <span class="fn">print</span>(<span class="str">"Kiddie ride"</span>)
+<span class="kw">else</span>:                                   <span class="com"># 4. colon</span>
+    <span class="fn">print</span>(<span class="str">"Big ride"</span>)</div>
+    </section>
+
+
+
+    <section class="slide" data-timer="9" data-note-pt="18 min no total, cada um no seu computador. O temporizador está a 9 min: a meio, faz um ponto de situação rápido. Base: uma diversão com and (ex.: montanha-russa com altura e idade). Extra: uma regra com or (ex.: entrada grátis se idade &lt; 4 or idade &gt;= 65) e a resposta numa f-string. Boss: 3 diversões com if/elif/else — o programa diz qual é a melhor para a pessoa. Sugere que desenhem primeiro o esquema dos portões no papel." data-note-en="18 min in total, each on their own computer. The timer is set to 9 min: do a quick check-in halfway. Base: one ride with and (e.g. rollercoaster with height and age). Extra: a rule with or (e.g. free entry if age &lt; 4 or age &gt;= 65) and the answer in an f-string. Boss: 3 rides with if/elif/else - the program says which one is best for the person. Suggest they draw the gates diagram on paper first.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <p class="tag" data-pt="Atividade final" data-en="Final Activity">Final Activity</p>
+      <h2 data-pt="O parque de diversões" data-en="The theme park">The theme park</h2>
+      <div class="steps">
+        <div class="step" style="border-left-color:var(--green)"><b>Base</b><span data-pt="uma diversão com <b>and</b>: pergunta a altura e a idade e diz se pode entrar" data-en="one ride with <b>and</b>: ask for height and age and say if they can get on">one ride with <b>and</b>: ask for height and age and say if they can get on</span></div>
+        <div class="step" style="border-left-color:#e0b12a"><b>Extra</b><span data-pt="uma regra com <b>or</b> (ex.: entrada grátis) + a resposta numa <b>f-string</b>" data-en="a rule with <b>or</b> (e.g. free entry) + the answer in an <b>f-string</b>">a rule with <b>or</b> (e.g. free entry) + the answer in an <b>f-string</b></span></div>
+        <div class="step" style="border-left-color:#e07a1f"><b>Boss</b><span data-pt="<b>3 diversões</b> com if / elif / else: qual é a melhor para ti?" data-en="<b>3 rides</b> with if / elif / else: which one is best for you?"><b>3 rides</b> with if / elif / else: which one is best for you?</span></div>
+      </div>
+      <p class="rules" data-pt="<b>Dica:</b> desenha primeiro os portões no papel" data-en="<b>Tip:</b> draw the gates on paper first"><b>Tip:</b> draw the gates on paper first</p>
+    </section>
+
+    <section class="slide" data-note-pt="3 min. Cada um corre o seu parque e os colegas tentam entrar — com alturas e idades no limite (1.40, 10, 65) para testar os portões." data-note-en="3 min. Each student runs their park and classmates try to get in - with heights and ages on the edge (1.40, 10, 65) to test the gates.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <p class="big-green" data-pt="Apresentações" data-en="Presentations">Presentations</p>
+    </section>
+
+    <section class="slide" data-note-pt="Fecho (1 min). Recapitula: or = basta um, and = têm de ser os dois. Próxima aula: while — pôr o programa a repetir coisas (por exemplo, perguntar a palavra-passe até acertar)." data-note-en="Wrap up (1 min). Recap: or = one is enough, and = both are needed. Next lesson: while - making the program repeat things (for example, asking for the password until it is right).">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <h1 data-pt="Obrigado!" data-en="Thank you!">Thank you!</h1>
+    </section>
+
+  </div>
+
+  <div class="notes" id="notesBox">
+    <h3 data-pt="Guião do professor" data-en="Teacher's script">Teacher's script</h3>
+    <p id="noteText"></p>
+  </div>
+
+  <p class="hint">
+    <kbd>←</kbd> <kbd>→</kbd> <span data-pt="mudar de slide (só as setas)" data-en="change slide (arrows only)">mudar de slide (só as setas)</span> ·
+    <kbd>Esc</kbd> <span data-pt="fechar o Python / o resumo" data-en="close Python / the summary">fechar o Python / o resumo</span> ·
+    <kbd>B</kbd> <span data-pt="ponte on/off" data-en="bridge on/off">ponte on/off</span> ·
+    <kbd>N</kbd> <span data-pt="guião" data-en="notes">guião</span> ·
+    <kbd>P</kbd> <span data-pt="ver tudo para imprimir" data-en="print view">ver tudo para imprimir</span> ·
+    <kbd>F</kbd> <span data-pt="ecrã inteiro" data-en="fullscreen">ecrã inteiro</span> ·
+    <kbd>T</kbd> <span data-pt="temporizador" data-en="timer">temporizador</span> ·
+    <kbd>R</kbd> <span data-pt="&#9776; os 4 tipos" data-en="&#9776; the 4 kinds">&#9776; os 4 tipos</span> ·
+    <span data-pt="&#9654; Correr abre o Python ao vivo (precisa de internet)" data-en="&#9654; Run opens live Python (needs internet)">&#9654; Correr abre o Python ao vivo (precisa de internet)</span>
+  </p>
+
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<div class="progress" id="progress" style="width:0"></div>
+
+<div class="bar">
+  <button id="prev" type="button" aria-label="Anterior">‹</button>
+  <button id="next" type="button" aria-label="Seguinte">›</button>
+  <span class="count" id="count">1 / 25</span>
+  <span class="spacer"></span>
+  <button id="lang" type="button">EN</button>
+  <button id="bridgeBtn" type="button" aria-pressed="true" data-pt="Ponte" data-en="Bridge">Ponte</button>
+  <button id="notesBtn" type="button" aria-pressed="true" data-pt="Guião" data-en="Script">Guião</button>
+  <button id="printBtn" type="button" aria-pressed="false" data-pt="Ver tudo" data-en="All slides">Ver tudo</button>
+  <button id="fs" type="button" data-pt="Ecrã inteiro" data-en="Fullscreen">Ecrã inteiro</button>
+</div>
+
+<script>
+/* ---------- Python ao vivo + temporizador ---------- */
+(function(){
+  var stage = document.getElementById('stage');
+  var PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+
+  /* --- botao Run em cada bloco de codigo --- */
+  document.querySelectorAll('#stage .slide .code').forEach(function(code){
+    if (code.closest('.pair')) return;
+    var box = document.createElement('span'); box.className = 'codebox';
+    code.parentNode.insertBefore(box, code); box.appendChild(code);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'runbtn';
+    b.setAttribute('data-pt', '&#9654; Correr'); b.setAttribute('data-en', '&#9654; Run'); b.innerHTML = '&#9654; Run';
+    b.addEventListener('click', function(e){ e.stopPropagation(); openLive(code.textContent); });
+    box.appendChild(b);
+  });
+
+  /* --- painel do editor --- */
+  var live = document.createElement('div'); live.className = 'live';
+  live.innerHTML =
+    '<div class="top"><span class="title">Python</span><span class="status"></span>' +
+    '<button type="button" class="go" data-pt="&#9654; Correr" data-en="&#9654; Run">&#9654; Run</button>' +
+    '<button type="button" class="reset" data-pt="Repor" data-en="Reset">Reset</button>' +
+    '<button type="button" class="close" data-pt="Fechar &#10005;" data-en="Close &#10005;">Close &#10005;</button></div>' +
+    '<textarea spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>' +
+    '<div class="console"></div>';
+  stage.appendChild(live);
+  var ta = live.querySelector('textarea'), con = live.querySelector('.console'),
+      goBtn = live.querySelector('.go'), status = live.querySelector('.status');
+  var original = '', py = null, loading = null, running = false;
+  ['click','mousedown'].forEach(function(ev){ live.addEventListener(ev, function(e){ e.stopPropagation(); }); });
+
+  function pt(){ return document.getElementById('lang').textContent === 'EN'; } /* botao mostra EN quando a lingua e PT */
+  function T(p, e){ return pt() ? p : e; }
+
+  function openLive(src){
+    original = src; ta.value = src; con.innerHTML = '';
+    hint(T('Carrega em Correr (ou Ctrl+Enter) para correr o código.', 'Press Run (or Ctrl+Enter) to run the code.'));
+    live.classList.add('on'); ta.focus(); ta.setSelectionRange(0, 0); ta.scrollLeft = 0; ta.scrollTop = 0; boot();
+  }
+  var pendingStop = null;
+  function closeLive(){ live.classList.remove('on'); if (pendingStop){ var s = pendingStop; pendingStop = null; s(); } }
+  document.addEventListener('closelive', closeLive);
+  document.addEventListener('slidechange', closeLive);
+  live.querySelector('.close').onclick = closeLive;
+  live.querySelector('.reset').onclick = function(){ ta.value = original; con.innerHTML = ''; ta.focus(); };
+  goBtn.onclick = run;
+
+  ta.addEventListener('keydown', function(e){
+    if (e.key === 'Tab'){ e.preventDefault();
+      var s = ta.selectionStart; ta.setRangeText('    ', s, ta.selectionEnd, 'end'); }
+    else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); run(); }
+  });
+
+  function boot(){
+    if (py || loading) return loading;
+    status.textContent = T('A carregar o Python… (só da primeira vez)', 'Loading Python… (first time only)');
+    goBtn.disabled = true;
+    loading = new Promise(function(res, rej){
+      var s = document.createElement('script'); s.src = PYODIDE + 'pyodide.js';
+      s.onload = function(){ loadPyodide({indexURL: PYODIDE}).then(res, rej); };
+      s.onerror = rej; document.head.appendChild(s);
+    }).then(function(p){
+      py = p; status.textContent = T('Python pronto', 'Python ready'); goBtn.disabled = false;
+      py.setStdout({batched: function(t){ line(t); }});
+      py.setStderr({batched: function(t){ line(t, 'err'); }});
+    }).catch(function(){
+      loading = null; goBtn.disabled = false;
+      status.textContent = T('Sem internet — não foi possível carregar o Python', 'No internet - could not load Python');
+    });
+    return loading;
+  }
+
+  function line(t, cls){
+    var d = document.createElement('div'); d.className = 'ln' + (cls ? ' ' + cls : '');
+    d.textContent = t; con.appendChild(d); con.scrollTop = con.scrollHeight; return d;
+  }
+  function hint(t){ con.innerHTML = ''; line(t, 'hintx'); }
+
+  /* input() espera pela resposta escrita na consola */
+  function ainput(msg){
+    msg = (msg === undefined || msg === null) ? '' : String(msg);
+    return new Promise(function(resolve, reject){
+      pendingStop = function(){ reject(new Error('stopped')); };
+      var d = document.createElement('div'); d.className = 'ln';
+      d.appendChild(document.createTextNode(msg));
+      var f = document.createElement('input'); f.type = 'text'; f.spellcheck = false;
+      d.appendChild(f); con.appendChild(d); con.scrollTop = con.scrollHeight; f.focus();
+      f.addEventListener('keydown', function(e){
+        e.stopPropagation();
+        if (e.key === 'Enter'){
+          var v = f.value, a = document.createElement('span'); a.className = 'ans'; a.textContent = v;
+          d.replaceChild(a, f); pendingStop = null; resolve(v);
+        }
+      });
+    });
+  }
+
+  function run(){
+    if (running) return;
+    if (!py){ boot(); if (loading) loading.then(function(){ if (py) run(); }); return; }
+    running = true; goBtn.disabled = true; con.innerHTML = '';
+    var src = ta.value.replace(/\binput\s*\(/g, 'await _ainput(');
+    var ns = py.toPy({});
+    ns.set('_ainput', ainput);
+    py.runPythonAsync(src, {globals: ns}).then(function(){
+      line(T('— fim —', '— end —'), 'done');
+    }).catch(function(err){
+      var msg = String(err && err.message || err).trim().split('\n');
+      var last = msg[msg.length - 1];
+      var m = String(err && err.message || '').match(/line (\d+)/g);
+      var where = m ? ' (' + T('linha ', 'line ') + m[m.length - 1].replace('line ', '') + ')' : '';
+      line(last.replace(/_ainput/g, 'input') + where, 'err');
+    }).finally(function(){
+      try { ns.destroy(); } catch(e){}
+      running = false; goBtn.disabled = false;
+    });
+  }
+
+  /* --- temporizador nos exercicios --- */
+  var TIMED = ['Exercise', 'Challenge', 'Final Activity', 'Pair work', 'Experts'];
+  var ctx = null;
+  function beep(){
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      [0, .35, .7].forEach(function(t){
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
+        g.gain.setValueAtTime(.25, ctx.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + t + .3);
+        o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + .3);
+      });
+    } catch(e){}
+  }
+  document.querySelectorAll('#stage .slide').forEach(function(slide){
+    var tag = slide.querySelector('.tag');
+    if (!tag || TIMED.indexOf(tag.getAttribute('data-en')) < 0) return;
+    var mins = parseInt(slide.getAttribute('data-timer') || '5', 10);
+    var left = mins * 60, tick = null, warned = false;
+    var el = document.createElement('div'); el.className = 'timer';
+    el.innerHTML = '<span class="t"></span><button type="button" class="minus" title="-1 min">&#8722;</button>' +
+      '<button type="button" class="play" title="Start / Pause">&#9654;</button>' +
+      '<button type="button" class="plus" title="+1 min">+</button>' +
+      '<button type="button" class="rs" title="Reset">&#8634;</button>';
+    slide.appendChild(el);
+    var t = el.querySelector('.t'), play = el.querySelector('.play');
+    function draw(){
+      var a = Math.abs(left), s = (left < 0 ? '-' : '') + Math.floor(a / 60) + ':' + ('0' + a % 60).slice(-2);
+      t.textContent = s;
+      el.classList.toggle('low', left > 0 && left <= 60);
+      el.classList.toggle('over', left <= 0);
+    }
+    function toggle(){
+      if (tick){ clearInterval(tick); tick = null; el.classList.remove('running'); play.innerHTML = '&#9654;'; return; }
+      el.classList.add('running'); play.innerHTML = '&#10074;&#10074;';
+      tick = setInterval(function(){
+        left--; draw();
+        if (left === 0 && !warned){ warned = true; beep(); }
+      }, 1000);
+    }
+    function reset(){ if (tick) toggle(); left = mins * 60; warned = false; draw(); }
+    el.addEventListener('click', function(e){ e.stopPropagation(); });
+    t.onclick = toggle; play.onclick = toggle;
+    el.querySelector('.rs').onclick = reset;
+    el.querySelector('.minus').onclick = function(){ if (mins > 1){ mins--; left = Math.max(left - 60, 0); if (!tick) left = mins * 60; warned = left <= 0; draw(); } };
+    el.querySelector('.plus').onclick = function(){ mins++; left += 60; if (!tick) left = mins * 60; warned = left <= 0; draw(); };
+    slide._timerToggle = toggle;
+    draw();
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.target.closest && e.target.closest('textarea, input')) return;
+    if (e.key === 't' || e.key === 'T'){
+      var s = document.querySelector('#stage .slide.on');
+      if (s && s._timerToggle) s._timerToggle();
+    }
+  });
+})();
+</script>
+
+<script>
+/* ---------- navegação: só setas (teclado ou ecrã) + resumo dos 4 tipos ---------- */
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('#stage .slide'));
+  var i = 0, lang = 'en', notesOn = true, printing = false;
+  var stage = document.getElementById('stage');
+  var noteText = document.getElementById('noteText');
+  var notesBox = document.getElementById('notesBox');
+  var countEl = document.getElementById('count');
+  var progress = document.getElementById('progress');
+  var sheet = document.getElementById('sheet');
+  var recap = document.getElementById('recap');
+
+  /* --- resumo "o que já aprendemos" (ícone ☰ no canto superior esquerdo) --- */
+  var ov = document.createElement('div'); ov.className = 'recap-ov';
+  var clone = recap.cloneNode(true); clone.removeAttribute('id'); clone.classList.add('on');
+  ov.appendChild(clone); stage.appendChild(ov);
+  var rbtn = document.createElement('button'); rbtn.type = 'button'; rbtn.className = 'recapbtn';
+  rbtn.innerHTML = '&#9776;'; stage.appendChild(rbtn);
+  function recapOpen(){ return ov.classList.contains('on'); }
+  function openRecap(){ ov.classList.add('on'); rbtn.classList.add('on'); }
+  function closeRecap(){ ov.classList.remove('on'); rbtn.classList.remove('on'); }
+  function toggleRecap(){ recapOpen() ? closeRecap() : openRecap(); }
+  rbtn.addEventListener('click', function(){ toggleRecap(); rbtn.blur(); });
+  ov.addEventListener('click', closeRecap);
+
+  /* --- setas no ecrã, dentro do slide (para o ecrã inteiro) --- */
+  ['l','r'].forEach(function(side){
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'navarrow ' + side;
+    b.innerHTML = side === 'l' ? '&#8249;' : '&#8250;';
+    b.addEventListener('click', function(){ go(side === 'l' ? -1 : 1); b.blur(); });
+    stage.appendChild(b);
+  });
+
+  function liveOpen(){ return !!document.querySelector('.live.on'); }
+  function closeLive(){ document.dispatchEvent(new Event('closelive')); }
+
+  function applyLang(){
+    document.querySelectorAll('[data-pt]').forEach(function(el){
+      var v = el.getAttribute('data-' + lang);
+      if (v !== null) el.innerHTML = v;
+    });
+    document.getElementById('lang').textContent = lang === 'pt' ? 'EN' : 'PT';
+    rbtn.title = lang === 'pt' ? 'O que já aprendemos (R)' : 'What we learned (R)';
+    rbtn.setAttribute('aria-label', rbtn.title);
+    show(i);
+    if (printing) buildSheet();
+  }
+  function visible(){
+    var hide = document.body.classList.contains('nobridge');
+    return slides.filter(function(s){ return !(hide && s.classList.contains('bridge-only')); });
+  }
+  function show(n){
+    var L = visible();
+    i = Math.max(0, Math.min(L.length - 1, n));
+    slides.forEach(function(s){ s.classList.remove('on'); });
+    L[i].classList.add('on');
+    countEl.textContent = (i + 1) + ' / ' + L.length;
+    progress.style.width = ((i + 1) / L.length * 100) + '%';
+    noteText.textContent = L[i].getAttribute('data-note-' + lang) || '';
+    closeRecap();
+    rbtn.classList.toggle('hide', recap.classList.contains('on'));
+    document.dispatchEvent(new Event('slidechange'));
+  }
+  /* com o Python ou o resumo abertos, as setas só fecham e voltam ao slide onde estavas */
+  function go(d){
+    if (liveOpen()){ closeLive(); return; }
+    if (recapOpen()){ closeRecap(); return; }
+    show(i + d);
+  }
+  function buildSheet(){
+    sheet.innerHTML = '';
+    visible().forEach(function(s, k){
+      var card = document.createElement('div'); card.className = 'card';
+      var mini = document.createElement('div'); mini.className = 'mini';
+      var c = s.cloneNode(true); c.classList.add('on'); c.removeAttribute('id'); mini.appendChild(c);
+      var note = document.createElement('div'); note.className = 'note';
+      note.innerHTML = '<b>' + (k + 1) + '.</b> ' + (s.getAttribute('data-note-' + lang) || '');
+      card.appendChild(mini); card.appendChild(note); sheet.appendChild(card);
+    });
+  }
+  function blurAfter(btn, fn){ btn.onclick = function(){ fn.call(btn); btn.blur(); }; }
+  blurAfter(document.getElementById('prev'), function(){ go(-1); });
+  blurAfter(document.getElementById('next'), function(){ go(1); });
+  blurAfter(document.getElementById('lang'), function(){ lang = (lang === 'pt') ? 'en' : 'pt'; applyLang(); });
+  blurAfter(document.getElementById('bridgeBtn'), function(){
+    var on = document.body.classList.toggle('nobridge');
+    this.setAttribute('aria-pressed', String(!on));
+    show(i);
+    if (printing) buildSheet();
+  });
+  blurAfter(document.getElementById('notesBtn'), function(){
+    notesOn = !notesOn; notesBox.hidden = !notesOn;
+    this.setAttribute('aria-pressed', String(notesOn));
+  });
+  blurAfter(document.getElementById('printBtn'), function(){
+    printing = !printing; document.body.classList.toggle('printing', printing);
+    this.setAttribute('aria-pressed', String(printing));
+    if (printing) buildSheet();
+  });
+
+  /* ecrã inteiro: o Esc fica para a aula (fechar Python/resumo) e não tira do ecrã inteiro */
+  function lockEsc(){
+    try { if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['Escape']).catch(function(){}); } catch(e){}
+  }
+  blurAfter(document.getElementById('fs'), function(){
+    if (!document.fullscreenElement){ var p = stage.requestFullscreen && stage.requestFullscreen(); if (p && p.then) p.then(lockEsc); }
+    else { document.exitFullscreen(); }
+  });
+  document.addEventListener('fullscreenchange', function(){
+    if (!document.fullscreenElement){ try { navigator.keyboard && navigator.keyboard.unlock && navigator.keyboard.unlock(); } catch(e){} }
+  });
+
+  window.addEventListener('keydown', function(e){
+    var k = e.key;
+    if (k === 'Escape'){
+      e.preventDefault(); e.stopPropagation();
+      if (liveOpen()) closeLive();
+      else if (recapOpen()) closeRecap();
+      else if (document.fullscreenElement) document.exitFullscreen();
+      return;
+    }
+    if (liveOpen()) return;                       /* no editor: as teclas são para escrever */
+    if (e.target.closest && e.target.closest('textarea, input')) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (k === 'ArrowRight'){ e.preventDefault(); go(1); }
+    else if (k === 'ArrowLeft'){ e.preventDefault(); go(-1); }
+    else if (k === 'r' || k === 'R'){ toggleRecap(); }
+    else if (k === 'b' || k === 'B'){ document.getElementById('bridgeBtn').click(); }
+    else if (k === 'n' || k === 'N'){ document.getElementById('notesBtn').click(); }
+    else if (k === 'p' || k === 'P'){ document.getElementById('printBtn').click(); }
+    else if (k === 'f' || k === 'F'){ document.getElementById('fs').click(); }
+    else if (k === ' ' ){ e.preventDefault(); }   /* o espaço não muda de slide */
+  }, true);
+
+  applyLang();
+})();
+</script>
+
+
+<script>
+/* ---------- esquemas interativos: portões (or/and) e fluxograma do elif ---------- */
+(function(){
+  function setW(el, on, svg){
+    el.classList.toggle('on', on);
+    if (el.hasAttribute('marker-end')) el.setAttribute('marker-end', 'url(#' + (on ? svg.dataset.mg : svg.dataset.mn) + ')');
+  }
+  document.querySelectorAll('#stage .diagram.gates').forEach(function(d){
+    var svg = d.querySelector('svg'), op = d.dataset.op;
+    var st = [d.dataset.g0 === '1', d.dataset.g1 === '1'];
+    var tt = d.closest('.slide').querySelector('.tt');
+    function draw(){
+      var res = op === 'or' ? (st[0] || st[1]) : (st[0] && st[1]);
+      var reach2 = op === 'or' ? true : st[0];   /* no and, só se chega ao 2.º portão se o 1.º estiver aberto */
+      d.querySelectorAll('.gate').forEach(function(g){
+        var i = +g.dataset.g;
+        g.classList.toggle('yes', st[i]);
+        g.querySelector('.gstate').textContent = st[i] ? 'True ✓' : 'False ✗';
+      });
+      d.querySelector('.gate[data-g="1"]').classList.toggle('off', !reach2);
+      d.querySelectorAll('.w').forEach(function(w){
+        var n = w.dataset.on;
+        var on = n === 'always' || (n === 'g0' && st[0]) || (n === 'g1' && st[1] && reach2) || (n === 'res' && res);
+        setW(w, on, svg);
+      });
+      var r = d.querySelector('.res');
+      r.classList.toggle('on', res);
+      r.querySelector('text').textContent = res ? r.dataset.t : r.dataset.f;
+      if (tt){
+        var row = (st[0] ? 0 : 2) + (st[1] ? 0 : 1);
+        tt.classList.add('lit');
+        tt.querySelectorAll('[data-row]').forEach(function(s){ s.classList.toggle('hl', +s.dataset.row === row); });
+      }
+    }
+    d.querySelectorAll('.gate').forEach(function(g){
+      g.addEventListener('click', function(){ st[+g.dataset.g] = !st[+g.dataset.g]; draw(); });
+    });
+    draw();
+  });
+  document.querySelectorAll('#stage .diagram.flow').forEach(function(d){
+    var svg = d.querySelector('svg'), lbl = d.querySelector('.fstart');
+    function draw(s){
+      lbl.textContent = 'score = ' + s;
+      var path = s >= 90 ? ['start', 'd1T'] : s >= 50 ? ['start', 'd1F', 'd2T'] : ['start', 'd1F', 'd2F'];
+      var r = s >= 90 ? 1 : s >= 50 ? 2 : 3;
+      d.querySelectorAll('.w').forEach(function(w){ setW(w, path.indexOf(w.dataset.on) >= 0, svg); });
+      d.querySelector('.dia[data-d="2"]').classList.toggle('off', s >= 90);
+      d.querySelectorAll('.rbox').forEach(function(b){ b.classList.toggle('on', +b.dataset.r === r); });
+      d.querySelectorAll('.pick button').forEach(function(b){ b.classList.toggle('on', +b.textContent === s); });
+    }
+    d.querySelectorAll('.pick button').forEach(function(b){
+      b.addEventListener('click', function(){ draw(+b.textContent); b.blur(); });
+    });
+    draw(+d.dataset.start || 70);
+  });
+})();
+</script>
+
+</body>
+</html>

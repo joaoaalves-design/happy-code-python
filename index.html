@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python Study Guide · Advanced Programming</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Lato:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>:root{--navy:#3b4771;--green:#acca51;--green-d:#7d9c31;--ink:#3d4457;--muted:#6b7385;--bg:#eef0ea;--line:#d8dcd2;--code:#1b1b20}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Lato,system-ui,sans-serif;display:flex;min-height:100vh}
+#side{width:270px;flex:none;background:#fff;border-right:1px solid var(--line);position:sticky;top:0;height:100vh;overflow:auto;padding:22px 14px;display:flex;flex-direction:column}
+.brand{font:700 26px/1.05 Poppins,sans-serif;color:var(--navy);padding:0 10px 18px}.brand span{color:var(--green-d);font-size:17px}
+nav{display:flex;flex-direction:column;gap:2px}
+nav a{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);padding:9px 10px;border-radius:10px;font:600 14px/1.25 Poppins,sans-serif}
+nav a:hover{background:#f1f4e6}nav a.on{background:var(--navy);color:#fff}
+nav .dot{width:11px;height:11px;border-radius:50%;border:2px solid #c3c8bd;flex:none}nav a.on .dot{border-color:#fff}nav a.fin .dot{background:var(--green);border-color:var(--green)}
+.foot{margin-top:auto;padding:18px 10px 0;color:var(--muted);font-size:13px}
+.top{display:none}
+#main{flex:1;min-width:0;padding:34px 40px 80px}
+.page{display:none;max-width:860px;margin:0 auto}.page.on{display:block}
+h1{font:700 34px/1.15 Poppins,sans-serif;color:var(--navy);margin:0 0 8px}
+.kick{font:700 13px Poppins,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--green-d)}
+.lead{font-size:19px;color:var(--muted);margin:0 0 26px}
+h3{font:700 22px/1.2 Poppins,sans-serif;color:var(--navy);margin:38px 0 8px;padding-top:6px;border-top:2px solid #dfe3d6}
+h4{font:700 19px Poppins,sans-serif;margin:6px 0 6px;color:var(--navy)}
+p{margin:8px 0}.small{font-size:15px;color:var(--muted)}
+code{font:700 .9em "JetBrains Mono",monospace;background:#e3e8d3;color:#3b4771;padding:1px 6px;border-radius:6px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;box-shadow:0 2px 0 rgba(0,0,0,.03)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.two .card{margin:8px 0}
+.badge{display:inline-block;font:700 12px Poppins,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:4px 11px;border-radius:99px;background:#e3e8d3;color:var(--green-d);margin-bottom:6px}
+.b-challenge,.b-final,.b-project{background:#fde9c8;color:#a35f00}.b-bug{background:#fbd9d9;color:#a03030}
+.rules{margin:10px 0;padding:0;list-style:none}.rules li{position:relative;padding:5px 0 5px 28px}
+.rules li:before{content:"";position:absolute;left:6px;top:13px;width:10px;height:10px;border-radius:50%;background:var(--green)}
+.tip{background:#fff7dd;border-left:5px solid #f1c233;padding:11px 16px;border-radius:10px;margin:14px 0}
+.tb{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;margin:14px 0;font-size:16px}
+.tb th{background:var(--navy);color:#fff;text-align:left;padding:9px 12px;font:600 14px Poppins,sans-serif}.tb td{padding:8px 12px;border-top:1px solid var(--line)}
+pre.code,.edbox{background:var(--code);border-radius:12px}
+pre.code{margin:10px 0;padding:14px 18px;overflow:auto;color:#e6e6ea;font:400 15px/1.6 "JetBrains Mono",monospace}
+pre.plain{background:#f1f3ec;padding:10px 14px;border-radius:10px;font:400 14px/1.5 "JetBrains Mono",monospace;overflow:auto}
+.k{color:#c792ea}.f{color:#82aaff}.s{color:#a5e844}.n{color:#f78c6c}.c{color:#7f8496}
+.ed{margin:12px 0}.edbox{display:flex;overflow:hidden}
+.gut{margin:0;padding:14px 10px 14px 14px;text-align:right;color:#6b7080;background:#16161c;border-right:1px solid #2a2d38;font:400 15px/1.6 "JetBrains Mono",monospace;user-select:none;overflow:hidden;flex:none;min-width:40px}
+.ed textarea{flex:1;min-width:0;background:transparent;border:0;outline:0;resize:none;color:#e6e6ea;padding:14px 16px;font:400 15px/1.6 "JetBrains Mono",monospace;white-space:pre;overflow-x:auto;overflow-y:hidden;tab-size:4}
+.edbar{display:flex;gap:8px;margin-top:8px}
+button{cursor:pointer;font:700 14px Poppins,sans-serif;border-radius:99px;border:2px solid var(--line);background:#fff;color:var(--ink);padding:8px 18px}
+button:hover{border-color:var(--navy)}button:disabled{opacity:.5;cursor:wait}
+.run{background:var(--green);border-color:var(--green);color:#26301a}.run:hover{border-color:var(--green-d)}
+.con{background:#000;color:#e6e6ea;border-radius:12px;margin-top:8px;padding:12px 16px;font:400 15px/1.6 "JetBrains Mono",monospace;white-space:pre-wrap;display:none;max-height:340px;overflow:auto}
+.con.on{display:block}.con .err{color:#ff7b72}.con .done{color:#7f8496}.con .ans{color:#a5e844}
+.con input{font:inherit;color:#a5e844;background:transparent;border:0;border-bottom:1px solid #4a4f5e;outline:0;width:60%}
+.note{font-size:14px;color:var(--muted);margin:2px 0 8px}
+.hidden{display:none}.hidden.on{display:block}
+.btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.reveal,.reveal2,.loadsol{margin-top:8px}
+.out{background:#f1f3ec;border-radius:10px;padding:8px 14px;margin:10px 0}.out span{font:700 12px Poppins,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--green-d)}
+.out pre{margin:4px 0 0;font:700 15px/1.5 "JetBrains Mono",monospace}
+.why{background:#fff7dd;border-left:5px solid #f1c233;padding:9px 14px;border-radius:8px}
+.hint ul{margin:10px 0;padding-left:22px}
+.path{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.step{display:block;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.step:hover{border-color:var(--green-d)}.step b{display:block;font:700 15px Poppins,sans-serif;color:var(--navy)}.step span{color:var(--muted);font-size:15px}
+.done{margin:40px 0 10px;padding:14px 18px;background:#fff;border:1px solid var(--line);border-radius:14px}.done label{font:600 16px Poppins,sans-serif;cursor:pointer}
+.done input{width:20px;height:20px;vertical-align:-4px;margin-right:8px;accent-color:#7d9c31}
+.pn{display:flex;justify-content:space-between;margin-top:18px}
+.pn a{text-decoration:none;font:700 15px Poppins,sans-serif;padding:11px 22px;border-radius:99px;background:#fff;border:2px solid var(--line);color:var(--navy)}
+.pn a.nx{background:var(--navy);border-color:var(--navy);color:#fff}
+@media (max-width:860px){
+ body{display:block}.top{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:30;background:var(--navy);color:#fff;padding:10px 14px;font:700 16px Poppins,sans-serif}
+ .top button{background:transparent;border:0;color:#fff;font-size:24px;padding:0 6px}
+ #side{position:fixed;z-index:40;left:0;top:0;height:100vh;transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 40px rgba(0,0,0,.25)}
+ #side.open{transform:none}
+ #main{padding:22px 16px 70px}.two{grid-template-columns:1fr}h1{font-size:28px}
+}
+</style></head><body>
+<header class="top"><button type="button" id="mbtn" aria-label="Menu">&#9776;</button><b>Python Study Guide</b></header>
+<aside id="side"><div class="brand">Python<br><span>Study Guide</span></div><nav><a href="#home" data-id="home"><span class="dot"></span>Home</a><a href="#l1" data-id="l1"><span class="dot"></span>Lesson 1 · print, variables and input</a><a href="#l2" data-id="l2"><span class="dot"></span>Lesson 2 · Numbers</a><a href="#l3" data-id="l3"><span class="dot"></span>Lesson 3 · f-strings</a><a href="#l4" data-id="l4"><span class="dot"></span>Lesson 4 · Decisions</a><a href="#l56" data-id="l56"><span class="dot"></span>Lessons 5 and 6 · elif</a><a href="#l7" data-id="l7"><span class="dot"></span>Lesson 7 · or and and</a><a href="#l8" data-id="l8"><span class="dot"></span>Lesson 8 · while</a><a href="#l91011" data-id="l91011"><span class="dot"></span>Lessons 9, 10 and 11 · Review and projects</a><a href="#cheat" data-id="cheat"><span class="dot"></span>Cheat sheet</a></nav><div class="foot">Advanced Programming<br>Happy Code Saint Julians</div></aside>
+<main id="main"><section id="p-home" class="page"><h1>Python Study Guide</h1>
+<p class="lead">Everything we learned in Advanced Programming, in one place. No repeats: each idea is explained once, with examples you can run.</p>
+<div class="two">
+<div class="card"><h4>How to use it</h4><ul class="rules"><li>Pick a lesson in the menu.</li><li>Press <b>Run</b> on any code to try it. You can change the code and run it again.</li><li>Before pressing Show answer, <b>guess</b> first.</li><li>Stuck on a bug? Press Hint.</li></ul></div>
+<div class="card"><h4>Good to know</h4><ul class="rules"><li>The first time you press Run, Python takes a few seconds to load. You need internet.</li><li>When the program asks something, type the answer in the black box and press Enter.</li><li>At the end of each lesson, tick <b>I finished</b>.</li></ul></div></div>
+<h3>The path</h3><div class="path"><a class="step" href="#l1"><b>Lesson 1</b><span>print, variables and input</span></a><a class="step" href="#l2"><b>Lesson 2</b><span>Numbers: int and float</span></a><a class="step" href="#l3"><b>Lesson 3</b><span>f-strings</span></a><a class="step" href="#l4"><b>Lesson 4</b><span>Decisions: comparing and if / else</span></a><a class="step" href="#l56"><b>Lessons 5 and 6</b><span>elif: more than two paths</span></a><a class="step" href="#l7"><b>Lesson 7</b><span>or and and</span></a><a class="step" href="#l8"><b>Lesson 8</b><span>while: repeat</span></a><a class="step" href="#l91011"><b>Lessons 9, 10 and 11</b><span>Review and projects</span></a><a class="step" href="#cheat"><b>Cheat sheet</b><span>Everything on one page</span></a></div></section><section id="p-l1" class="page"><div class="kick">Lesson 1</div><h1>print, variables and input</h1><p class="lead">Your first Python: show things on the screen, keep things in boxes, and ask questions.</p><h3>print: show something</h3><p><code>print</code> shows something on the screen. Text always goes between quotes.</p><div class="ed" id="e1"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="print(&quot;Hello World!&quot;)">print("Hello World!")</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="card task"><div class="badge b-exercise">Exercise</div><h4>Welcome the class</h4><p>Make a program that welcomes the class.</p><div class="ed" id="e2"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="# Write your code here
+"># Write your code here
+</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="btns"><button type="button" class="reveal" data-t="Show solution">Show solution</button></div><div class="hidden"><pre class="code"><span class="f">print</span>(<span class="s">"Welcome to Advanced Programming!"</span>)
+<span class="f">print</span>(<span class="s">"Today we start Python."</span>)</pre><button type="button" class="loadsol" data-sol="print(&quot;Welcome to Advanced Programming!&quot;)
+print(&quot;Today we start Python.&quot;)">Load solution into the editor</button></div></div><h3>Variables: a box with a name</h3><p>A variable keeps something so you can use it later. <code>=</code> puts a value in the box. The name of the box has <b>no quotes</b>.</p><div class="ed" id="e3"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="name = &quot;João&quot;
+age = 11
+print(name)
+print(age)">name = "João"
+age = 11
+print(name)
+print(age)</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><ul class="rules"><li><code>print(name)</code> shows what is <b>inside</b> the box.</li><li><code>print("name")</code> shows the <b>word</b> name.</li></ul><div class="card pred"><div class="badge">What shows on the screen?</div><pre class="code">food = <span class="s">"pizza"</span>
+<span class="f">print</span>(<span class="s">"food"</span>)
+<span class="f">print</span>(food)
+food = <span class="s">"sushi"</span>
+<span class="f">print</span>(food)</pre><button type="button" class="reveal" data-t="Show answer">Show answer</button><div class="hidden"><div class="out"><span>Python shows</span><pre>food
+pizza
+sushi</pre></div><div class="why">With quotes you get the word. Without quotes you get what is inside the box. A box can change: the last line shows the new value.</div></div></div><div class="card task"><div class="badge b-exercise">Exercise</div><h4>Name and age</h4><p>Create two variables with your name and your age, then show them.</p><div class="ed" id="e4"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="# Write your code here
+"># Write your code here
+</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="btns"><button type="button" class="reveal" data-t="Show solution">Show solution</button></div><div class="hidden"><pre class="code">name = <span class="s">"João"</span>
+age = <span class="n">11</span>
+<span class="f">print</span>(<span class="s">"My name is "</span> + name)
+<span class="f">print</span>(<span class="s">"My age:"</span>, age)</pre><button type="button" class="loadsol" data-sol="name = &quot;João&quot;
+age = 11
+print(&quot;My name is &quot; + name)
+print(&quot;My age:&quot;, age)">Load solution into the editor</button></div></div><h3>input: ask the person</h3><p><code>input</code> asks a question and gives back what the person typed. <b>Save the answer in a variable</b>, or it is lost.</p><div class="ed" id="e5"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="name = input(&quot;What is your name? &quot;)
+print(&quot;Hello &quot; + name + &quot;!&quot;)">name = input("What is your name? ")
+print("Hello " + name + "!")</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="tip"><code>input</code> always gives <b>text</b> (a string), even if you type a number. We fix that in Lesson 2.</div><div class="card task"><div class="badge b-exercise">Exercise</div><h4>Favourite game</h4><p>Ask for their favourite game and answer them.</p><div class="ed" id="e6"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="# Write your code here
+"># Write your code here
+</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="btns"><button type="button" class="reveal" data-t="Show solution">Show solution</button></div><div class="hidden"><pre class="code">game = <span class="f">input</span>(<span class="s">"What is your favourite game? "</span>)
+<span class="f">print</span>(<span class="s">"Nice! I also like "</span> + game)</pre><button type="button" class="loadsol" data-sol="game = input(&quot;What is your favourite game? &quot;)
+print(&quot;Nice! I also like &quot; + game)">Load solution into the editor</button></div></div><div class="card task"><div class="badge b-challenge">Challenge</div><h4>Introduce a person</h4><p>Ask for a name and an age, then introduce the person. Use <code>input()</code> + variables + <code>print()</code>.</p><div class="ed" id="e7"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="# Write your code here
+"># Write your code here
+</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="btns"><button type="button" class="reveal" data-t="Show solution">Show solution</button></div><div class="hidden"><pre class="code">name = <span class="f">input</span>(<span class="s">"What is your name? "</span>)
+age = <span class="f">input</span>(<span class="s">"How old are you? "</span>)
+<span class="f">print</span>(<span class="s">"This is "</span> + name + <span class="s">"."</span>)
+<span class="f">print</span>(<span class="s">"They are "</span> + age + <span class="s">" years old."</span>)</pre><button type="button" class="loadsol" data-sol="name = input(&quot;What is your name? &quot;)
+age = input(&quot;How old are you? &quot;)
+print(&quot;This is &quot; + name + &quot;.&quot;)
+print(&quot;They are &quot; + age + &quot; years old.&quot;)">Load solution into the editor</button></div></div><div class="done"><label><input type="checkbox" class="donechk" data-id="l1"> I finished this lesson</label></div><div class="pn"><a href="#home">&larr; Back</a><a href="#l2" class="nx">Next &rarr;</a></div></section><section id="p-l2" class="page"><div class="kick">Lesson 2</div><h1>Numbers: int and float</h1><p class="lead">Text and numbers are different. Learn to turn text into numbers and do maths.</p><h3>Strings and numbers</h3><p>Text inside quotes is a <b>string</b>. A number has <b>no quotes</b> and does maths.</p><div class="card pred"><div class="badge">What shows on the screen?</div><pre class="code"><span class="f">print</span>(<span class="n">1</span> + <span class="n">1</span>)
+<span class="f">print</span>(<span class="s">"1"</span> + <span class="s">"1"</span>)</pre><button type="button" class="reveal" data-t="Show answer">Show answer</button><div class="hidden"><div class="out"><span>Python shows</span><pre>2
+11</pre></div><div class="why">No quotes: a number, it does maths. With quotes: a string, the pieces just stick together.</div></div></div><h3>int and float</h3><p><b>int</b> is a whole number. <b>float</b> is a number with a point (1.5, never 1,5).</p><div class="ed" id="e8"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="players = 4      # int
+lives = -1      # int
+height = 1.45   # float
+price = 2.5     # float
+print(players, lives, height, price)">players = 4      # int
+lives = -1      # int
+height = 1.45   # float
+price = 2.5     # float
+print(players, lives, height, price)</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><h3>Maths</h3><p><code>+</code> adds, <code>-</code> subtracts, <code>*</code> multiplies, <code>/</code> divides.</p><div class="ed" id="e9"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="print(8 + 2)   # 10
+print(8 - 2)   # 6
+print(8 * 2)   # 16
+print(8 / 2)   # 4.0">print(8 + 2)   # 10
+print(8 - 2)   # 6
+print(8 * 2)   # 16
+print(8 / 2)   # 4.0</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="tip">Dividing with <code>/</code> always gives a <b>float</b> (4.0, not 4).</div><div class="card pred"><div class="badge">What shows on the screen?</div><pre class="code"><span class="f">print</span>(<span class="n">3</span> * <span class="n">4</span>)
+<span class="f">print</span>(<span class="n">10</span> / <span class="n">2</span>)
+<span class="f">print</span>(<span class="n">5</span> - <span class="n">8</span>)
+<span class="f">print</span>(<span class="n">1.5</span> + <span class="n">1.5</span>)</pre><button type="button" class="reveal" data-t="Show answer">Show answer</button><div class="hidden"><div class="out"><span>Python shows</span><pre>12
+5.0
+-3
+3.0</pre></div></div></div><h3>int() and float(): turn text into numbers</h3><p><code>input()</code> gives text. <code>int()</code> turns it into a whole number, <code>float()</code> into a number with decimals.</p><div class="ed" id="e10"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="age = int(input(&quot;How old are you? &quot;))
+print(&quot;Next year you will be&quot;, age + 1)">age = int(input("How old are you? "))
+print("Next year you will be", age + 1)</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="ed" id="e11"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="height = float(input(&quot;Your height in metres? &quot;))
+print(&quot;A giant twice your size is&quot;, height * 2, &quot;metres tall&quot;)">height = float(input("Your height in metres? "))
+print("A giant twice your size is", height * 2, "metres tall")</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="card bug"><div class="badge b-bug">Detective</div><h4>Why does this crash?</h4><p class="small">Find the bugs and fix them in the editor. Press Run to test.</p><div class="ed" id="e12"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="age = input(&quot;How old are you? &quot;)
+print(&quot;Next year you will be&quot;, age + 1)">age = input("How old are you? ")
+print("Next year you will be", age + 1)</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="btns"><button type="button" class="reveal" data-t="Hint">Hint</button><button type="button" class="reveal2" data-t="Show fixed code">Show fixed code</button></div><div class="hidden hint"><ul><li><code>input()</code> gives text, and you cannot add 1 to text.</li><li>Wrap it with <code>int()</code>.</li></ul></div><div class="hidden fixed"><pre class="code">age = <span class="f">int</span>(<span class="f">input</span>(<span class="s">"How old are you? "</span>))
+<span class="f">print</span>(<span class="s">"Next year you will be"</span>, age + <span class="n">1</span>)</pre></div></div><div class="card task"><div class="badge b-exercise">Exercise</div><h4>Age in 10 years</h4><p>Ask for the age and say how old the person will be in 10 years.</p><div class="ed" id="e13"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="# Write your code here
+"># Write your code here
+</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="btns"><button type="button" class="reveal" data-t="Show solution">Show solution</button></div><div class="hidden"><pre class="code">age = <span class="f">int</span>(<span class="f">input</span>(<span class="s">"How old are you? "</span>))
+<span class="f">print</span>(<span class="s">"In 10 years you will be"</span>, age + <span class="n">10</span>)</pre><button type="button" class="loadsol" data-sol="age = int(input(&quot;How old are you? &quot;))
+print(&quot;In 10 years you will be&quot;, age + 10)">Load solution into the editor</button></div></div><div class="card task"><div class="badge b-challenge">Challenge</div><h4>The ice cream shop</h4><p>Ask how many ice creams the person wants and how much one costs. Then show the total to pay. Use <code>input()</code> + <code>int()</code> + <code>float()</code> + variables + <code>print()</code>.</p><div class="ed" id="e14"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="# Write your code here
+"># Write your code here
+</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="btns"><button type="button" class="reveal" data-t="Show solution">Show solution</button></div><div class="hidden"><pre class="code">amount = <span class="f">int</span>(<span class="f">input</span>(<span class="s">"How many ice creams? "</span>))
+price = <span class="f">float</span>(<span class="f">input</span>(<span class="s">"Price of one ice cream? "</span>))
+
+total = amount * price
+<span class="f">print</span>(<span class="s">"Total:"</span>, total, <span class="s">"euros"</span>)</pre><button type="button" class="loadsol" data-sol="amount = int(input(&quot;How many ice creams? &quot;))
+price = float(input(&quot;Price of one ice cream? &quot;))
+
+total = amount * price
+print(&quot;Total:&quot;, total, &quot;euros&quot;)">Load solution into the editor</button></div></div><div class="done"><label><input type="checkbox" class="donechk" data-id="l2"> I finished this lesson</label></div><div class="pn"><a href="#l1">&larr; Back</a><a href="#l3" class="nx">Next &rarr;</a></div></section><section id="p-l3" class="page"><div class="kick">Lesson 3</div><h1>f-strings</h1><p class="lead">A much easier way to put variables inside text.</p><h3>The + problem</h3><p><code>+</code> only sticks strings together. With a number it crashes. The comma works, but there is an easier way.</p><div class="ed" id="e15"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="age = 11
+print(&quot;I am &quot; + age + &quot; years old&quot;)">age = 11
+print("I am " + age + " years old")</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="note">This one crashes on purpose: read the error.</div><h3>f-strings</h3><p>Put an <b>f</b> before the quotes. Whatever is inside <code>{ }</code> is swapped for what is in the box.</p><div class="ed" id="e16"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="name = &quot;Ana&quot;
+age = 11
+print(f&quot;My name is {name} and I am {age}&quot;)">name = "Ana"
+age = 11
+print(f"My name is {name} and I am {age}")</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><ul class="rules"><li>The <b>f</b> goes right before the quotes: <code>f"..."</code></li><li>Variables go inside curly brackets: <code>{name}</code></li><li>Works with strings, int and float: no errors</li><li>You can do maths inside: <code>{age + 1}</code></li><li>Portuguese keyboard: <code>{</code> = AltGr + 7, <code>}</code> = AltGr + 0</li></ul><div class="card pred"><div class="badge">What shows on the screen?</div><pre class="code">pet = <span class="s">"Bolinhas"</span>
+legs = <span class="n">4</span>
+<span class="f">print</span>(<span class="s">f"{pet} has {legs} legs"</span>)
+<span class="f">print</span>(<span class="s">"{pet} has {legs} legs"</span>)
+<span class="f">print</span>(<span class="s">f"Two dogs have {legs * 2} legs"</span>)</pre><button type="button" class="reveal" data-t="Show answer">Show answer</button><div class="hidden"><div class="out"><span>Python shows</span><pre>Bolinhas has 4 legs
+{pet} has {legs} legs
+Two dogs have 8 legs</pre></div><div class="why">Without the f, the curly brackets are just text.</div></div></div><div class="card task"><div class="badge b-exercise">Exercise</div><h4>Rewrite with an f-string</h4><p>Rewrite the last line with an f-string:<pre class='plain'>name = input("What is your name? ")
+age = int(input("How old are you? "))
+print("Hi", name, "- next year you will be", age + 1)</pre></p><div class="ed" id="e17"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="# Write your code here
+"># Write your code here
+</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="btns"><button type="button" class="reveal" data-t="Show solution">Show solution</button></div><div class="hidden"><pre class="code">name = <span class="f">input</span>(<span class="s">"What is your name? "</span>)
+age = <span class="f">int</span>(<span class="f">input</span>(<span class="s">"How old are you? "</span>))
+
+<span class="f">print</span>(<span class="s">f"Hi {name} - next year you will be {age + 1}"</span>)</pre><button type="button" class="loadsol" data-sol="name = input(&quot;What is your name? &quot;)
+age = int(input(&quot;How old are you? &quot;))
+
+print(f&quot;Hi {name} - next year you will be {age + 1}&quot;)">Load solution into the editor</button></div></div><div class="card task"><div class="badge b-challenge">Challenge</div><h4>The pizza party</h4><p>Ask how many people are coming. Each person eats 3 slices and each pizza has 8 slices. Show how many slices and how many pizzas you need.</p><div class="ed" id="e18"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="# Write your code here
+"># Write your code here
+</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="btns"><button type="button" class="reveal" data-t="Show solution">Show solution</button></div><div class="hidden"><pre class="code">people = <span class="f">int</span>(<span class="f">input</span>(<span class="s">"How many people are coming? "</span>))
+
+slices = people * <span class="n">3</span>
+pizzas = slices / <span class="n">8</span>
+<span class="f">print</span>(<span class="s">f"We need {slices} slices"</span>)
+<span class="f">print</span>(<span class="s">f"That is {pizzas} pizzas"</span>)</pre><button type="button" class="loadsol" data-sol="people = int(input(&quot;How many people are coming? &quot;))
+
+slices = people * 3
+pizzas = slices / 8
+print(f&quot;We need {slices} slices&quot;)
+print(f&quot;That is {pizzas} pizzas&quot;)">Load solution into the editor</button></div></div><div class="card bug"><div class="badge b-bug">Detective</div><h4>Detective: 4 bugs</h4><p class="small">Find the bugs and fix them in the editor. Press Run to test.</p><div class="ed" id="e19"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="print(&quot;Hello)
+Name = input(&quot;What is your name? &quot;)
+age = input(&quot;How old are you? &quot;)
+print(&quot;Hi&quot;, name)
+prnt(&quot;Next year you will be&quot;, age + 1)">print("Hello)
+Name = input("What is your name? ")
+age = input("How old are you? ")
+print("Hi", name)
+prnt("Next year you will be", age + 1)</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="btns"><button type="button" class="reveal" data-t="Hint">Hint</button><button type="button" class="reveal2" data-t="Show fixed code">Show fixed code</button></div><div class="hidden hint"><ul><li>Line 1: close the quotes.</li><li>Line 2: <code>Name</code> is not <code>name</code> (capital letters matter).</li><li>Line 3: use <code>int()</code> to do maths.</li><li>Line 5: <code>prnt</code> is not <code>print</code>.</li></ul></div><div class="hidden fixed"><pre class="code"><span class="f">print</span>(<span class="s">"Hello"</span>)
+name = <span class="f">input</span>(<span class="s">"What is your name? "</span>)
+age = <span class="f">int</span>(<span class="f">input</span>(<span class="s">"How old are you? "</span>))
+<span class="f">print</span>(<span class="s">"Hi"</span>, name)
+<span class="f">print</span>(<span class="s">"Next year you will be"</span>, age + <span class="n">1</span>)</pre></div></div><div class="card bug"><div class="badge b-bug">Detective</div><h4>Detective: 4 more bugs</h4><p class="small">Find the bugs and fix them in the editor. Press Run to test.</p><div class="ed" id="e20"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="pet = &quot;Bolinhas
+age = input(&quot;How old are you? &quot;)
+print(f&quot;My pet is {Pet}&quot;)
+print(&quot;Next year you will be {age + 1}&quot;)">pet = "Bolinhas
+age = input("How old are you? ")
+print(f"My pet is {Pet}")
+print("Next year you will be {age + 1}")</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="btns"><button type="button" class="reveal" data-t="Hint">Hint</button><button type="button" class="reveal2" data-t="Show fixed code">Show fixed code</button></div><div class="hidden hint"><ul><li>Line 1: close the quotes.</li><li>Line 2: <code>int()</code> to do maths.</li><li>Line 3: <code>Pet</code> is not <code>pet</code>.</li><li>Line 4: the <b>f</b> is missing.</li></ul></div><div class="hidden fixed"><pre class="code">pet = <span class="s">"Bolinhas"</span>
+age = <span class="f">int</span>(<span class="f">input</span>(<span class="s">"How old are you? "</span>))
+<span class="f">print</span>(<span class="s">f"My pet is {pet}"</span>)
+<span class="f">print</span>(<span class="s">f"Next year you will be {age + 1}"</span>)</pre></div></div><div class="done"><label><input type="checkbox" class="donechk" data-id="l3"> I finished this lesson</label></div><div class="pn"><a href="#l2">&larr; Back</a><a href="#l4" class="nx">Next &rarr;</a></div></section><section id="p-l4" class="page"><div class="kick">Lesson 4</div><h1>Decisions: comparing and if / else</h1><p class="lead">Make your program choose what to do.</p><h3>Comparing: True or False</h3><p>A comparison answers <b>True</b> or <b>False</b>. <code>==</code> compares, a single <code>=</code> stores.</p><table class="tb"><tr><th>Symbol</th><th>Means</th><th>Example</th></tr><tr><td><code>&gt;</code></td><td>bigger</td><td>5 &gt; 3 → True</td></tr><tr><td><code>&lt;</code></td><td>smaller</td><td>2 &lt; 9 → True</td></tr><tr><td><code>&gt;=</code></td><td>bigger or equal</td><td>4 &gt;= 4 → True</td></tr><tr><td><code>&lt;=</code></td><td>smaller or equal</td><td>7 &lt;= 7 → True</td></tr><tr><td><code>==</code></td><td>equal</td><td>4 == 5 → False</td></tr><tr><td><code>!=</code></td><td>different</td><td>4 != 5 → True</td></tr></table><div class="card pred"><div class="badge">What shows on the screen?</div><pre class="code"><span class="f">print</span>(<span class="n">10</span> &gt; <span class="n">7</span>)
+<span class="f">print</span>(<span class="n">3</span> &gt;= <span class="n">3</span>)
+<span class="f">print</span>(<span class="n">5</span> == <span class="n">6</span>)
+<span class="f">print</span>(<span class="n">1.5</span> &lt; <span class="n">1</span>)
+<span class="f">print</span>(<span class="s">"cat"</span> == <span class="s">"cat"</span>)
+<span class="f">print</span>(<span class="s">"Dog"</span> == <span class="s">"dog"</span>)</pre><button type="button" class="reveal" data-t="Show answer">Show answer</button><div class="hidden"><div class="out"><span>Python shows</span><pre>True
+True
+False
+False
+True
+False</pre></div><div class="why"><code>&gt;=</code> accepts equal. Strings can be compared too, but D and d are different letters.</div></div></div><h3>if</h3><p>If the condition is True, Python runs the lines that are pushed to the right.</p><div class="ed" id="e21"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="age = int(input(&quot;How old are you? &quot;))
+if age &gt;= 12:
+    print(&quot;You can watch the movie!&quot;)">age = int(input("How old are you? "))
+if age &gt;= 12:
+    print("You can watch the movie!")</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><h3>else</h3><div class="ed" id="e22"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="age = int(input(&quot;How old are you? &quot;))
+if age &gt;= 12:
+    print(&quot;You can watch the movie!&quot;)
+else:
+    print(f&quot;Sorry, wait {12 - age} more years&quot;)">age = int(input("How old are you? "))
+if age &gt;= 12:
+    print("You can watch the movie!")
+else:
+    print(f"Sorry, wait {12 - age} more years")</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><ul class="rules"><li>The <code>if</code> line ends with a colon <code>:</code></li><li>The lines inside are pushed in: 4 spaces or Tab</li><li>To compare use <code>==</code>: a single <code>=</code> is for storing</li><li><code>else</code> has no condition: just <code>else:</code></li></ul><div class="card pred"><div class="badge">What shows on the screen?</div><pre class="code">age = <span class="n">9</span>
+<span class="k">if</span> age &gt;= <span class="n">10</span>:
+    <span class="f">print</span>(<span class="s">"Big kid"</span>)
+<span class="k">else</span>:
+    <span class="f">print</span>(<span class="s">"Small kid"</span>)
+<span class="f">print</span>(<span class="s">"Bye"</span>)</pre><button type="button" class="reveal" data-t="Show answer">Show answer</button><div class="hidden"><div class="out"><span>Python shows</span><pre>Small kid
+Bye</pre></div><div class="why">What is against the left edge is no longer part of the if: it always runs.</div></div></div><div class="card bug"><div class="badge b-bug">Detective</div><h4>Detective: 4 bugs</h4><p class="small">Find the bugs and fix them in the editor. Press Run to test.</p><div class="ed" id="e23"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="password = input(&quot;Password? &quot;)
+if password = &quot;banana&quot;
+print(&quot;Welcome!&quot;)
+else
+print(&quot;Access denied&quot;)">password = input("Password? ")
+if password = "banana"
+print("Welcome!")
+else
+print("Access denied")</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="btns"><button type="button" class="reveal" data-t="Hint">Hint</button><button type="button" class="reveal2" data-t="Show fixed code">Show fixed code</button></div><div class="hidden hint"><ul><li>Line 2: <code>==</code> to compare (not <code>=</code>).</li><li>Line 2: the colon <code>:</code> is missing.</li><li>Line 3 and 5: the lines inside must be pushed in.</li><li>Line 4: <code>else</code> needs a colon.</li></ul></div><div class="hidden fixed"><pre class="code">password = <span class="f">input</span>(<span class="s">"Password? "</span>)
+<span class="k">if</span> password == <span class="s">"banana"</span>:
+    <span class="f">print</span>(<span class="s">"Welcome!"</span>)
+<span class="k">else</span>:
+    <span class="f">print</span>(<span class="s">"Access denied"</span>)</pre></div></div><div class="card task"><div class="badge b-exercise">Exercise</div><h4>The maths test</h4><p>Ask how much 7 × 8 is. If the person gets it right, say "Correct!". Otherwise, say what the right answer is.</p><div class="ed" id="e24"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="# Write your code here
+"># Write your code here
+</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="btns"><button type="button" class="reveal" data-t="Show solution">Show solution</button></div><div class="hidden"><pre class="code">answer = <span class="f">int</span>(<span class="f">input</span>(<span class="s">"How much is 7 x 8? "</span>))
+<span class="k">if</span> answer == <span class="n">56</span>:
+    <span class="f">print</span>(<span class="s">"Correct!"</span>)
+<span class="k">else</span>:
+    <span class="f">print</span>(<span class="s">"Wrong! It is 56"</span>)</pre><button type="button" class="loadsol" data-sol="answer = int(input(&quot;How much is 7 x 8? &quot;))
+if answer == 56:
+    print(&quot;Correct!&quot;)
+else:
+    print(&quot;Wrong! It is 56&quot;)">Load solution into the editor</button></div></div><div class="card task"><div class="badge b-challenge">Challenge</div><h4>The cinema ticket</h4><p>Ask for the age. Up to 11 the ticket costs 5 euros; from 12 it costs 8 euros. Show the price with an f-string.</p><div class="ed" id="e25"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="# Write your code here
+"># Write your code here
+</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="btns"><button type="button" class="reveal" data-t="Show solution">Show solution</button></div><div class="hidden"><pre class="code">age = <span class="f">int</span>(<span class="f">input</span>(<span class="s">"How old are you? "</span>))
+<span class="k">if</span> age &gt;= <span class="n">12</span>:
+    price = <span class="n">8</span>
+<span class="k">else</span>:
+    price = <span class="n">5</span>
+<span class="f">print</span>(<span class="s">f"Your ticket costs {price} euros"</span>)</pre><button type="button" class="loadsol" data-sol="age = int(input(&quot;How old are you? &quot;))
+if age &gt;= 12:
+    price = 8
+else:
+    price = 5
+print(f&quot;Your ticket costs {price} euros&quot;)">Load solution into the editor</button></div></div><div class="card task"><div class="badge b-challenge">Challenge</div><h4>The calculator</h4><p>Ask for two numbers. Show the sum, the difference, the product and the division, each on its own line with an f-string.</p><div class="ed" id="e26"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="# Write your code here
+"># Write your code here
+</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="btns"><button type="button" class="reveal" data-t="Show solution">Show solution</button></div><div class="hidden"><pre class="code">a = <span class="f">float</span>(<span class="f">input</span>(<span class="s">"First number? "</span>))
+b = <span class="f">float</span>(<span class="f">input</span>(<span class="s">"Second number? "</span>))
+<span class="f">print</span>(<span class="s">f"{a} + {b} = {a + b}"</span>)
+<span class="f">print</span>(<span class="s">f"{a} - {b} = {a - b}"</span>)
+<span class="f">print</span>(<span class="s">f"{a} * {b} = {a * b}"</span>)
+<span class="f">print</span>(<span class="s">f"{a} / {b} = {a / b}"</span>)</pre><button type="button" class="loadsol" data-sol="a = float(input(&quot;First number? &quot;))
+b = float(input(&quot;Second number? &quot;))
+print(f&quot;{a} + {b} = {a + b}&quot;)
+print(f&quot;{a} - {b} = {a - b}&quot;)
+print(f&quot;{a} * {b} = {a * b}&quot;)
+print(f&quot;{a} / {b} = {a / b}&quot;)">Load solution into the editor</button></div></div><div class="done"><label><input type="checkbox" class="donechk" data-id="l4"> I finished this lesson</label></div><div class="pn"><a href="#l3">&larr; Back</a><a href="#l56" class="nx">Next &rarr;</a></div></section><section id="p-l56" class="page"><div class="kick">Lessons 5 and 6</div><h1>elif: more than two paths</h1><p class="lead">When if / else is not enough.</p><h3>More than 2 paths</h3><p>90 or more is "Excellent!", 50 to 89 is "Good", less than 50 is "Try again". if / else only has 2 paths, so we need <b>elif</b>.</p><div class="ed" id="e27"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="score = int(input(&quot;Your score? &quot;))
+if score &gt;= 90:
+    print(&quot;Excellent!&quot;)
+elif score &gt;= 50:
+    print(&quot;Good&quot;)
+else:
+    print(&quot;Try again&quot;)">score = int(input("Your score? "))
+if score &gt;= 90:
+    print("Excellent!")
+elif score &gt;= 50:
+    print("Good")
+else:
+    print("Try again")</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><ul class="rules"><li><code>elif</code> = else + if: it has a condition and a colon</li><li>You can add as many <code>elif</code> as you want</li><li><b>Order matters</b>: Python reads top to bottom and the first True wins, the rest are skipped</li><li><code>else</code> always goes last and catches the rest</li></ul><div class="card pred"><div class="badge">What shows on the screen?</div><pre class="code">temp = <span class="n">30</span>
+<span class="k">if</span> temp &gt;= <span class="n">10</span>:
+    <span class="f">print</span>(<span class="s">"Nice"</span>)
+<span class="k">elif</span> temp &gt;= <span class="n">25</span>:
+    <span class="f">print</span>(<span class="s">"Hot"</span>)
+<span class="k">else</span>:
+    <span class="f">print</span>(<span class="s">"Cold"</span>)</pre><button type="button" class="reveal" data-t="Show answer">Show answer</button><div class="hidden"><div class="out"><span>Python shows</span><pre>Nice</pre></div><div class="why">30 is also >= 10, and that is the first True. The strictest condition must go first: check <code>temp &gt;= 25</code> before <code>temp &gt;= 10</code>.</div></div></div><div class="card bug"><div class="badge b-bug">Detective</div><h4>Detective: 4 bugs</h4><p class="small">Find the bugs and fix them in the editor. Press Run to test.</p><div class="ed" id="e28"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="score = int(input(&quot;Your score? &quot;))
+if score &gt;= 50:
+    print(&quot;Good&quot;)
+else if score &gt;= 90
+print(&quot;Excellent!&quot;)
+else:
+print(&quot;Try again&quot;)">score = int(input("Your score? "))
+if score &gt;= 50:
+    print("Good")
+else if score &gt;= 90
+print("Excellent!")
+else:
+print("Try again")</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="btns"><button type="button" class="reveal" data-t="Hint">Hint</button><button type="button" class="reveal2" data-t="Show fixed code">Show fixed code</button></div><div class="hidden hint"><ul><li>Line 4: it is <code>elif</code>, not <code>else if</code>.</li><li>Line 4: the colon is missing.</li><li>Lines 5 and 7: push the lines in.</li><li>Order: <code>score &gt;= 90</code> must go first.</li></ul></div><div class="hidden fixed"><pre class="code">score = <span class="f">int</span>(<span class="f">input</span>(<span class="s">"Your score? "</span>))
+<span class="k">if</span> score &gt;= <span class="n">90</span>:
+    <span class="f">print</span>(<span class="s">"Excellent!"</span>)
+<span class="k">elif</span> score &gt;= <span class="n">50</span>:
+    <span class="f">print</span>(<span class="s">"Good"</span>)
+<span class="k">else</span>:
+    <span class="f">print</span>(<span class="s">"Try again"</span>)</pre></div></div><div class="card task"><div class="badge b-exercise">Exercise</div><h4>The traffic light</h4><p>Ask for the colour. green → "Go!", yellow → "Slow down", red → "Stop!", any other colour → "That is not a traffic light colour".</p><div class="ed" id="e29"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="# Write your code here
+"># Write your code here
+</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="btns"><button type="button" class="reveal" data-t="Show solution">Show solution</button></div><div class="hidden"><pre class="code">colour = <span class="f">input</span>(<span class="s">"Colour of the light? "</span>)
+<span class="k">if</span> colour == <span class="s">"green"</span>:
+    <span class="f">print</span>(<span class="s">"Go!"</span>)
+<span class="k">elif</span> colour == <span class="s">"yellow"</span>:
+    <span class="f">print</span>(<span class="s">"Slow down"</span>)
+<span class="k">elif</span> colour == <span class="s">"red"</span>:
+    <span class="f">print</span>(<span class="s">"Stop!"</span>)
+<span class="k">else</span>:
+    <span class="f">print</span>(<span class="s">"That is not a traffic light colour"</span>)</pre><button type="button" class="loadsol" data-sol="colour = input(&quot;Colour of the light? &quot;)
+if colour == &quot;green&quot;:
+    print(&quot;Go!&quot;)
+elif colour == &quot;yellow&quot;:
+    print(&quot;Slow down&quot;)
+elif colour == &quot;red&quot;:
+    print(&quot;Stop!&quot;)
+else:
+    print(&quot;That is not a traffic light colour&quot;)">Load solution into the editor</button></div></div><h3>Mini adventure</h3><div class="ed" id="e30"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="name = input(&quot;What is your name? &quot;)
+door = input(&quot;Two doors: left or right? &quot;)
+if door == &quot;left&quot;:
+    print(f&quot;{name} finds a treasure!&quot;)
+elif door == &quot;right&quot;:
+    print(f&quot;{name} meets a dragon!&quot;)
+else:
+    print(f&quot;{name} stays home and plays games&quot;)">name = input("What is your name? ")
+door = input("Two doors: left or right? ")
+if door == "left":
+    print(f"{name} finds a treasure!")
+elif door == "right":
+    print(f"{name} meets a dragon!")
+else:
+    print(f"{name} stays home and plays games")</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="card task"><div class="badge b-challenge">Challenge</div><h4>The weather advisor (3 levels)</h4><p><b>Base</b>: ask the temperature. 25 or more → shorts, 15 or more → t-shirt, 5 or more → jacket, less → scarf and hat. <b>Extra</b>: show the temperature in the message with an f-string. <b>Boss</b>: also ask if it is raining (yes/no) and say if an umbrella is needed.</p><div class="ed" id="e31"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="# Write your code here
+"># Write your code here
+</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="btns"><button type="button" class="reveal" data-t="Show solution">Show solution</button></div><div class="hidden"><pre class="code">temp = <span class="f">int</span>(<span class="f">input</span>(<span class="s">"Temperature? "</span>))
+<span class="k">if</span> temp &gt;= <span class="n">25</span>:
+    <span class="f">print</span>(<span class="s">f"{temp} degrees: shorts!"</span>)
+<span class="k">elif</span> temp &gt;= <span class="n">15</span>:
+    <span class="f">print</span>(<span class="s">f"{temp} degrees: t-shirt"</span>)
+<span class="k">elif</span> temp &gt;= <span class="n">5</span>:
+    <span class="f">print</span>(<span class="s">f"{temp} degrees: jacket"</span>)
+<span class="k">else</span>:
+    <span class="f">print</span>(<span class="s">f"{temp} degrees: scarf and hat"</span>)
+rain = <span class="f">input</span>(<span class="s">"Is it raining? "</span>)
+<span class="k">if</span> rain == <span class="s">"yes"</span>:
+    <span class="f">print</span>(<span class="s">"Take an umbrella!"</span>)
+<span class="k">else</span>:
+    <span class="f">print</span>(<span class="s">"No umbrella needed"</span>)</pre><button type="button" class="loadsol" data-sol="temp = int(input(&quot;Temperature? &quot;))
+if temp &gt;= 25:
+    print(f&quot;{temp} degrees: shorts!&quot;)
+elif temp &gt;= 15:
+    print(f&quot;{temp} degrees: t-shirt&quot;)
+elif temp &gt;= 5:
+    print(f&quot;{temp} degrees: jacket&quot;)
+else:
+    print(f&quot;{temp} degrees: scarf and hat&quot;)
+rain = input(&quot;Is it raining? &quot;)
+if rain == &quot;yes&quot;:
+    print(&quot;Take an umbrella!&quot;)
+else:
+    print(&quot;No umbrella needed&quot;)">Load solution into the editor</button></div></div><div class="card task"><div class="badge b-challenge">Challenge</div><h4>Invent your adventure (3 levels)</h4><p><b>Base</b>: one choice with 3 endings (if / elif / else). <b>Extra</b>: accept capital letters and use the name in an f-string. <b>Boss</b>: a second question with a number that changes the ending. Use the mini adventure above as your model.</p><div class="ed" id="e32"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="# Write your code here
+"># Write your code here
+</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="btns"><button type="button" class="reveal" data-t="Show solution">Show solution</button></div><div class="hidden"><pre class="code">name = <span class="f">input</span>(<span class="s">"What is your name? "</span>)
+door = <span class="f">input</span>(<span class="s">"Two doors: left or right? "</span>)
+<span class="k">if</span> door == <span class="s">"left"</span> <span class="k">or</span> door == <span class="s">"Left"</span>:
+    <span class="f">print</span>(<span class="s">f"{name} finds a treasure!"</span>)
+    coins = <span class="f">int</span>(<span class="f">input</span>(<span class="s">"How many coins do you take? "</span>))
+    <span class="k">if</span> coins &gt; <span class="n">10</span>:
+        <span class="f">print</span>(<span class="s">"Too heavy! You drop them all."</span>)
+    <span class="k">else</span>:
+        <span class="f">print</span>(<span class="s">f"You keep {coins} coins!"</span>)
+<span class="k">elif</span> door == <span class="s">"right"</span> <span class="k">or</span> door == <span class="s">"Right"</span>:
+    <span class="f">print</span>(<span class="s">f"{name} meets a dragon!"</span>)
+<span class="k">else</span>:
+    <span class="f">print</span>(<span class="s">f"{name} stays home and plays games"</span>)</pre><button type="button" class="loadsol" data-sol="name = input(&quot;What is your name? &quot;)
+door = input(&quot;Two doors: left or right? &quot;)
+if door == &quot;left&quot; or door == &quot;Left&quot;:
+    print(f&quot;{name} finds a treasure!&quot;)
+    coins = int(input(&quot;How many coins do you take? &quot;))
+    if coins &gt; 10:
+        print(&quot;Too heavy! You drop them all.&quot;)
+    else:
+        print(f&quot;You keep {coins} coins!&quot;)
+elif door == &quot;right&quot; or door == &quot;Right&quot;:
+    print(f&quot;{name} meets a dragon!&quot;)
+else:
+    print(f&quot;{name} stays home and plays games&quot;)">Load solution into the editor</button></div></div><div class="done"><label><input type="checkbox" class="donechk" data-id="l56"> I finished this lesson</label></div><div class="pn"><a href="#l4">&larr; Back</a><a href="#l7" class="nx">Next &rarr;</a></div></section><section id="p-l7" class="page"><div class="kick">Lesson 7</div><h1>or and and</h1><p class="lead">Join two comparisons into one.</p><h3>or: one is enough</h3><p>Remember the traffic light? We had the same <code>print</code> twice for <code>"green"</code> and <code>"Green"</code>. <code>or</code> joins two comparisons: it is True if <b>at least one</b> is True.</p><div class="ed" id="e33"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="colour = input(&quot;Colour of the light? &quot;)
+if colour == &quot;green&quot; or colour == &quot;Green&quot;:
+    print(&quot;Go!&quot;)
+else:
+    print(&quot;Wait...&quot;)">colour = input("Colour of the light? ")
+if colour == "green" or colour == "Green":
+    print("Go!")
+else:
+    print("Wait...")</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><ul class="rules"><li><code>or</code> joins two comparisons into one</li><li>One being True is enough for all of it to be True</li><li>Each side must be a <b>full comparison</b>: <code>c == "a" or c == "b"</code></li><li>You can join more: <code>a or b or c</code></li></ul><div class="card pred"><div class="badge">What shows on the screen?</div><pre class="code">age = <span class="n">8</span>
+day = <span class="s">"Saturday"</span>
+<span class="f">print</span>(age &lt; <span class="n">5</span> <span class="k">or</span> age &gt; <span class="n">65</span>)
+<span class="f">print</span>(age == <span class="n">8</span> <span class="k">or</span> age == <span class="n">9</span>)
+<span class="f">print</span>(day == <span class="s">"Saturday"</span> <span class="k">or</span> day == <span class="s">"Sunday"</span>)
+<span class="f">print</span>(day == <span class="s">"Monday"</span> <span class="k">or</span> age == <span class="n">10</span>)</pre><button type="button" class="reveal" data-t="Show answer">Show answer</button><div class="hidden"><div class="out"><span>Python shows</span><pre>False
+True
+True
+False</pre></div><div class="why"><code>or</code> only gives False when <b>both</b> sides are False.</div></div></div><div class="card task"><div class="badge b-exercise">Exercise</div><h4>Shrink the traffic light with or</h4><p>Use just one <code>elif</code> per colour: accept green/Green, yellow/Yellow and red/Red.</p><div class="ed" id="e34"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="# Write your code here
+"># Write your code here
+</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="btns"><button type="button" class="reveal" data-t="Show solution">Show solution</button></div><div class="hidden"><pre class="code">colour = <span class="f">input</span>(<span class="s">"Colour of the light? "</span>)
+<span class="k">if</span> colour == <span class="s">"green"</span> <span class="k">or</span> colour == <span class="s">"Green"</span>:
+    <span class="f">print</span>(<span class="s">"Go!"</span>)
+<span class="k">elif</span> colour == <span class="s">"yellow"</span> <span class="k">or</span> colour == <span class="s">"Yellow"</span>:
+    <span class="f">print</span>(<span class="s">"Slow down"</span>)
+<span class="k">elif</span> colour == <span class="s">"red"</span> <span class="k">or</span> colour == <span class="s">"Red"</span>:
+    <span class="f">print</span>(<span class="s">"Stop!"</span>)
+<span class="k">else</span>:
+    <span class="f">print</span>(<span class="s">"Not a traffic light colour"</span>)</pre><button type="button" class="loadsol" data-sol="colour = input(&quot;Colour of the light? &quot;)
+if colour == &quot;green&quot; or colour == &quot;Green&quot;:
+    print(&quot;Go!&quot;)
+elif colour == &quot;yellow&quot; or colour == &quot;Yellow&quot;:
+    print(&quot;Slow down&quot;)
+elif colour == &quot;red&quot; or colour == &quot;Red&quot;:
+    print(&quot;Stop!&quot;)
+else:
+    print(&quot;Not a traffic light colour&quot;)">Load solution into the editor</button></div></div><h3>and: both are needed</h3><p><code>and</code> is only True if <b>both</b> comparisons are True.</p><div class="ed" id="e35"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="height = float(input(&quot;Height in metres? &quot;))
+age = int(input(&quot;Age? &quot;))
+if height &gt;= 1.40 and age &gt;= 10:
+    print(&quot;You can ride the rollercoaster!&quot;)
+else:
+    print(&quot;Sorry, not today&quot;)">height = float(input("Height in metres? "))
+age = int(input("Age? "))
+if height &gt;= 1.40 and age &gt;= 10:
+    print("You can ride the rollercoaster!")
+else:
+    print("Sorry, not today")</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="two"><div class="card"><b>or</b> = gates side by side<br>getting through <b>one</b> gate is enough</div><div class="card"><b>and</b> = gates in a row<br>you have to get through <b>both</b> gates</div></div><table class="tb"><tr><th>A</th><th>B</th><th>A or B</th><th>A and B</th></tr><tr><td>True</td><td>True</td><td>True</td><td>True</td></tr><tr><td>True</td><td>False</td><td>True</td><td>False</td></tr><tr><td>False</td><td>True</td><td>True</td><td>False</td></tr><tr><td>False</td><td>False</td><td>False</td><td>False</td></tr></table><div class="card pred"><div class="badge">What shows on the screen?</div><pre class="code">age = <span class="n">11</span>
+height = <span class="n">1.35</span>
+<span class="f">print</span>(age &gt;= <span class="n">10</span> <span class="k">and</span> height &gt;= <span class="n">1.40</span>)
+<span class="f">print</span>(age &gt;= <span class="n">10</span> <span class="k">or</span> height &gt;= <span class="n">1.40</span>)
+<span class="f">print</span>(age == <span class="n">11</span> <span class="k">and</span> height &lt; <span class="n">1.50</span>)
+<span class="f">print</span>(age &lt; <span class="n">5</span> <span class="k">or</span> height &gt; <span class="n">2</span>)</pre><button type="button" class="reveal" data-t="Show answer">Show answer</button><div class="hidden"><div class="out"><span>Python shows</span><pre>False
+True
+True
+False</pre></div><div class="why">Same comparisons, different result: <code>and</code> and <code>or</code> change everything.</div></div></div><div class="card bug"><div class="badge b-bug">Detective</div><h4>Detective: 4 bugs</h4><p class="small">Find the bugs and fix them in the editor. Press Run to test.</p><div class="ed" id="e36"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="age = input(&quot;Age? &quot;)
+if age &gt;= 10 and &lt;= 15:
+    print(&quot;Junior ride&quot;)
+elif age == 6 or 7:
+    print(&quot;Kiddie ride&quot;)
+else
+print(&quot;Big ride&quot;)">age = input("Age? ")
+if age &gt;= 10 and &lt;= 15:
+    print("Junior ride")
+elif age == 6 or 7:
+    print("Kiddie ride")
+else
+print("Big ride")</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="btns"><button type="button" class="reveal" data-t="Hint">Hint</button><button type="button" class="reveal2" data-t="Show fixed code">Show fixed code</button></div><div class="hidden hint"><ul><li>Line 1: <code>int()</code> to do maths.</li><li>Line 2: both sides need a full comparison: <code>age &gt;= 10 and age &lt;= 15</code>.</li><li>Line 4: <code>age == 6 or age == 7</code>.</li><li>Line 6: <code>else</code> needs a colon (and the lines inside are pushed in).</li></ul></div><div class="hidden fixed"><pre class="code">age = <span class="f">int</span>(<span class="f">input</span>(<span class="s">"Age? "</span>))
+<span class="k">if</span> age &gt;= <span class="n">10</span> <span class="k">and</span> age &lt;= <span class="n">15</span>:
+    <span class="f">print</span>(<span class="s">"Junior ride"</span>)
+<span class="k">elif</span> age == <span class="n">6</span> <span class="k">or</span> age == <span class="n">7</span>:
+    <span class="f">print</span>(<span class="s">"Kiddie ride"</span>)
+<span class="k">else</span>:
+    <span class="f">print</span>(<span class="s">"Big ride"</span>)</pre></div></div><div class="card task"><div class="badge b-challenge">Challenge</div><h4>The theme park (3 levels)</h4><p><b>Base</b>: one ride with <code>and</code>: ask height and age and say if they can get on. <b>Extra</b>: a rule with <code>or</code> (for example free entry) and the answer in an f-string. <b>Boss</b>: 3 rides with if / elif / else: which one is best for you? Tip: draw the gates on paper first.</p><div class="ed" id="e37"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="# Write your code here
+"># Write your code here
+</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="btns"><button type="button" class="reveal" data-t="Show solution">Show solution</button></div><div class="hidden"><pre class="code">age = <span class="f">int</span>(<span class="f">input</span>(<span class="s">"Age? "</span>))
+height = <span class="f">float</span>(<span class="f">input</span>(<span class="s">"Height in metres? "</span>))
+<span class="k">if</span> age &gt;= <span class="n">10</span> <span class="k">and</span> height &gt;= <span class="n">1.40</span>:
+    <span class="f">print</span>(<span class="s">"Go to the rollercoaster!"</span>)
+<span class="k">elif</span> age &gt;= <span class="n">6</span> <span class="k">and</span> height &gt;= <span class="n">1.10</span>:
+    <span class="f">print</span>(<span class="s">"Go to the bumper cars!"</span>)
+<span class="k">else</span>:
+    <span class="f">print</span>(<span class="s">"Go to the carousel!"</span>)
+<span class="k">if</span> age &lt; <span class="n">4</span> <span class="k">or</span> age &gt; <span class="n">65</span>:
+    <span class="f">print</span>(<span class="s">"Free entry today!"</span>)</pre><button type="button" class="loadsol" data-sol="age = int(input(&quot;Age? &quot;))
+height = float(input(&quot;Height in metres? &quot;))
+if age &gt;= 10 and height &gt;= 1.40:
+    print(&quot;Go to the rollercoaster!&quot;)
+elif age &gt;= 6 and height &gt;= 1.10:
+    print(&quot;Go to the bumper cars!&quot;)
+else:
+    print(&quot;Go to the carousel!&quot;)
+if age &lt; 4 or age &gt; 65:
+    print(&quot;Free entry today!&quot;)">Load solution into the editor</button></div></div><div class="done"><label><input type="checkbox" class="donechk" data-id="l7"> I finished this lesson</label></div><div class="pn"><a href="#l56">&larr; Back</a><a href="#l8" class="nx">Next &rarr;</a></div></section><section id="p-l8" class="page"><div class="kick">Lesson 8</div><h1>while: repeat</h1><p class="lead">Make your program go back and do it again.</p><h3>Why we need while</h3><p>What if they get the password wrong 10 times? We need to repeat <b>until it is right</b>.</p><h3>while</h3><p><code>while</code> repeats the indented lines for as long as the condition is True.</p><div class="ed" id="e38"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="password = input(&quot;Password? &quot;)
+while password != &quot;python&quot;:
+    print(&quot;Wrong!&quot;)
+    password = input(&quot;Try again: &quot;)
+print(&quot;Welcome!&quot;)">password = input("Password? ")
+while password != "python":
+    print("Wrong!")
+    password = input("Try again: ")
+print("Welcome!")</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="note">The password is python.</div><ul class="rules"><li>Like <code>if</code>: the condition is True or False</li><li>True → runs the indented lines and goes back to the question</li><li>False → skips the loop and carries on below</li><li>Something inside <b>must change the answer</b>, or it never ends</li><li>Create the variable <b>before</b> the while</li><li>Only the indented lines repeat</li></ul><div class="two"><div class="card"><b>if</b> goes through <b>once</b></div><div class="card"><b>while</b> goes <b>back to the question</b></div></div><h3>Counting with while</h3><p><code>n = n + 1</code> is what makes the loop end.</p><div class="ed" id="e39"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="n = 1
+while n &lt;= 3:
+    print(n)
+    n = n + 1
+print(&quot;Done!&quot;)">n = 1
+while n &lt;= 3:
+    print(n)
+    n = n + 1
+print("Done!")</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><table class="tb"><tr><th>Lap</th><th>n at the question</th><th>n &lt;= 3 ?</th><th>Shows</th></tr><tr><td>1</td><td>1</td><td>True</td><td>1</td></tr><tr><td>2</td><td>2</td><td>True</td><td>2</td></tr><tr><td>3</td><td>3</td><td>True</td><td>3</td></tr><tr><td>4</td><td>4</td><td>False</td><td>loop ends, Done!</td></tr></table><div class="card pred"><div class="badge">What shows on the screen?</div><pre class="code">n = <span class="n">3</span>
+<span class="k">while</span> n &gt; <span class="n">0</span>:
+    <span class="f">print</span>(n)
+    n = n - <span class="n">1</span>
+<span class="f">print</span>(<span class="s">"Go!"</span>)</pre><button type="button" class="reveal" data-t="Show answer">Show answer</button><div class="hidden"><div class="out"><span>Python shows</span><pre>3
+2
+1
+Go!</pre></div><div class="why">When <code>n &gt; 0</code> gives False, the loop ends and Go! runs.</div></div></div><h3>Careful: infinite loop</h3><p>If nothing changes <code>n</code>, the condition is always True and the program never stops. In a terminal, <b>Ctrl + C</b> stops it. (This one has no Run button on purpose.)</p><pre class="code">n = <span class="n">1</span>
+<span class="k">while</span> n &lt;= <span class="n">3</span>:
+    <span class="f">print</span>(n)</pre><div class="card bug"><div class="badge b-bug">Detective</div><h4>Detective: 4 bugs</h4><p class="small">Find the bugs and fix them in the editor. Press Run to test.</p><div class="ed" id="e40"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="password = Input(&quot;Password? &quot;)
+while password == &quot;python&quot;
+print(&quot;Wrong!&quot;)
+password = input(&quot;Try again: &quot;)
+print(&quot;Welcome!&quot;)">password = Input("Password? ")
+while password == "python"
+print("Wrong!")
+password = input("Try again: ")
+print("Welcome!")</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="btns"><button type="button" class="reveal" data-t="Hint">Hint</button><button type="button" class="reveal2" data-t="Show fixed code">Show fixed code</button></div><div class="hidden hint"><ul><li>Line 1: <code>input</code> is written with a small i.</li><li>Line 2: it should be <code>!=</code> (repeat while it is wrong).</li><li>Line 2: the colon is missing.</li><li>Lines 3 and 4: push them in: they are inside the loop.</li></ul></div><div class="hidden fixed"><pre class="code">password = <span class="f">input</span>(<span class="s">"Password? "</span>)
+<span class="k">while</span> password != <span class="s">"python"</span>:
+    <span class="f">print</span>(<span class="s">"Wrong!"</span>)
+    password = <span class="f">input</span>(<span class="s">"Try again: "</span>)
+<span class="f">print</span>(<span class="s">"Welcome!"</span>)</pre></div></div><div class="card task"><div class="badge b-final">Final project</div><h4>The vault (3 levels)</h4><p><b>Base</b>: the vault asks for the password until it is right, then says Welcome. <b>Extra</b>: count the tries and say how many it took with an f-string. <b>Boss</b>: guess the secret number: say higher or lower with if / elif / else.</p><div class="ed" id="e41"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="# Write your code here
+"># Write your code here
+</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="btns"><button type="button" class="reveal" data-t="Show solution">Show solution</button></div><div class="hidden"><pre class="code">secret = <span class="n">7</span>
+guess = <span class="f">int</span>(<span class="f">input</span>(<span class="s">"Guess the number: "</span>))
+tries = <span class="n">1</span>
+<span class="k">while</span> guess != secret:
+    <span class="k">if</span> guess &lt; secret:
+        <span class="f">print</span>(<span class="s">"Higher!"</span>)
+    <span class="k">else</span>:
+        <span class="f">print</span>(<span class="s">"Lower!"</span>)
+    guess = <span class="f">int</span>(<span class="f">input</span>(<span class="s">"Try again: "</span>))
+    tries = tries + <span class="n">1</span>
+<span class="f">print</span>(<span class="s">f"You got it in {tries} tries!"</span>)</pre><button type="button" class="loadsol" data-sol="secret = 7
+guess = int(input(&quot;Guess the number: &quot;))
+tries = 1
+while guess != secret:
+    if guess &lt; secret:
+        print(&quot;Higher!&quot;)
+    else:
+        print(&quot;Lower!&quot;)
+    guess = int(input(&quot;Try again: &quot;))
+    tries = tries + 1
+print(f&quot;You got it in {tries} tries!&quot;)">Load solution into the editor</button></div></div><div class="done"><label><input type="checkbox" class="donechk" data-id="l8"> I finished this lesson</label></div><div class="pn"><a href="#l7">&larr; Back</a><a href="#l91011" class="nx">Next &rarr;</a></div></section><section id="p-l91011" class="page"><div class="kick">Lessons 9, 10 and 11</div><h1>Review and projects</h1><p class="lead">No new Python here: put everything together.</p><h3>The 7 things you know</h3><table class="tb"><tr><th>Thing</th><th>Example</th></tr><tr><td>input</td><td><code>name = input("Name? ")</code></td></tr><tr><td>variable</td><td><code>coins = 10</code></td></tr><tr><td>int()</td><td><code>age = int(input("Age? "))</code></td></tr><tr><td>f-string</td><td><code>print(f"Hi {name}")</code></td></tr><tr><td>if / elif / else</td><td><code>if age &gt;= 12:</code> ... <code>elif</code> ... <code>else:</code></td></tr><tr><td>and / or</td><td><code>if a &gt; 5 and b &gt; 5:</code></td></tr><tr><td>while</td><td><code>while tries &lt; 3:</code></td></tr></table><p>A good program uses most of these. Before you share it, check your project against the list.</p><h3>Project 1: Guess the number</h3><p>The computer keeps a secret number. The player has 5 tries. Say higher or lower. Uses: variable, input, int(), while, if / elif / else, and, f-string.</p><div class="card task"><div class="badge b-project">Project</div><h4>Guess the number</h4><p>Build it, then compare with the solution.</p><div class="ed" id="e42"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="# Write your code here
+"># Write your code here
+</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="btns"><button type="button" class="reveal" data-t="Show solution">Show solution</button></div><div class="hidden"><pre class="code">secret = <span class="n">7</span>
+tries = <span class="n">0</span>
+guess = <span class="n">0</span>
+
+<span class="k">while</span> guess != secret <span class="k">and</span> tries &lt; <span class="n">5</span>:
+    guess = <span class="f">int</span>(<span class="f">input</span>(<span class="s">"Your guess (1 to 10)? "</span>))
+    tries = tries + <span class="n">1</span>
+    <span class="k">if</span> guess &lt; secret:
+        <span class="f">print</span>(<span class="s">"Higher!"</span>)
+    <span class="k">elif</span> guess &gt; secret:
+        <span class="f">print</span>(<span class="s">"Lower!"</span>)
+
+<span class="k">if</span> guess == secret:
+    <span class="f">print</span>(<span class="s">f"You got it in {tries} tries!"</span>)
+<span class="k">else</span>:
+    <span class="f">print</span>(<span class="s">f"Out of tries. The number was {secret}."</span>)</pre><button type="button" class="loadsol" data-sol="secret = 7
+tries = 0
+guess = 0
+
+while guess != secret and tries &lt; 5:
+    guess = int(input(&quot;Your guess (1 to 10)? &quot;))
+    tries = tries + 1
+    if guess &lt; secret:
+        print(&quot;Higher!&quot;)
+    elif guess &gt; secret:
+        print(&quot;Lower!&quot;)
+
+if guess == secret:
+    print(f&quot;You got it in {tries} tries!&quot;)
+else:
+    print(f&quot;Out of tries. The number was {secret}.&quot;)">Load solution into the editor</button></div></div><h3>Project 2: Quiz master</h3><p>Ask 3 questions, count the score and give a final message. Uses: variables, input, if / else, or, f-string, elif for the final message.</p><div class="card task"><div class="badge b-project">Project</div><h4>Quiz master</h4><p>Build it, then compare with the solution.</p><div class="ed" id="e43"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="# Write your code here
+"># Write your code here
+</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="btns"><button type="button" class="reveal" data-t="Show solution">Show solution</button></div><div class="hidden"><pre class="code">name = <span class="f">input</span>(<span class="s">"Player name? "</span>)
+score = <span class="n">0</span>
+
+answer = <span class="f">input</span>(<span class="s">"Capital of France? "</span>)
+<span class="k">if</span> answer == <span class="s">"Paris"</span> <span class="k">or</span> answer == <span class="s">"paris"</span>:
+    score = score + <span class="n">1</span>
+
+answer = <span class="f">input</span>(<span class="s">"How many legs has a spider? "</span>)
+<span class="k">if</span> answer == <span class="s">"8"</span>:
+    score = score + <span class="n">1</span>
+
+answer = <span class="f">input</span>(<span class="s">"Colour of the sky on a sunny day? "</span>)
+<span class="k">if</span> answer == <span class="s">"blue"</span> <span class="k">or</span> answer == <span class="s">"Blue"</span>:
+    score = score + <span class="n">1</span>
+
+<span class="f">print</span>(<span class="s">f"{name}, your score is {score} out of 3"</span>)
+<span class="k">if</span> score == <span class="n">3</span>:
+    <span class="f">print</span>(<span class="s">"Perfect!"</span>)
+<span class="k">elif</span> score &gt;= <span class="n">1</span>:
+    <span class="f">print</span>(<span class="s">"Not bad!"</span>)
+<span class="k">else</span>:
+    <span class="f">print</span>(<span class="s">"Try again!"</span>)</pre><button type="button" class="loadsol" data-sol="name = input(&quot;Player name? &quot;)
+score = 0
+
+answer = input(&quot;Capital of France? &quot;)
+if answer == &quot;Paris&quot; or answer == &quot;paris&quot;:
+    score = score + 1
+
+answer = input(&quot;How many legs has a spider? &quot;)
+if answer == &quot;8&quot;:
+    score = score + 1
+
+answer = input(&quot;Colour of the sky on a sunny day? &quot;)
+if answer == &quot;blue&quot; or answer == &quot;Blue&quot;:
+    score = score + 1
+
+print(f&quot;{name}, your score is {score} out of 3&quot;)
+if score == 3:
+    print(&quot;Perfect!&quot;)
+elif score &gt;= 1:
+    print(&quot;Not bad!&quot;)
+else:
+    print(&quot;Try again!&quot;)">Load solution into the editor</button></div></div><h3>Project 3: Treasure adventure</h3><p>Go back to the <b>mini adventure</b> in Lessons 5 and 6 and make it yours: more doors, a name, a number that changes the ending.</p><h3>Final boss: the Treasure Vault</h3><p>This vault program has <b>10 bugs</b>. Find them all, fix them, and run it. The secret word is <b>open sesame</b>. Remember: Python tells you the <b>line number</b> of an error. Use the numbers on the left to talk about lines.</p><div class="card bug"><div class="badge b-bug">Detective</div><h4>The Treasure Vault: find 10 bugs</h4><p class="small">Find the bugs and fix them in the editor. Press Run to test.</p><div class="ed" id="e44"><div class="edbox"><pre class="gut" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-orig="print(&quot;=== THE TREASURE VAULT ===)
+name = input(&quot;What is your name? &quot;)
+print(f&quot;Welcome, {name}!&quot;
+
+age = input(&quot;How old are you? &quot;)
+if age &lt; 8
+    print(&quot;Too young for the vault!&quot;)
+elif age &lt; 18:
+print(&quot;Junior coder: you may enter.&quot;)
+else:
+    print(&quot;Grown-up coder: you may enter.&quot;)
+
+secret = &quot;open sesame&quot;
+tries = 0
+unlocked = false
+
+while tries &lt; 3 or unlocked == False:
+    guess = input(&quot;Enter the secret word: &quot;)
+    tries = tries - 1
+    if guess = secret:
+        unlocked = True
+        print(&quot;CLICK! The vault is open!&quot;)
+    else:
+        left = 3 - tries
+        print(f&quot;Wrong! Tries left: {left}&quot;)
+
+if unlocked == True:
+    print(f&quot;Well done, {nam}! You are a real coder!&quot;)
+else:
+    print(&quot;The vault stays locked. Ask the teacher for help.&quot;)">print("=== THE TREASURE VAULT ===)
+name = input("What is your name? ")
+print(f"Welcome, {name}!"
+
+age = input("How old are you? ")
+if age &lt; 8
+    print("Too young for the vault!")
+elif age &lt; 18:
+print("Junior coder: you may enter.")
+else:
+    print("Grown-up coder: you may enter.")
+
+secret = "open sesame"
+tries = 0
+unlocked = false
+
+while tries &lt; 3 or unlocked == False:
+    guess = input("Enter the secret word: ")
+    tries = tries - 1
+    if guess = secret:
+        unlocked = True
+        print("CLICK! The vault is open!")
+    else:
+        left = 3 - tries
+        print(f"Wrong! Tries left: {left}")
+
+if unlocked == True:
+    print(f"Well done, {nam}! You are a real coder!")
+else:
+    print("The vault stays locked. Ask the teacher for help.")</textarea></div><div class="edbar"><button type="button" class="run">&#9654; Run</button><button type="button" class="reset">Reset</button></div><div class="con"></div></div><div class="btns"><button type="button" class="reveal" data-t="Hint">Hint</button><button type="button" class="reveal2" data-t="Show fixed code">Show fixed code</button></div><div class="hidden hint"><ul><li>Line 1: closing quote missing.</li><li>Line 3: closing <code>)</code> missing.</li><li>Line 5: <code>int()</code> around the input.</li><li>Line 6: colon after <code>if age &lt; 8</code>.</li><li>Line 9: the print must be pushed in.</li><li>Line 15: <code>False</code> with a capital F.</li><li>Line 17: <code>and</code>, not <code>or</code> (or the loop never stops).</li><li>Line 19: <code>tries + 1</code> (it must go up).</li><li>Line 20: <code>==</code> to compare.</li><li>Line 28: <code>{name}</code>, not <code>{nam}</code>.</li></ul></div><div class="hidden fixed"><pre class="code"><span class="f">print</span>(<span class="s">"=== THE TREASURE VAULT ==="</span>)
+name = <span class="f">input</span>(<span class="s">"What is your name? "</span>)
+<span class="f">print</span>(<span class="s">f"Welcome, {name}!"</span>)
+
+age = <span class="f">int</span>(<span class="f">input</span>(<span class="s">"How old are you? "</span>))
+<span class="k">if</span> age &lt; <span class="n">8</span>:
+    <span class="f">print</span>(<span class="s">"Too young for the vault!"</span>)
+<span class="k">elif</span> age &lt; <span class="n">18</span>:
+    <span class="f">print</span>(<span class="s">"Junior coder: you may enter."</span>)
+<span class="k">else</span>:
+    <span class="f">print</span>(<span class="s">"Grown-up coder: you may enter."</span>)
+
+secret = <span class="s">"open sesame"</span>
+tries = <span class="n">0</span>
+unlocked = <span class="k">False</span>
+
+<span class="k">while</span> tries &lt; <span class="n">3</span> <span class="k">and</span> unlocked == <span class="k">False</span>:
+    guess = <span class="f">input</span>(<span class="s">"Enter the secret word: "</span>)
+    tries = tries + <span class="n">1</span>
+    <span class="k">if</span> guess == secret:
+        unlocked = <span class="k">True</span>
+        <span class="f">print</span>(<span class="s">"CLICK! The vault is open!"</span>)
+    <span class="k">else</span>:
+        left = <span class="n">3</span> - tries
+        <span class="f">print</span>(<span class="s">f"Wrong! Tries left: {left}"</span>)
+
+<span class="k">if</span> unlocked == <span class="k">True</span>:
+    <span class="f">print</span>(<span class="s">f"Well done, {name}! You are a real coder!"</span>)
+<span class="k">else</span>:
+    <span class="f">print</span>(<span class="s">"The vault stays locked. Ask the teacher for help."</span>)</pre></div></div><div class="done"><label><input type="checkbox" class="donechk" data-id="l91011"> I finished this lesson</label></div><div class="pn"><a href="#l8">&larr; Back</a><a href="#cheat" class="nx">Next &rarr;</a></div></section><section id="p-cheat" class="page"><h1>Cheat sheet</h1><p class="lead">All of Python we learned, on one page.</p>
+<table class="tb"><tr><th>What</th><th>How</th></tr>
+<tr><td>show</td><td><code>print("Hello")</code> &nbsp; <code>print(name)</code> &nbsp; <code>print(f"Hi {name}")</code></td></tr>
+<tr><td>variable</td><td><code>name = "Ana"</code> &nbsp; <code>age = 11</code> &nbsp; <code>price = 2.5</code></td></tr>
+<tr><td>ask</td><td><code>name = input("Name? ")</code> (always text)</td></tr>
+<tr><td>text to number</td><td><code>int(input("Age? "))</code> &nbsp; <code>float(input("Price? "))</code></td></tr>
+<tr><td>maths</td><td><code>+</code> &nbsp; <code>-</code> &nbsp; <code>*</code> &nbsp; <code>/</code> (always a float)</td></tr>
+<tr><td>compare</td><td><code>==</code> &nbsp; <code>!=</code> &nbsp; <code>&gt;</code> &nbsp; <code>&lt;</code> &nbsp; <code>&gt;=</code> &nbsp; <code>&lt;=</code> &nbsp; (<code>=</code> stores, <code>==</code> compares)</td></tr>
+<tr><td>decide</td><td><code>if ...:</code> &nbsp; <code>elif ...:</code> &nbsp; <code>else:</code> (strictest first)</td></tr>
+<tr><td>join</td><td><code>or</code> one is enough &nbsp; <code>and</code> both needed</td></tr>
+<tr><td>repeat</td><td><code>while condition:</code> (something inside must change it)</td></tr></table>
+<h3>Bug checklist</h3><p>Before you ask for help, check these:</p>
+<ul class="rules"><li>Did you close every <b>quote</b> and every <b>bracket</b>?</li><li>Is there a <b>colon</b> <code>:</code> after if, elif, else and while?</li><li>Are the lines inside <b>pushed in</b> (4 spaces)?</li><li><code>==</code> to compare, <code>=</code> to store?</li><li>Do the names match exactly? <code>name</code> is not <code>Name</code>, and <code>print</code> is not <code>prnt</code>.</li><li>Is the number wrapped in <code>int()</code> or <code>float()</code> before maths?</li><li>With <code>and</code> / <code>or</code>: is each side a <b>full comparison</b>?</li><li>With <code>while</code>: does something inside change the answer?</li><li>In an f-string: is the <b>f</b> there, and are the variables inside <code>{ }</code>?</li></ul>
+<div class="pn"><a href="#l91011">&larr; Back</a><a href="#home" class="nx">Home</a></div></section></main>
+<script>(function(){
+  var PYODIDE='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/', py=null, loading=null;
+  var ids=[].map.call(document.querySelectorAll('nav a'),function(a){return a.dataset.id});
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+  function show(){
+    var id=(location.hash||'#home').slice(1); if(ids.indexOf(id)<0) id='home';
+    document.querySelectorAll('.page').forEach(function(p){p.classList.toggle('on',p.id==='p-'+id)});
+    document.querySelectorAll('nav a').forEach(function(a){a.classList.toggle('on',a.dataset.id===id)});
+    document.getElementById('side').classList.remove('open');
+    window.scrollTo(0,0);
+  }
+  window.addEventListener('hashchange',show);
+  document.getElementById('mbtn').onclick=function(){document.getElementById('side').classList.toggle('open')};
+  /* progress */
+  function paintDone(){document.querySelectorAll('.donechk').forEach(function(c){var on=store('done-'+c.dataset.id)==='1';c.checked=on;var a=document.querySelector('nav a[data-id="'+c.dataset.id+'"]');if(a)a.classList.toggle('fin',on)})}
+  document.querySelectorAll('.donechk').forEach(function(c){c.onchange=function(){store('done-'+c.dataset.id,c.checked?'1':'0');paintDone()}});
+  paintDone(); show();
+  /* editors */
+  function nums(ed){var ta=ed.querySelector('textarea'),g=ed.querySelector('.gut'),n=ta.value.split('\n').length,a=[];for(var i=1;i<=n;i++)a.push(i);g.textContent=a.join('\n');ta.style.height=(n*24+28)+'px'}
+  document.querySelectorAll('.ed').forEach(function(ed){
+    var ta=ed.querySelector('textarea');nums(ed);
+    ta.addEventListener('input',function(){nums(ed)});
+    ta.addEventListener('keydown',function(e){
+      if(e.key==='Tab'){e.preventDefault();var s=ta.selectionStart;ta.setRangeText('    ',s,ta.selectionEnd,'end');nums(ed)}
+      else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run(ed)}
+    });
+    ed.querySelector('.run').onclick=function(){run(ed)};
+    ed.querySelector('.reset').onclick=function(){ta.value=ta.dataset.orig;nums(ed);var c=ed.querySelector('.con');c.className='con';c.innerHTML=''};
+  });
+  document.querySelectorAll('.reveal,.reveal2').forEach(function(b){
+    b.onclick=function(){
+      var card=b.closest('.card'),tgt;
+      if(b.classList.contains('reveal2')) tgt=card.querySelector('.fixed');
+      else if(card.classList.contains('bug')) tgt=card.querySelector('.hint');
+      else tgt=card.querySelector('.hidden');
+      var on=tgt.classList.toggle('on');
+      b.textContent=on?'Hide':b.dataset.t;
+    };
+  });
+  document.querySelectorAll('.loadsol').forEach(function(b){
+    b.onclick=function(){var ed=b.closest('.card').querySelector('.ed'),ta=ed.querySelector('textarea');ta.value=b.dataset.sol;nums(ed);ed.scrollIntoView({block:'center',behavior:'smooth'})};
+  });
+  /* python */
+  function boot(status){
+    if(py) return Promise.resolve(py);
+    if(loading) return loading;
+    status('Loading Python... (first time only, needs internet)');
+    loading=new Promise(function(res,rej){
+      var s=document.createElement('script');s.src=PYODIDE+'pyodide.js';
+      s.onload=function(){loadPyodide({indexURL:PYODIDE}).then(res,rej)};s.onerror=rej;document.head.appendChild(s);
+    }).then(function(p){py=p;return p}).catch(function(e){loading=null;throw e});
+    return loading;
+  }
+  function line(con,t,cls){var d=document.createElement('div');if(cls)d.className=cls;d.textContent=t;con.appendChild(d);con.scrollTop=con.scrollHeight;return d}
+  function ainput(con){return function(msg){
+    msg=(msg===undefined||msg===null)?'':String(msg);
+    return new Promise(function(resolve){
+      var d=document.createElement('div');d.appendChild(document.createTextNode(msg));
+      var f=document.createElement('input');f.type='text';f.spellcheck=false;d.appendChild(f);con.appendChild(d);con.scrollTop=con.scrollHeight;f.focus();
+      f.addEventListener('keydown',function(e){if(e.key==='Enter'){var v=f.value,a=document.createElement('span');a.className='ans';a.textContent=v;d.replaceChild(a,f);resolve(v)}});
+    });
+  }}
+  function run(ed){
+    var con=ed.querySelector('.con'),btn=ed.querySelector('.run'),ta=ed.querySelector('textarea');
+    if(btn.disabled) return;
+    con.className='con on';con.innerHTML='';btn.disabled=true;
+    boot(function(t){line(con,t,'done')}).then(function(p){
+      con.innerHTML='';
+      p.setStdout({batched:function(t){line(con,t)}});
+      p.setStderr({batched:function(t){line(con,t,'err')}});
+      var src=ta.value.replace(/\binput\s*\(/g,'await _ainput(');
+      var ns=p.toPy({});ns.set('_ainput',ainput(con));
+      return p.runPythonAsync(src,{globals:ns}).then(function(){line(con,'- end -','done')}).catch(function(err){
+        var msg=String(err&&err.message||err).trim().split('\n'),last=msg[msg.length-1];
+        var m=String(err&&err.message||'').match(/line (\d+)/g);
+        line(con,last.replace(/_ainput/g,'input')+(m?' (line '+m[m.length-1].replace('line ','')+')':''),'err');
+      }).finally(function(){try{ns.destroy()}catch(e){}});
+    }).catch(function(){con.innerHTML='';line(con,'Could not load Python. Check your internet and try again.','err')})
+      .finally(function(){btn.disabled=false});
+  }
+})();
+</script></body></html>

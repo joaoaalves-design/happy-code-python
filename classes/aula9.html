@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Advanced Programming Nine</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Lato:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+  :root{
+    --navy:#4c5e88; --navy-deep:#3b4771; --green:#acca51; --green-deep:#7d9c31;
+    --blob-a:#d5e4af; --blob-b:#c2d887;
+    --slide:#ffffff; --ink:#3d4457; --muted:#6b7385;
+    --chrome-bg:#eef0ea; --chrome-fg:#4a5160; --chrome-line:#d8dcd2; --chrome-card:#ffffff;
+    --code-bg:#1b1b20; --code-fg:#e6e6ea;
+    --kw:#c792ea; --var:#80cbc4; --str:#a5e844; --numc:#f78c6c; --fn:#82aaff; --com:#7f8496;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --chrome-bg:#1a1c22; --chrome-fg:#d7dae3; --chrome-line:#2e313a; --chrome-card:#23262e;
+    }
+  }
+  :root[data-theme="dark"]{
+    --chrome-bg:#1a1c22; --chrome-fg:#d7dae3; --chrome-line:#2e313a; --chrome-card:#23262e;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--chrome-bg); color:var(--chrome-fg);
+    font-family:"Lato",system-ui,-apple-system,"Segoe UI",sans-serif;
+    min-height:100%;
+  }
+  .wrap{padding-inline:16px; padding-block:16px 96px; max-width:1180px; margin:0 auto}
+
+  /* ---------- slide stage ---------- */
+  .stage{position:relative; width:100%; aspect-ratio:16/9; max-width:100%;
+    background:var(--slide); border-radius:10px; overflow:hidden;
+    box-shadow:0 12px 34px rgba(20,25,40,.18); container-type:inline-size}
+  .slide{position:absolute; inset:0; display:none; padding:5.5cqw 7cqw;
+    flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:2.2cqw}
+  .slide.on{display:flex}
+  .brand{position:absolute; top:4cqw; right:5cqw; font-family:"Poppins",sans-serif;
+    font-weight:700; font-size:1.55cqw; letter-spacing:.14em; color:var(--green); text-transform:uppercase; text-align:right; line-height:1.5}
+  .blobs{position:absolute; left:-6cqw; bottom:-9cqw; width:30cqw; height:22cqw}
+  .blobs i{position:absolute; border-radius:50%; display:block}
+  .blobs i:nth-child(1){inset:0; background:var(--blob-b); opacity:.75}
+  .blobs i:nth-child(2){left:7cqw; top:2cqw; width:26cqw; height:22cqw; background:var(--blob-a)}
+
+  h1{font-family:"Poppins",sans-serif; font-weight:700; color:var(--navy);
+     font-size:6.2cqw; margin:0; letter-spacing:-.01em; text-wrap:balance}
+  h2{font-family:"Poppins",sans-serif; font-weight:700; color:var(--navy);
+     font-size:4.6cqw; margin:0; text-wrap:balance}
+  .sub{font-size:2.5cqw; color:var(--navy); opacity:.85; margin:0}
+  .eyebrow{position:absolute; top:4.4cqw; left:6cqw; font-family:"Poppins",sans-serif;
+     font-weight:700; font-size:2.4cqw; letter-spacing:.06em; color:var(--green); text-transform:uppercase}
+  .tag{font-family:"Poppins",sans-serif; font-weight:700; color:var(--green); font-size:4.2cqw; margin:0}
+  .big-green{font-family:"Poppins",sans-serif; font-weight:700; color:var(--green); font-size:6cqw; margin:0}
+  .cap{font-size:2.3cqw; color:var(--navy); margin:0; max-width:78cqw; line-height:1.45}
+  .cap em{font-style:italic}
+  .rules{font-size:2cqw; color:var(--muted); margin:0; line-height:1.6; max-width:74cqw}
+  .rules b{color:var(--navy)}
+
+  /* MakeCode-style blocks */
+  .bwrap{background:#00a84f; border-radius:1.4cqw; padding:1.5cqw 1.6cqw 1.8cqw 1.6cqw;
+    display:flex; flex-direction:column; gap:.9cqw; align-items:flex-start; text-align:left;
+    box-shadow:0 .5cqw 1.2cqw rgba(20,25,40,.14); max-width:84cqw}
+  .blabel{font-family:"Poppins",sans-serif; font-weight:700; color:#fff; font-size:2.1cqw; letter-spacing:.01em}
+  .stack{display:flex; flex-direction:column; gap:.7cqw; padding-left:1.4cqw; align-items:flex-start}
+  .blk{display:inline-flex; align-items:center; gap:.7cqw; flex-wrap:wrap;
+    font-family:"Poppins",sans-serif; font-weight:600; color:#fff; font-size:1.85cqw;
+    border-radius:.9cqw; padding:.85cqw 1.3cqw; line-height:1.25}
+  .blk.sprites{background:#e63022} .blk.say{background:#4c97ff} .blk.scene{background:#3b4cc0}
+  .blk.info{background:#ee4b76} .blk.loops{background:#00a84f}
+  .inner{display:inline-flex; align-items:center; gap:.6cqw; background:#4c97ff;
+    border-radius:.7cqw; padding:.35cqw .9cqw; font-size:1.7cqw}
+  .blk.say .inner{background:rgba(255,255,255,.22)}
+  .val{background:#fff; color:#33384a; border-radius:99px; padding:.2cqw 1cqw; font-size:1.6cqw; font-weight:700}
+  .pix{width:2.3cqw; height:2.3cqw; border-radius:.35cqw; background:#e9edf5;
+    border:.18cqw solid rgba(0,0,0,.2); display:inline-block}
+  .pix.blue{background:#87f2ff}
+  .arrows{display:flex; flex-direction:column; gap:1cqw; text-align:left; max-width:80cqw}
+  .arrows div{font-size:2.1cqw; color:var(--navy); line-height:1.4}
+  .arrows b{font-family:"Poppins",sans-serif; color:var(--green-deep); margin-right:.6cqw}
+
+  .chips{display:flex; flex-wrap:wrap; gap:1.2cqw; justify-content:center; max-width:80cqw}
+  .chip{font-family:"Poppins",sans-serif; font-weight:600; color:#fff; font-size:1.9cqw;
+    padding:.8cqw 1.8cqw; border-radius:99px}
+  .steps{display:flex; gap:2cqw; justify-content:center; flex-wrap:wrap; width:100%}
+  .step{flex:1 1 20cqw; min-width:18cqw; background:#f6f8f1; border-radius:1.4cqw; padding:2.2cqw 2cqw;
+    text-align:left; border-left:.6cqw solid var(--green)}
+  .step b{display:block; font-family:"Poppins",sans-serif; color:var(--navy); font-size:2.1cqw; margin-bottom:.6cqw}
+  .step span{font-size:1.75cqw; color:var(--muted); line-height:1.5}
+  .step span b{display:inline; font-family:inherit; font-size:inherit; margin:0; color:var(--navy)}
+  .palette{display:grid; grid-template-columns:repeat(8,1fr); gap:.9cqw; max-width:62cqw; width:100%}
+  .sw{aspect-ratio:1; border-radius:.9cqw; display:flex; align-items:flex-end; justify-content:center;
+    font-family:"JetBrains Mono",monospace; font-size:1.35cqw; padding-bottom:.3cqw; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.45)}
+  .sw.dark-label{color:#2a2a2a; text-shadow:none}
+  .sw.transparent{background:
+      linear-gradient(45deg,#d9d9d9 25%,transparent 25%,transparent 75%,#d9d9d9 75%),
+      linear-gradient(45deg,#d9d9d9 25%,#fff 25%,#fff 75%,#d9d9d9 75%);
+    background-size:1.6cqw 1.6cqw; background-position:0 0,.8cqw .8cqw; color:#2a2a2a; text-shadow:none}
+  .algo.seq{grid-auto-flow:column; grid-template-rows:repeat(6,auto)}
+  .algo{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6cqw 3cqw; max-width:76cqw; text-align:left}
+  .algo div{font-size:1.85cqw; color:var(--ink); line-height:1.5}
+  .algo .num{font-family:"JetBrains Mono",monospace; color:var(--green-deep); font-weight:700; margin-right:.8cqw}
+  .algo .txt{font-family:inherit; color:var(--ink); font-weight:400}
+  .formula{font-family:"JetBrains Mono",monospace; font-size:2.6cqw; color:var(--navy); background:#f6f8f1;
+    padding:1.8cqw 2.6cqw; border-radius:1.2cqw}
+
+
+  /* block anatomy + block reference */
+  .blk.vars{background:#ff8f1f} .blk.ghost{background:rgba(255,255,255,.3); font-style:italic}
+  .inner.math{background:#cf63cf}
+  .legend{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.9cqw 3cqw; max-width:80cqw; text-align:left}
+  .legend>div{display:flex; gap:1cqw; align-items:flex-start}
+  .legend i{flex:none; width:1.7cqw; height:1.7cqw; border-radius:.4cqw; margin-top:.3cqw; display:block}
+  .legend i.pill{border-radius:99px; background:#fff; border:.16cqw solid #b9bfcc}
+  .legend i.sq{background:#e9edf5; border:.16cqw solid rgba(0,0,0,.28)}
+  .legend p{margin:0; font-size:1.62cqw; color:var(--ink); line-height:1.42}
+  .legend b{color:var(--navy)}
+  .bl-list{display:flex; flex-direction:column; gap:1.1cqw; width:100%; max-width:86cqw}
+  .bl-row{display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); gap:2.2cqw; align-items:center; text-align:left}
+  .bl-row .blk{justify-self:start; font-size:1.55cqw}
+  .bl-row p{margin:0; font-size:1.6cqw; color:var(--ink); line-height:1.42}
+  .bl-row p b{color:var(--navy)}
+
+
+  /* python code */
+  .code{background:var(--code-bg); color:var(--code-fg); border-radius:1.2cqw; padding:1.9cqw 2.3cqw;
+    font-family:"JetBrains Mono",monospace; font-size:1.72cqw; line-height:1.72; text-align:left;
+    max-width:86cqw; white-space:pre; box-shadow:0 .5cqw 1.4cqw rgba(20,25,40,.22)}
+  .code.sm{font-size:1.45cqw; line-height:1.62}
+  .kw{color:var(--kw)} .str{color:var(--str)} .nm{color:var(--numc)}
+  .fn{color:var(--fn)} .com{color:var(--com)} .cls{color:#ffcb6b}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:2.4cqw; width:100%; max-width:88cqw; align-items:start}
+  .two .bwrap{max-width:100%}
+  .two .blk{font-size:1.46cqw} .two .blabel{font-size:1.7cqw}
+  .two .inner{font-size:1.36cqw} .two .val{font-size:1.32cqw}
+  .two .pix{width:1.8cqw;height:1.8cqw}
+  .two .lbl{font-family:"Poppins",sans-serif; font-weight:700; font-size:1.75cqw;
+    color:var(--green-deep); margin:0 0 .9cqw; text-align:left; letter-spacing:.04em; text-transform:uppercase}
+  .rules2{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.1cqw 3cqw; max-width:84cqw; text-align:left}
+  .rules2>div{display:flex; gap:1cqw; align-items:flex-start}
+  .rules2 .n{flex:none; font-family:"JetBrains Mono",monospace; font-weight:700; color:var(--green-deep); font-size:1.75cqw; line-height:1.4}
+  .rules2 p{margin:0; font-size:1.6cqw; color:var(--ink); line-height:1.42}
+  .rules2 b{color:var(--navy)}
+  .rules2 tt{font-family:"JetBrains Mono",monospace; background:#eef1e6; border-radius:.35cqw;
+    padding:.08cqw .5cqw; color:var(--navy); font-size:1.46cqw}
+
+
+  /* the bloco-to-python pair, used on every concept slide */
+  .pair{display:grid; grid-template-columns:1fr auto 1fr; gap:1.6cqw; width:100%; max-width:90cqw; align-items:start}
+  .pair .arrow{align-self:center}
+  .pair .side{display:flex; flex-direction:column; gap:.9cqw; min-width:0}
+  .pair .cap2{font-family:"Poppins",sans-serif; font-weight:700; font-size:1.5cqw; letter-spacing:.06em;
+    text-transform:uppercase; margin:0; text-align:left}
+  .pair .cap2.b{color:#00a84f} .pair .cap2.p{color:var(--green-deep)}
+  .pair .arrow{font-size:3.4cqw; color:var(--green); font-weight:700; line-height:1}
+  .pair .bwrap{max-width:100%; padding:1.1cqw 1.2cqw 1.3cqw}
+  .pair .blk{font-size:1.4cqw; padding:.65cqw 1cqw} .pair .blabel{font-size:1.55cqw}
+  .pair .inner{font-size:1.3cqw} .pair .val{font-size:1.28cqw} .pair .pix{width:1.6cqw;height:1.6cqw}
+  .pair .code{font-size:1.55cqw; padding:1.4cqw 1.6cqw; max-width:100%}
+  .why{font-size:1.9cqw; color:var(--navy); margin:0; max-width:80cqw; line-height:1.45}
+  .why b{color:var(--green-deep)}
+  .method{display:flex; flex-direction:column; gap:1.4cqw; max-width:76cqw; width:100%}
+  .method div{display:flex; gap:1.4cqw; align-items:flex-start; text-align:left}
+  .method i{flex:none; width:3.2cqw; height:3.2cqw; border-radius:50%; background:var(--green);
+    color:#fff; font-family:"Poppins",sans-serif; font-weight:700; font-size:1.7cqw; font-style:normal;
+    display:flex; align-items:center; justify-content:center}
+  .method p{margin:0; font-size:1.95cqw; color:var(--ink); line-height:1.45}
+  .method b{color:var(--navy)}
+  .safety{display:grid; grid-template-columns:1fr 1fr; gap:2.4cqw; max-width:84cqw; width:100%; align-items:start}
+  .safety>div{background:#f6f8f1; border-radius:1.4cqw; padding:2cqw 2.2cqw; text-align:left;
+    border-left:.6cqw solid var(--green)}
+  .safety>div>b{display:block; font-family:"Poppins",sans-serif; color:var(--navy); font-size:2cqw; margin-bottom:.7cqw}
+  .safety span b{color:var(--navy)}
+  .safety span{font-size:1.7cqw; color:var(--muted); line-height:1.5}
+
+  /* concept slide, in the house grammar */
+  .kw2{font-family:"Poppins",sans-serif; font-weight:700; color:var(--navy); font-size:5.4cqw; margin:0}
+  .meaning{font-size:2.3cqw; color:var(--navy); margin:0; max-width:80cqw; line-height:1.45}
+  .meaning em{font-style:italic}
+  .vr{color:var(--var)}
+  .out{background:#eef1e6; border-radius:1cqw; padding:1.2cqw 1.8cqw; font-family:"JetBrains Mono",monospace;
+    font-size:1.65cqw; color:var(--navy); text-align:left; white-space:pre; line-height:1.6}
+  .out b{color:var(--green-deep); font-weight:700}
+  .picks{display:flex; flex-wrap:wrap; gap:1.2cqw; justify-content:center; max-width:78cqw}
+  .picks span{font-family:"Poppins",sans-serif; font-weight:600; color:#fff; background:var(--green);
+    font-size:1.95cqw; padding:.9cqw 2cqw; border-radius:99px}
+
+  /* pure-python mode: the bridge collapses away */
+  body.nobridge .pair{grid-template-columns:1fr; max-width:76cqw; justify-items:center}
+  body.nobridge .pair .side:first-child, body.nobridge .pair .arrow{display:none}
+  body.nobridge .pair .side{align-items:center}
+  body.nobridge .pair .cap2{text-align:center}
+  body.nobridge .pair .code{font-size:2cqw; padding:1.9cqw 2.2cqw}
+  body.nobridge .bridge-only{display:none}
+  body.nobridge .py-only{display:flex}
+  .py-only{display:none}
+
+  /* ---------- chrome ---------- */
+  .bar{position:fixed; left:0; right:0; bottom:0; background:var(--chrome-card);
+    border-top:1px solid var(--chrome-line); display:flex; align-items:center; gap:10px;
+    padding:10px 14px; padding-bottom:calc(10px + env(safe-area-inset-bottom,0px)); flex-wrap:wrap; z-index:5}
+  .bar button{font:600 13px/1 "Poppins",sans-serif; color:var(--chrome-fg); background:transparent;
+    border:1px solid var(--chrome-line); border-radius:8px; padding:8px 12px; cursor:pointer}
+  .bar button:hover{border-color:var(--green)}
+  .bar button[aria-pressed="true"]{background:var(--green); border-color:var(--green); color:#26301a}
+  .count{font:600 13px/1 "JetBrains Mono",monospace; font-variant-numeric:tabular-nums; color:var(--chrome-fg); opacity:.75}
+  .spacer{flex:1}
+  .progress{position:fixed; left:0; bottom:0; height:3px; background:var(--green); z-index:6; transition:width .18s ease}
+  .notes{margin-top:14px; background:var(--chrome-card); border:1px solid var(--chrome-line);
+    border-radius:10px; padding:14px 16px}
+  .notes h3{font:700 12px/1 "Poppins",sans-serif; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--green-deep); margin:0 0 8px}
+  .notes p{margin:0 0 6px; font-size:14.5px; line-height:1.6; color:var(--chrome-fg)}
+  .notes p:last-child{margin-bottom:0}
+  .hint{margin:10px 2px 0; font-size:12.5px; color:var(--chrome-fg); opacity:.6}
+  .hint kbd{font-family:"JetBrains Mono",monospace; border:1px solid var(--chrome-line);
+    border-radius:4px; padding:1px 5px}
+
+  /* print / all-slides view */
+  body.printing .bar,body.printing .progress,body.printing .hint{display:none}
+  body.printing .stage{display:none}
+  .sheet{display:none}
+  body.printing .sheet{display:block}
+  .sheet .card{background:var(--chrome-card); border:1px solid var(--chrome-line); border-radius:10px;
+    padding:12px; margin-bottom:14px; display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:14px}
+  .sheet .mini{position:relative; aspect-ratio:16/9; background:var(--slide); border-radius:8px; overflow:hidden; container-type:inline-size}
+  .sheet .mini .slide{display:flex}
+  .sheet .note{font-size:13.5px; line-height:1.55}
+  .sheet .note b{color:var(--green-deep)}
+  @media (max-width:720px){ .sheet .card{grid-template-columns:1fr} }
+  @media print{ .bar,.progress,.hint{display:none} body{background:#fff} }
+  @media (prefers-reduced-motion:reduce){ .progress{transition:none} }
+  .step code{font-family:"JetBrains Mono",monospace; font-size:1.55cqw; background:#eceff4; color:var(--navy); padding:.1cqw .6cqw; border-radius:.4cqw; margin-right:.4cqw; display:inline-block; margin-top:.6cqw}
+  /* ---------- live Python + timer ---------- */
+  .codebox{position:relative; display:inline-block; max-width:100%}
+  .runbtn{position:absolute; top:-1.3cqw; right:-1.3cqw; z-index:3; cursor:pointer;
+    font:700 1.35cqw/1 "Poppins",sans-serif; color:#26301a; background:var(--green);
+    border:0; border-radius:99px; padding:.75cqw 1.3cqw; box-shadow:0 .3cqw .9cqw rgba(20,25,40,.25)}
+  .runbtn:hover{background:#bcd96a}
+  .pair .runbtn{display:none}
+  .live{position:absolute; inset:0; z-index:20; background:rgba(27,27,32,.97); display:none;
+    grid-template-columns:1.15fr 1fr; grid-template-rows:auto 1fr; gap:1.4cqw; padding:2.4cqw}
+  .live.on{display:grid}
+  .live .top{grid-column:1/-1; display:flex; align-items:center; gap:1cqw}
+  .live .title{font:700 1.9cqw/1 "Poppins",sans-serif; color:var(--green); margin-right:auto}
+  .live .status{font-size:1.4cqw; color:#9aa0b0}
+  .live button{cursor:pointer; font:700 1.5cqw/1 "Poppins",sans-serif; border-radius:99px;
+    border:.15cqw solid #4a4f5e; background:transparent; color:#e6e6ea; padding:.8cqw 1.6cqw}
+  .live button.go{background:var(--green); border-color:var(--green); color:#26301a}
+  .live button:disabled{opacity:.45; cursor:wait}
+  .live textarea{width:100%; height:100%; resize:none; border:0; outline:0; border-radius:1cqw;
+    background:#111116; color:var(--code-fg); font:400 1.5cqw/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+    padding:1.6cqw; tab-size:4; white-space:pre; overflow:auto}
+  .live .console{background:#000; border-radius:1cqw; padding:1.6cqw; overflow:auto;
+    font:400 1.75cqw/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace; color:#e6e6ea; white-space:pre-wrap}
+  .live .console .ln{animation:lnIn .18s ease-out}
+  @keyframes lnIn{from{opacity:0; transform:translateY(.4cqw)} to{opacity:1; transform:none}}
+  .live .console .err{color:#ff7b72}
+  .live .console .hintx{color:#7f8496}
+  .live .console input{font:inherit; color:var(--str); background:transparent; border:0;
+    border-bottom:.15cqw solid var(--str); outline:0; width:22cqw}
+  .live .console .ans{color:var(--str)}
+  .live .console .done{color:#7f8496}
+  .timer{position:absolute; right:3.2cqw; bottom:3cqw; z-index:4; display:flex; align-items:center; gap:.7cqw;
+    background:#f6f8f1; border-radius:99px; padding:.6cqw .8cqw .6cqw 1.6cqw; border:.18cqw solid var(--chrome-line, #d8dcd2)}
+  .timer .t{font:700 3cqw/1 "JetBrains Mono",ui-monospace,monospace; color:var(--navy); min-width:10.5cqw; cursor:pointer}
+  .timer button{cursor:pointer; width:3.4cqw; height:3.4cqw; border-radius:50%; border:0;
+    font:700 1.7cqw/1 "Poppins",sans-serif; background:#fff; color:var(--navy); box-shadow:0 .15cqw .4cqw rgba(20,25,40,.15)}
+  .timer button.play{background:var(--green); color:#26301a}
+  .timer.running{border-color:var(--green)}
+  .timer.low .t{color:#e07a1f}
+  .timer.over{background:#ffe1dc; border-color:#e63022; animation:pulse 1s ease-in-out infinite}
+  .timer.over .t{color:#e63022}
+  @keyframes pulse{50%{transform:scale(1.06)}}
+  .sheet .runbtn,.sheet .timer{display:none}
+  /* ---------- ícone "o que já aprendemos" + setas no ecrã ---------- */
+  .recapbtn{position:absolute; left:1.6cqw; top:1.6cqw; z-index:16; cursor:pointer;
+    width:3.6cqw; height:3.6cqw; border-radius:50%; border:0; padding:0;
+    font:700 1.8cqw/1 "Poppins",sans-serif; color:#fff; background:var(--navy); opacity:.55;
+    display:flex; align-items:center; justify-content:center; box-shadow:0 .3cqw .9cqw rgba(20,25,40,.2)}
+  .recapbtn:hover,.recapbtn.on{opacity:1; background:var(--navy-deep)}
+  .recapbtn.hide{display:none}
+  .recap-ov{position:absolute; inset:0; z-index:15; background:var(--slide); display:none; cursor:pointer}
+  .recap-ov.on{display:block}
+  .recap-ov .slide{display:flex}
+  .navarrow{position:absolute; top:50%; transform:translateY(-50%); z-index:14; display:none; cursor:pointer;
+    width:4cqw; height:8cqw; border:0; border-radius:1cqw; background:rgba(76,94,136,.08);
+    color:var(--navy); font:700 4cqw/1 "Poppins",sans-serif; opacity:.35; padding:0}
+  .navarrow:hover{opacity:1; background:rgba(76,94,136,.16)}
+  .navarrow.l{left:.6cqw} .navarrow.r{right:.6cqw}
+  .stage:fullscreen .navarrow{display:block}
+  body.printing .recapbtn{display:none}
+  /* ---------- esquemas (diagramas) e tabelas True/False ---------- */
+  .diagram{width:100%; max-width:60cqw}
+  .diagram.wide{max-width:86cqw}
+  .diagram svg{width:100%; height:auto; display:block}
+  .diagram .t-mono{font:600 17px "JetBrains Mono",ui-monospace,monospace; fill:#3b4771}
+  .diagram .t-lbl{font:700 18px "Poppins",sans-serif; fill:#3d4457}
+  .diagram .t-yes{font:700 15px "Poppins",sans-serif; fill:#7d9c31}
+  .diagram .t-no{font:700 15px "Poppins",sans-serif; fill:#e07a1f}
+  .two.vcenter{align-items:center; grid-template-columns:1.5fr 1fr}
+  .tt{display:grid; grid-template-columns:repeat(3,auto); gap:.8cqw 1.4cqw; justify-content:center; align-items:center}
+  .tt span{font-family:"JetBrains Mono",monospace; font-size:1.45cqw; font-weight:700; padding:.35cqw 1.1cqw; border-radius:99px; text-align:center}
+  .tt .h{font-family:"Poppins",sans-serif; color:var(--navy); font-size:1.5cqw; padding:0}
+  .tt .T{background:#e3f0c4; color:#4d6a12}
+  .tt .F{background:#fde0dc; color:#b3261e}
+  .tt .r{box-shadow:0 0 0 .22cqw currentColor}
+  .cmp{display:flex; flex-direction:column; align-items:center; gap:1.4cqw; background:#f6f8f1; border-radius:1.4cqw; padding:2cqw 1.6cqw}
+  .lbl2{margin:0; font-family:"Poppins",sans-serif; font-weight:700; color:var(--navy); font-size:2cqw}
+  .kwbig{font-family:"JetBrains Mono",monospace; color:var(--kw); font-size:2.6cqw; margin-right:.6cqw}
+  .out .dim{color:var(--muted); font-weight:400}
+  /* ---------- esquemas interativos ---------- */
+  .diagram .w{fill:none; stroke:#c5cad6; stroke-width:2.5; transition:stroke .2s, stroke-width .2s}
+  .diagram .w.on{stroke:#7d9c31; stroke-width:4}
+  .diagram .node{fill:#eef1e6; stroke:#4c5e88; stroke-width:2}
+  .diagram .dia polygon{fill:#fff; stroke:#4c5e88; stroke-width:2.5}
+  .diagram .dia{transition:opacity .2s} .diagram .dia.off{opacity:.3}
+  .diagram .rbox rect,.diagram .res rect{fill:#f1f2f5; stroke:#c5cad6; stroke-width:2; transition:fill .2s}
+  .diagram .rbox text,.diagram .res text{fill:#9aa0b0}
+  .diagram .rbox.on rect,.diagram .res.on rect{fill:#e3f0c4; stroke:#7d9c31; stroke-width:3}
+  .diagram .rbox.on text,.diagram .res.on text{fill:#3d4457}
+  .diagram .gate{cursor:pointer; transition:opacity .2s}
+  .diagram .gate rect{fill:#fde0dc; stroke:#e63022; stroke-width:2.5; transition:fill .2s}
+  .diagram .gate:hover rect{stroke-width:4}
+  .diagram .gate.yes rect{fill:#e3f0c4; stroke:#7d9c31}
+  .diagram .gate .gstate{font:700 15px "Poppins",sans-serif; fill:#b3261e}
+  .diagram .gate.yes .gstate{fill:#4d6a12}
+  .diagram .gate.off{opacity:.35}
+  .pick{display:flex; gap:.8cqw; justify-content:center; align-items:center; margin-top:.8cqw;
+    font:700 1.6cqw/1 "JetBrains Mono",monospace; color:var(--navy)}
+  .pick button{font:700 1.5cqw/1 "JetBrains Mono",monospace; border:.18cqw solid #d8dcd2; background:#fff;
+    color:var(--navy); border-radius:99px; padding:.6cqw 1.4cqw; cursor:pointer}
+  .pick button:hover{border-color:var(--green)}
+  .pick button.on{background:var(--green); border-color:var(--green); color:#26301a}
+  .tt span{transition:opacity .2s}
+  .tt.lit span[data-row]:not(.hl){opacity:.28}
+  .sheet .pick{display:none}
+  /* ===== Aula 9: escape room ===== */
+  .slide.m9m{gap:1.4cqw; padding:6.5cqw 6cqw 4cqw; justify-content:flex-start; align-items:stretch}
+  .m9head{display:flex; align-items:baseline; gap:2.2cqw; text-align:left; padding-right:20cqw}
+  .m9head .tag{font-size:2.6cqw; margin:0; white-space:nowrap; align-self:auto}
+  .m9head h2{font-size:3.6cqw; margin:0; text-align:left}
+  .m9task{margin:0; font-size:1.9cqw; color:var(--ink); text-align:left; line-height:1.4; max-width:84cqw}
+  .m9task b{color:var(--navy)}
+  .m9cols{display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); gap:2.8cqw; width:100%; align-items:start; text-align:left}
+  .m9left{display:flex; flex-direction:column; gap:1.6cqw; min-width:0}
+  .m9m .code.sm{font-size:1.55cqw; line-height:1.6; align-self:stretch}
+  .m9right{display:flex; flex-direction:column; gap:.9cqw; min-width:0}
+  .m9hi{display:flex; flex-direction:column; align-items:flex-start; gap:.5cqw}
+  .m9h{cursor:pointer; font:700 1.45cqw/1 "Poppins",sans-serif; color:var(--navy); background:#fff;
+    border:.2cqw solid var(--navy); border-radius:99px; padding:.75cqw 1.4cqw}
+  .m9h:hover{background:#eef1e6}
+  .m9h::after{content:" \00b7  \2212 1"; color:#e07a1f}
+  .m9h.used{background:#fff1d6; border-color:#e0b12a}
+  .m9h.used::after{content:" \2713"; color:#e07a1f}
+  .m9hint{display:none; margin:0; font-size:1.5cqw; color:var(--ink); background:#fff8dc; border-left:.45cqw solid #e0b12a;
+    border-radius:.8cqw; padding:.6cqw 1.2cqw; width:100%; box-sizing:border-box; line-height:1.38}
+  .m9hint.on{display:block}
+  .sheet .m9hint{display:block}
+  .m9hint tt,.m9task tt{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace; font-variant-ligatures:none; background:#eef1e6; border-radius:.35cqw; padding:0 .35cqw; font-size:.92em}
+  .m9early{margin:0; font-size:1.4cqw; color:#8a92a6; line-height:1.35}
+  .m9early b{color:var(--navy)}
+  .code,.m9m .code{font-variant-ligatures:none}
+  /* codigo da porta */
+  .m9slots{display:flex; gap:1.1cqw; justify-content:center; align-items:center}
+  .m9slotlbl{font:700 1.35cqw "Poppins",sans-serif; color:var(--muted); letter-spacing:.14em; text-transform:uppercase; margin-right:.6cqw}
+  .m9slot{width:4.6cqw; height:5.6cqw; border-radius:1cqw; background:#eef1e6; border:.25cqw solid var(--navy);
+    display:grid; place-items:center; font:700 3.2cqw "JetBrains Mono",ui-monospace,monospace; color:var(--navy-deep)}
+  .m9slot.f{background:var(--green); border-color:var(--green-deep); color:#26301a}
+  .m9slot.new{animation:m9pop .6s ease-out}
+  @keyframes m9pop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+  .m9why{margin:0; font-size:2cqw; color:var(--navy); max-width:76cqw; line-height:1.45}
+  .m9why b{color:var(--green-deep)}
+  .slide.m9s{gap:1.8cqw}
+  .m9s .tag{align-self:flex-start; text-align:left; font-size:3.4cqw}
+  .m9s .code.sm{font-size:1.7cqw}
+  .m9s .code.sm{font-size:1.45cqw; line-height:1.6}
+  /* a porta */
+  .m9d{width:46cqw; max-width:100%; display:block}
+  .m9d .dl,.m9d .dr{transition:transform 1s cubic-bezier(.65,0,.3,1)}
+  .m9d.open .dl{transform:translateX(-184px)}
+  .m9d.open .dr{transform:translateX(184px)}
+  .m9d .wheel{transition:opacity .4s, transform .8s; transform-box:fill-box; transform-origin:center}
+  .m9d.open .wheel{opacity:0; transform:rotate(200deg)}
+  .m9d .vopen{opacity:0; transition:opacity .6s .5s}
+  .m9d.open .vopen{opacity:1}
+  .m9d.bad{animation:m9shake .5s}
+  @keyframes m9shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-1.2cqw)}40%{transform:translateX(1.2cqw)}60%{transform:translateX(-.8cqw)}80%{transform:translateX(.8cqw)}}
+  .m9d .cf{opacity:0}
+  .m9d.open .cf{animation:m9fall 2.2s ease-in forwards}
+  @keyframes m9fall{0%{opacity:0;transform:translateY(-30px)}15%{opacity:1}100%{opacity:0;transform:translateY(240px) rotate(260deg)}}
+  .m9row{display:flex; gap:1cqw; align-items:center; justify-content:center}
+  .m9code{width:23cqw; box-sizing:border-box; font:700 3.2cqw "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace; letter-spacing:.5em; text-indent:.5em;
+    text-align:center; color:var(--navy-deep); background:#fff; border:.3cqw solid var(--navy); border-radius:1.2cqw; padding:.7cqw 1cqw; outline:0}
+  .m9code:focus{border-color:#f0a500; box-shadow:0 0 0 .3cqw #ffe6a3}
+  .m9code::placeholder{color:#c3c9d6; letter-spacing:.35em}
+  .m9code:disabled{background:#eef6d4; border-color:var(--green-deep)}
+  .m9d.bad ~ .m9row .m9code{border-color:#e63022}
+  .m9btn{cursor:pointer; width:4.4cqw; height:4.4cqw; border-radius:50%; border:.2cqw solid var(--navy); background:#fff; color:var(--navy); font-size:2cqw}
+  .m9msg{margin:0; min-height:2.4cqw; font-size:1.9cqw; color:var(--navy); font-weight:600}
+  .m9msg.bad{color:#e63022}
+  .m9msg.ok{color:var(--green-deep)}
+  .sheet .m9row,.sheet .m9msg{display:none}
+
+  /* botao para sair de "Ver tudo" */
+  .backbtn{display:none}
+  body.printing .backbtn{display:flex; align-items:center; gap:8px; position:fixed; top:14px; left:14px; z-index:60; cursor:pointer;
+    font:700 15px/1 "Poppins",sans-serif; color:#3b4771; background:#fff; border:2px solid #4c5e88; border-radius:99px; padding:10px 18px; box-shadow:0 4px 14px rgba(0,0,0,.15)}
+  body.printing .backbtn:hover{background:#eef1e6}
+  @media print{ .backbtn{display:none !important} }
+  /* recap com 7 cartoes */
+  .steps.k7{gap:1.6cqw; justify-content:center; max-width:88cqw}
+  .k7 .step{flex:0 1 20cqw; min-width:0; padding:1.5cqw 1.5cqw}
+  .k7 .step b{font-size:1.9cqw; margin-bottom:.4cqw}
+  .k7 .step span{font-size:1.4cqw; line-height:1.45}
+  .k7 .step code{font-size:.92em}
+  .m9why code,.m9why tt{font-family:"JetBrains Mono",ui-monospace,monospace; font-variant-ligatures:none; background:#eef1e6; border-radius:.35cqw; padding:0 .4cqw; font-size:.9em}
+  /* ===== recap: 4 cartoes + definicoes ===== */
+  .rc{display:flex; flex-direction:column; gap:1.8cqw; width:88cqw; align-items:stretch; text-align:left}
+  .rc .step{flex:none; min-width:0; padding:1.7cqw 2cqw}
+  .rc-top{display:flex; align-items:baseline; gap:1.6cqw; margin-bottom:1.5cqw}
+  .rc-fn b{font-size:2.4cqw; margin:0}
+  .rc-fn .rc-sub{font-size:1.5cqw; display:inline; margin:0}
+  .rc-groups{display:grid; grid-template-columns:auto auto auto auto; justify-content:space-between; align-items:start}
+  .rc-g{padding:0 2.4cqw; border-left:.2cqw solid #e0e5ee}
+  .rc-g:first-child{padding-left:0; border-left:0}
+  .rc-g:last-child{padding-right:0}
+  .rc-g i{display:block; font-style:normal; font:700 1.2cqw "Poppins",sans-serif; color:var(--gc); letter-spacing:.12em; text-transform:uppercase; margin-bottom:.8cqw; white-space:nowrap}
+  .rc-gc{display:flex; flex-wrap:wrap; gap:.7cqw}
+  .rc-g.rcmp .rc-gc{max-width:15cqw}
+  .rc-g .chip{border-color:var(--gc)}
+  .rc-row{display:flex; gap:1.8cqw}
+  .rc-row .step{flex:1 1 0; cursor:pointer}
+  .rc-row .step b{font-size:2cqw}
+  .rc-row .step>span{font-size:1.5cqw}
+  .rc-chips{display:flex; flex-wrap:nowrap; gap:.6cqw; margin-top:1cqw}
+  .chip{font:600 1.5cqw "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace; font-variant-ligatures:none; color:var(--navy);
+    background:#fff; border:.2cqw solid #d5dae6; border-radius:.8cqw; padding:.3cqw .8cqw; cursor:pointer; line-height:1.3; white-space:nowrap}
+  .chip:hover{border-color:var(--navy); background:#eef1e6}
+  .rc-row .step:hover{background:#eef2e2}
+  .defbox{display:none; position:absolute; inset:2cqw 6cqw 2.5cqw; z-index:30; background:#fff; border-radius:1.6cqw;
+    border-left:.9cqw solid var(--fn); box-shadow:0 1cqw 4cqw rgba(30,40,70,.28); padding:2.4cqw 3.2cqw; flex-direction:column; gap:1.1cqw;
+    text-align:left; cursor:pointer; box-sizing:border-box; overflow:hidden}
+  .defbox.on{display:flex}
+  .defbox h3{margin:0; font:700 3.6cqw "Poppins",sans-serif; color:var(--navy)}
+  .defbox .dd{margin:0; font-size:2.1cqw; color:var(--ink); line-height:1.4; max-width:70cqw}
+  .dcode{align-self:flex-start; background:#1e2233; color:#e7ecff; border-radius:1cqw; padding:1.3cqw 2cqw; white-space:pre;
+    font:500 1.8cqw/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace; font-variant-ligatures:none}
+  .defbox .dout{margin:0; font-size:1.9cqw; color:var(--navy); font-weight:600}
+  .defbox .dout tt{font-family:"JetBrains Mono",ui-monospace,monospace; background:#eef6d4; border-radius:.5cqw; padding:.2cqw .8cqw; font-weight:700; color:var(--green-deep); white-space:pre}
+  .defbox .dtip{margin:0; font-size:1.8cqw; color:var(--ink); background:#fff8dc; border-left:.45cqw solid #e0b12a; border-radius:.8cqw; padding:.8cqw 1.4cqw; max-width:70cqw}
+  .defbox .dback{margin:auto 0 0; font-size:1.4cqw; color:#8a92a6}
+  .sheet .defbox{display:none !important}
+</style>
+
+</head>
+<body>
+<button id="backBtn" class="backbtn" type="button" data-pt="&#8592; Voltar aos slides" data-en="&#8592; Back to slides">&#8592; Back to slides</button>
+<div class="wrap">
+  <div class="stage" id="stage">
+    <section class="slide on" data-note-pt="Boas-vindas (3 min). Hoje não há matéria nova: é um escape room de código. Os alunos revêem o que já sabem (print, input, if, and/or, while) a resolver missões em equipa. Não precisas de saber Python: cada slide tem estas notas, as soluções aparecem nos slides a seguir a cada missão e o documento 'Folha do professor substituto' tem tudo (respostas, erros comuns, o que fazer se algo correr mal). Abre o ficheiro em ecrã inteiro (F11) e navega só com as setas. Se algo bloquear, carrega em F5 e usa a seta → até ao slide onde estavas." data-note-en="Welcome (3 min). No new material today: it is a code escape room. Students revise what they already know (print, input, if, and/or, while) by solving missions in teams. You do not need to know Python: every slide has these notes, the solutions come on the slides right after each mission and the 'Substitute teacher sheet' document has everything (answers, common mistakes, what to do if something goes wrong). Open the file full screen (F11) and navigate with the arrow keys only. If something freezes, press F5 and use the → key to get back to the slide you were on.">
+      <div class="blobs"><i></i><i></i></div>
+      <div class="brand">Code CREATORS<br>Python</div>
+      <h1>Advanced Programming</h1>
+      <p class="sub" data-pt="Aula 9 &#183; Escape Room" data-en="Lesson 9 &#183; Escape Room">Lesson 9 &#183; Escape Room</p>
+    </section>
+
+    <section class="slide" id="recap" data-note-pt="2 min. A lista de tudo o que já sabemos, sempre à mão no ícone ☰ (canto superior esquerdo) ou na tecla R. Hoje vão precisar de tudo nas missões: lê em voz alta um cartão de cada vez e deixa os alunos darem um exemplo." data-note-en="2 min. The list of everything we already know, always one click away with the ☰ icon (top left) or the R key. They will need all of it in the missions today: read one card at a time out loud and let the students give an example.">
+      <div class="brand">Code CREATORS<br>Python</div>
+      <h2 data-pt="O que já sabemos" data-en="What we know so far">What we know so far</h2>
+      <div class="rc"><div class="step rc-fn" style="border-left-color:var(--fn)"><div class="rc-top"><b data-pt="Funções" data-en="Functions">Functions</b><span class="rc-sub" data-pt="palavras que o Python já conhece e que fazem algo" data-en="words Python already knows that do something">words Python already knows that do something</span></div><div class="rc-groups"><div class="rc-g " style="--gc:#5b87e8"><i data-pt="Mostrar e perguntar" data-en="Show and ask">Show and ask</i><div class="rc-gc"><span class="chip" data-def="print">print</span><span class="chip" data-def="input">input</span><span class="chip" data-def="int">int</span></div></div><div class="rc-g " style="--gc:#a56bd1"><i data-pt="Decidir" data-en="Decide">Decide</i><div class="rc-gc"><span class="chip" data-def="ifelse">if</span><span class="chip" data-def="ifelse">elif</span><span class="chip" data-def="ifelse">else</span></div></div><div class="rc-g rcmp" style="--gc:#e07a1f"><i data-pt="Comparar e juntar" data-en="Compare and combine">Compare and combine</i><div class="rc-gc"><span class="chip" data-def="compare">==</span><span class="chip" data-def="compare">!=</span><span class="chip" data-def="compare">&lt;</span><span class="chip" data-def="compare">&gt;=</span><span class="chip" data-def="andor">and</span><span class="chip" data-def="andor">or</span></div></div><div class="rc-g " style="--gc:#7d9c31"><i data-pt="Repetir" data-en="Repeat">Repeat</i><div class="rc-gc"><span class="chip" data-def="while">while</span></div></div></div></div><div class="rc-row"><div class="step" data-def="variable" style="border-left-color:var(--var)"><b data-pt="Variáveis" data-en="Variables">Variables</b><span data-pt="uma caixa com nome" data-en="a box with a name">a box with a name</span><div class="rc-chips"><span class="chip" data-def="variable">name</span><span class="chip" data-def="variable">score</span></div></div><div class="step" data-def="string" style="border-left-color:var(--str)"><b data-pt="Strings" data-en="Strings">Strings</b><span data-pt="texto entre aspas" data-en="text inside quotes">text inside quotes</span><div class="rc-chips"><span class="chip" data-def="string">"Hello"</span><span class="chip" data-def="fstring">f"Hi {name}"</span></div></div><div class="step" data-def="number" style="border-left-color:var(--numc)"><b data-pt="Números" data-en="Numbers">Numbers</b><span data-pt="sem aspas, fazem contas" data-en="no quotes, they do maths">no quotes, they do maths</span><div class="rc-chips"><span class="chip" data-def="number">11</span><span class="chip" data-def="number">3.5</span></div></div></div></div>
+      <div class="defbox" data-key="print" style="border-left-color:var(--fn)"><h3 data-pt="print()" data-en="print()">print()</h3><p class="dd" data-pt="Mostra texto (ou um valor) no ecrã." data-en="Shows text (or a value) on the screen.">Shows text (or a value) on the screen.</p><div class="dcode"><span class="fn">print</span>(<span class="str">"Hello!"</span>)</div><p class="dout"><span data-pt="O Python mostra:" data-en="Python shows:">Python shows:</span> <tt>Hello!</tt></p><p class="dtip" data-pt="O texto vai entre aspas." data-en="The text goes between quotes.">The text goes between quotes.</p><p class="dback" data-pt="&#8592; clica para voltar" data-en="&#8592; click to go back">&#8592; click to go back</p></div><div class="defbox" data-key="input" style="border-left-color:var(--fn)"><h3 data-pt="input()" data-en="input()">input()</h3><p class="dd" data-pt="Pede ao jogador para escrever algo e devolve o que foi escrito (sempre como texto)." data-en="Asks the player to type something and gives back what they typed (always as text).">Asks the player to type something and gives back what they typed (always as text).</p><div class="dcode"><span class="vr">name</span> = <span class="fn">input</span>(<span class="str">"Your name? "</span>)
+<span class="fn">print</span>(<span class="vr">name</span>)</div><p class="dout"><span data-pt="O Python mostra:" data-en="Python shows:">Python shows:</span> <tt>Your name? Ana  →  Ana</tt></p><p class="dtip" data-pt="Guarda a resposta numa variável, ou perde-se." data-en="Save the answer in a variable, or it is lost.">Save the answer in a variable, or it is lost.</p><p class="dback" data-pt="&#8592; clica para voltar" data-en="&#8592; click to go back">&#8592; click to go back</p></div><div class="defbox" data-key="int" style="border-left-color:var(--fn)"><h3 data-pt="int()" data-en="int()">int()</h3><p class="dd" data-pt="Transforma texto num número inteiro, para poderes fazer contas." data-en="Turns text into a whole number, so you can do maths with it.">Turns text into a whole number, so you can do maths with it.</p><div class="dcode"><span class="vr">age</span> = <span class="fn">int</span>(<span class="fn">input</span>(<span class="str">"Age? "</span>))
+<span class="fn">print</span>(<span class="vr">age</span> + <span class="nm">1</span>)</div><p class="dout"><span data-pt="O Python mostra:" data-en="Python shows:">Python shows:</span> <tt>Age? 11  →  12</tt></p><p class="dtip" data-pt="O input() dá texto. Sem int() não dá para somar." data-en="input() gives text. Without int() you cannot add.">input() gives text. Without int() you cannot add.</p><p class="dback" data-pt="&#8592; clica para voltar" data-en="&#8592; click to go back">&#8592; click to go back</p></div><div class="defbox" data-key="ifelse" style="border-left-color:var(--kw)"><h3 data-pt="if / elif / else" data-en="if / elif / else">if / elif / else</h3><p class="dd" data-pt="Escolher um caminho. O Python verifica de cima para baixo e só corre o primeiro que for True." data-en="Choose a path. Python checks from top to bottom and runs only the first one that is True.">Choose a path. Python checks from top to bottom and runs only the first one that is True.</p><div class="dcode"><span class="vr">score</span> = <span class="nm">65</span>
+<span class="kw">if</span> <span class="vr">score</span> &gt;= <span class="nm">90</span>:
+    <span class="fn">print</span>(<span class="str">"Gold"</span>)
+<span class="kw">elif</span> <span class="vr">score</span> &gt;= <span class="nm">50</span>:
+    <span class="fn">print</span>(<span class="str">"Silver"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="str">"Bronze"</span>)</div><p class="dout"><span data-pt="O Python mostra:" data-en="Python shows:">Python shows:</span> <tt>Silver</tt></p><p class="dtip" data-pt="Dois pontos : no fim de cada linha e 4 espaços lá dentro." data-en="A colon : at the end of each line, and 4 spaces inside.">A colon : at the end of each line, and 4 spaces inside.</p><p class="dback" data-pt="&#8592; clica para voltar" data-en="&#8592; click to go back">&#8592; click to go back</p></div><div class="defbox" data-key="compare" style="border-left-color:#e07a1f"><h3 data-pt="== != < >=" data-en="== != < >=">== != < >=</h3><p class="dd" data-pt="Comparar dois valores. A resposta é sempre True ou False." data-en="Compare two values. The answer is always True or False.">Compare two values. The answer is always True or False.</p><div class="dcode"><span class="fn">print</span>(<span class="nm">5</span> == <span class="nm">5</span>)
+<span class="fn">print</span>(<span class="nm">5</span> != <span class="nm">5</span>)
+<span class="fn">print</span>(<span class="nm">3</span> &gt;= <span class="nm">4</span>)</div><p class="dout"><span data-pt="O Python mostra:" data-en="Python shows:">Python shows:</span> <tt>True   False   False</tt></p><p class="dtip" data-pt="= guarda um valor, == compara dois valores." data-en="= saves a value, == compares two values.">= saves a value, == compares two values.</p><p class="dback" data-pt="&#8592; clica para voltar" data-en="&#8592; click to go back">&#8592; click to go back</p></div><div class="defbox" data-key="andor" style="border-left-color:#e07a1f"><h3 data-pt="and / or" data-en="and / or">and / or</h3><p class="dd" data-pt="Juntar duas perguntas. and: as duas têm de ser True. or: pelo menos uma tem de ser True." data-en="Join two questions. and: both must be True. or: at least one must be True.">Join two questions. and: both must be True. or: at least one must be True.</p><div class="dcode"><span class="vr">age</span> = <span class="nm">12</span>
+<span class="fn">print</span>(<span class="vr">age</span> &gt; <span class="nm">10</span> <span class="kw">and</span> <span class="vr">age</span> &lt; <span class="nm">20</span>)
+<span class="fn">print</span>(<span class="vr">age</span> &lt; <span class="nm">5</span> <span class="kw">or</span> <span class="vr">age</span> &gt; <span class="nm">10</span>)</div><p class="dout"><span data-pt="O Python mostra:" data-en="Python shows:">Python shows:</span> <tt>True   True</tt></p><p class="dtip" data-pt="Escreve a pergunta toda de cada lado: age > 10 and age < 20." data-en="Write the whole question on each side: age > 10 and age < 20.">Write the whole question on each side: age > 10 and age < 20.</p><p class="dback" data-pt="&#8592; clica para voltar" data-en="&#8592; click to go back">&#8592; click to go back</p></div><div class="defbox" data-key="while" style="border-left-color:var(--green-deep)"><h3 data-pt="while" data-en="while">while</h3><p class="dd" data-pt="Repetir enquanto a pergunta for True. Pára quando passar a False." data-en="Repeat while the question is True. It stops when it becomes False.">Repeat while the question is True. It stops when it becomes False.</p><div class="dcode"><span class="vr">n</span> = <span class="nm">3</span>
+<span class="kw">while</span> <span class="vr">n</span> &gt; <span class="nm">0</span>:
+    <span class="fn">print</span>(<span class="vr">n</span>)
+    <span class="vr">n</span> = <span class="vr">n</span> - <span class="nm">1</span></div><p class="dout"><span data-pt="O Python mostra:" data-en="Python shows:">Python shows:</span> <tt>3   2   1</tt></p><p class="dtip" data-pt="Muda a variável dentro do ciclo, ou nunca pára!" data-en="Change the variable inside the loop, or it never stops!">Change the variable inside the loop, or it never stops!</p><p class="dback" data-pt="&#8592; clica para voltar" data-en="&#8592; click to go back">&#8592; click to go back</p></div><div class="defbox" data-key="variable" style="border-left-color:var(--var)"><h3 data-pt="Variável" data-en="Variable">Variable</h3><p class="dd" data-pt="Uma caixa com nome que guarda um valor." data-en="A box with a name that remembers a value.">A box with a name that remembers a value.</p><div class="dcode"><span class="vr">score</span> = <span class="nm">0</span>
+<span class="vr">score</span> = <span class="vr">score</span> + <span class="nm">1</span>
+<span class="fn">print</span>(<span class="vr">score</span>)</div><p class="dout"><span data-pt="O Python mostra:" data-en="Python shows:">Python shows:</span> <tt>1</tt></p><p class="dtip" data-pt="= põe um valor na caixa. O nome não leva aspas." data-en="= puts a value in the box. The name has no quotes.">= puts a value in the box. The name has no quotes.</p><p class="dback" data-pt="&#8592; clica para voltar" data-en="&#8592; click to go back">&#8592; click to go back</p></div><div class="defbox" data-key="string" style="border-left-color:var(--str)"><h3 data-pt="String" data-en="String">String</h3><p class="dd" data-pt="Texto entre aspas." data-en="Text inside quotes.">Text inside quotes.</p><div class="dcode"><span class="vr">word</span> = <span class="str">"Hello"</span>
+<span class="fn">print</span>(<span class="vr">word</span>)</div><p class="dout"><span data-pt="O Python mostra:" data-en="Python shows:">Python shows:</span> <tt>Hello</tt></p><p class="dtip" data-pt="Sem aspas, o Python acha que é o nome de uma variável." data-en="Without quotes, Python thinks it is a variable name.">Without quotes, Python thinks it is a variable name.</p><p class="dback" data-pt="&#8592; clica para voltar" data-en="&#8592; click to go back">&#8592; click to go back</p></div><div class="defbox" data-key="fstring" style="border-left-color:var(--str)"><h3 data-pt="f-string" data-en="f-string">f-string</h3><p class="dd" data-pt="Texto com variáveis dentro de {chavetas}. Põe um f antes da primeira aspa." data-en="Text with variables inside {curly brackets}. Put an f before the first quote.">Text with variables inside {curly brackets}. Put an f before the first quote.</p><div class="dcode"><span class="vr">name</span> = <span class="str">"Ana"</span>
+<span class="fn">print</span>(<span class="str">f"Hi {name}!"</span>)</div><p class="dout"><span data-pt="O Python mostra:" data-en="Python shows:">Python shows:</span> <tt>Hi Ana!</tt></p><p class="dtip" data-pt="Não te esqueças do f!" data-en="Do not forget the f!">Do not forget the f!</p><p class="dback" data-pt="&#8592; clica para voltar" data-en="&#8592; click to go back">&#8592; click to go back</p></div><div class="defbox" data-key="number" style="border-left-color:var(--numc)"><h3 data-pt="Números" data-en="Numbers">Numbers</h3><p class="dd" data-pt="int = número inteiro (11). float = com vírgula (3.5). Sem aspas, por isso dá para fazer contas." data-en="int = whole number (11). float = with a decimal point (3.5). No quotes, so you can do maths.">int = whole number (11). float = with a decimal point (3.5). No quotes, so you can do maths.</p><div class="dcode"><span class="fn">print</span>(<span class="nm">11</span> + <span class="nm">4</span>)
+<span class="fn">print</span>(<span class="nm">3.5</span> * <span class="nm">2</span>)</div><p class="dout"><span data-pt="O Python mostra:" data-en="Python shows:">Python shows:</span> <tt>15   7.0</tt></p><p class="dtip" data-pt="&quot;11&quot; com aspas é texto, não é um número." data-en="&quot;11&quot; with quotes is text, not a number.">"11" with quotes is text, not a number.</p><p class="dback" data-pt="&#8592; clica para voltar" data-en="&#8592; click to go back">&#8592; click to go back</p></div>
+    </section>
+
+    <section class="slide" data-note-pt="3 min. A história. Lê em voz alta: estão fechados no Cofre do Código. A porta tem um código de 5 dígitos. Cada missão é um pequeno programa: arranjam-no, correm-no e ele mostra um dígito. Cinco missões, cinco dígitos. Pergunta: quantos dígitos vamos precisar? (5). Diz que as duas equipas jogam ao mesmo tempo e que ganha quem fizer mais pontos. A porta só abre no fim, no slide 16." data-note-en="3 min. The story. Read it out loud: they are locked in the Code Vault. The door has a 5-digit code. Every mission is a small program: they fix it, run it and it shows one digit. Five missions, five digits. Ask: how many digits do we need? (5). Say that both teams play at the same time and that whoever gets more points wins. The door only opens at the end, on slide 16.">
+      <div class="brand">Code CREATORS<br>Python</div>
+<h2 data-pt="Estás preso no Cofre do Código" data-en="You are locked in the Code Vault">You are locked in the Code Vault</h2>
+      <svg id="m9d0" class="m9d" viewBox="0 0 520 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="vault door">
+        <rect x="60" y="10" width="400" height="230" rx="16" fill="#4c5e88"/>
+        <rect x="76" y="26" width="368" height="198" rx="8" fill="#fff8dc"/>
+        <g class="vopen"><text x="260" y="112" text-anchor="middle" font-family="Poppins,sans-serif" font-weight="700" font-size="40" fill="#7d9c31">VAULT</text><text x="260" y="160" text-anchor="middle" font-family="Poppins,sans-serif" font-weight="700" font-size="40" fill="#7d9c31">OPEN!</text></g>
+        <clipPath id="m9d0clip"><rect x="76" y="26" width="368" height="198"/></clipPath>
+        <g clip-path="url(#m9d0clip)"><g class="dl"><rect x="76" y="26" width="184" height="198" fill="#c9d2e6" stroke="#4c5e88" stroke-width="3"/><circle cx="96" cy="46" r="5" fill="#4c5e88"/><circle cx="96" cy="204" r="5" fill="#4c5e88"/><circle cx="240" cy="46" r="5" fill="#4c5e88"/><circle cx="240" cy="204" r="5" fill="#4c5e88"/></g>
+        <g class="dr"><rect x="260" y="26" width="184" height="198" fill="#c9d2e6" stroke="#4c5e88" stroke-width="3"/><circle cx="280" cy="46" r="5" fill="#4c5e88"/><circle cx="280" cy="204" r="5" fill="#4c5e88"/><circle cx="424" cy="46" r="5" fill="#4c5e88"/><circle cx="424" cy="204" r="5" fill="#4c5e88"/></g></g>
+        <g class="wheel"><circle cx="260" cy="125" r="38" fill="#eef1e6" stroke="#4c5e88" stroke-width="4"/><circle cx="260" cy="125" r="9" fill="#4c5e88"/><g stroke="#4c5e88" stroke-width="5" stroke-linecap="round"><line x1="260" y1="87" x2="260" y2="163"/><line x1="222" y1="125" x2="298" y2="125"/><line x1="233" y1="98" x2="287" y2="152"/><line x1="287" y1="98" x2="233" y2="152"/></g></g>
+        <circle class="cf" cx="90" cy="20" r="4" fill="#acca51" style="animation-delay:0.00s"/><circle class="cf" cx="127" cy="20" r="5" fill="#f0a500" style="animation-delay:0.18s"/><circle class="cf" cx="164" cy="20" r="6" fill="#4c5e88" style="animation-delay:0.36s"/><circle class="cf" cx="201" cy="20" r="4" fill="#e07a1f" style="animation-delay:0.54s"/><circle class="cf" cx="238" cy="20" r="5" fill="#acca51" style="animation-delay:0.72s"/><circle class="cf" cx="275" cy="20" r="6" fill="#f0a500" style="animation-delay:0.90s"/><circle class="cf" cx="312" cy="20" r="4" fill="#4c5e88" style="animation-delay:1.08s"/><circle class="cf" cx="349" cy="20" r="5" fill="#e07a1f" style="animation-delay:0.00s"/><circle class="cf" cx="386" cy="20" r="6" fill="#acca51" style="animation-delay:0.18s"/><circle class="cf" cx="423" cy="20" r="4" fill="#f0a500" style="animation-delay:0.36s"/><circle class="cf" cx="120" cy="20" r="5" fill="#4c5e88" style="animation-delay:0.54s"/><circle class="cf" cx="157" cy="20" r="6" fill="#e07a1f" style="animation-delay:0.72s"/><circle class="cf" cx="194" cy="20" r="4" fill="#acca51" style="animation-delay:0.90s"/><circle class="cf" cx="231" cy="20" r="5" fill="#f0a500" style="animation-delay:1.08s"/><circle class="cf" cx="268" cy="20" r="6" fill="#4c5e88" style="animation-delay:0.00s"/><circle class="cf" cx="305" cy="20" r="4" fill="#e07a1f" style="animation-delay:0.18s"/><circle class="cf" cx="342" cy="20" r="5" fill="#acca51" style="animation-delay:0.36s"/><circle class="cf" cx="379" cy="20" r="6" fill="#f0a500" style="animation-delay:0.54s"/><circle class="cf" cx="416" cy="20" r="4" fill="#4c5e88" style="animation-delay:0.72s"/><circle class="cf" cx="113" cy="20" r="5" fill="#e07a1f" style="animation-delay:0.90s"/><circle class="cf" cx="150" cy="20" r="6" fill="#acca51" style="animation-delay:1.08s"/><circle class="cf" cx="187" cy="20" r="4" fill="#f0a500" style="animation-delay:0.00s"/>
+      </svg>
+      <p class="cap" data-pt="A porta tem um <b>código de 5 dígitos</b>. Cada missão é um programa: <b>arranja-o</b>, corre-o e ele mostra <b>1 dígito</b>. Abre a porta antes da outra equipa!" data-en="The door has a <b>5-digit code</b>. Every mission is a program: <b>fix it</b>, run it and it shows <b>1 digit</b>. Open the door before the other team!">The door has a <b>5-digit code</b>. Every mission is a program: <b>fix it</b>, run it and it shows <b>1 digit</b>. Open the door before the other team!</p>
+    </section>
+
+    <section class="slide" data-note-pt="4 min. As regras. Lê as 6 em voz alta e pergunta no fim: o Navegador pode tocar no teclado? (não). Forma agora os pares: um aluno mais forte com um que percebe menos. Escreve Equipa 1 e Equipa 2 no quadro com a coluna de pontos. O Piloto escreve, o Navegador explica, e trocam a cada missão: assim o mais forte ajuda sem fazer tudo sozinho. As pistas custam 1 ponto para só as usarem se precisarem mesmo." data-note-en="4 min. The rules. Read all 6 out loud and ask at the end: can the Navigator touch the keyboard? (no). Form the pairs now: one stronger student with one who finds it harder. Write Team 1 and Team 2 on the board with a points column. The Pilot types, the Navigator explains, and they swap every mission: that way the stronger one helps without doing everything alone. Hints cost 1 point so they only use them when they really need to.">
+      <div class="brand">Code CREATORS<br>Python</div>
+<h2 data-pt="As regras do jogo" data-en="The rules of the game">The rules of the game</h2>
+      <div class="rules2"><div><span class="n">1</span><p data-pt="Equipas de 2: o <b>Piloto</b> escreve, o <b>Navegador</b> lê e explica. <b>Trocam</b> a cada missão." data-en="Teams of 2: the <b>Pilot</b> types, the <b>Navigator</b> reads and explains. <b>Swap</b> every mission.">Teams of 2: the <b>Pilot</b> types, the <b>Navigator</b> reads and explains. <b>Swap</b> every mission.</p></div><div><span class="n">2</span><p data-pt="O Navegador <b>nunca toca no teclado</b> (senão a equipa perde 2 pontos)." data-en="The Navigator <b>never touches the keyboard</b> (or the team loses 2 points).">The Navigator <b>never touches the keyboard</b> (or the team loses 2 points).</p></div><div><span class="n">3</span><p data-pt="Cada missão dá <b>um dígito</b>. Escreve-o!" data-en="Each mission gives <b>one digit</b>. Write it down!">Each mission gives <b>one digit</b>. Write it down!</p></div><div><span class="n">4</span><p data-pt="Cada botão de pista custa <b>1 ponto</b>. Usa-os com cuidado." data-en="Hint buttons cost <b>1 point</b> each. Use them wisely.">Hint buttons cost <b>1 point</b> each. Use them wisely.</p></div><div><span class="n">5</span><p data-pt="Dígito certo = <b>10 pontos</b>. Explica o erro por palavras tuas: <b>+2</b>." data-en="Right digit = <b>10 points</b>. Explain the bug in your own words: <b>+2</b>.">Right digit = <b>10 points</b>. Explain the bug in your own words: <b>+2</b>.</p></div><div><span class="n">6</span><p data-pt="Primeira equipa a abrir a porta: <b>+5</b>. Desafios Boss bónus: <b>+8</b> cada." data-en="First team to open the door: <b>+5</b>. Bonus Boss challenges: <b>+8</b> each.">First team to open the door: <b>+5</b>. Bonus Boss challenges: <b>+8</b> each.</p></div></div>
+    </section>
+
+    <section class="slide" data-note-pt="3 min. Os 5 suspeitos habituais. Os erros que mais aparecem são sempre estes. Lê um a um e pede a um aluno que diga em voz alta onde esse erro aparece num programa. Diz que, antes de pedirem ajuda a ti ou de abrirem uma pista, têm de passar os olhos por esta lista. Se um aluno pedir ajuda, aponta para um destes 5 e pergunta: já verificaste este?" data-note-en="3 min. The 5 usual suspects. These are always the mistakes that show up most. Read them one by one and ask a student to say out loud where that mistake could appear in a program. Say that before asking you for help or opening a hint they must look through this list. If a student asks for help, point to one of these 5 and ask: did you check this one?">
+      <div class="brand">Code CREATORS<br>Python</div>
+<h2 data-pt="Antes de carregares em Correr: os 5 suspeitos" data-en="Before you press Run: the 5 usual suspects">Before you press Run: the 5 usual suspects</h2>
+      <div class="rules2"><div><span class="n">1</span><p data-pt="<b>input</b> com i pequeno e a resposta guardada: <tt>name = input(&quot;...&quot;)</tt>" data-en="<b>input</b> with a small <i>i</i>, and the answer saved: <tt>name = input(&quot;...&quot;)</tt>"><b>input</b> with a small <i>i</i>, and the answer saved: <tt>name = input("...")</tt></p></div><div><span class="n">2</span><p data-pt="Cada <b>aspa</b> e cada <b>parêntese</b> que abre tem o seu fecho." data-en="Every opening <b>quote</b> and <b>bracket</b> has a closing one.">Every opening <b>quote</b> and <b>bracket</b> has a closing one.</p></div><div><span class="n">3</span><p data-pt="Dois pontos <tt>:</tt> no fim de <tt>if</tt> <tt>elif</tt> <tt>else</tt> <tt>while</tt>." data-en="A <b>colon</b> <tt>:</tt> at the end of <tt>if</tt> <tt>elif</tt> <tt>else</tt> <tt>while</tt>.">A <b>colon</b> <tt>:</tt> at the end of <tt>if</tt> <tt>elif</tt> <tt>else</tt> <tt>while</tt>.</p></div><div><span class="n">4</span><p data-pt="<b>4 espaços</b> para tudo o que está lá dentro." data-en="<b>4 spaces</b> for everything that is inside."><b>4 spaces</b> for everything that is inside.</p></div><div><span class="n">5</span><p data-pt="<tt>=</tt> guarda um valor, <tt>==</tt> compara dois valores." data-en="<tt>=</tt> saves a value, <tt>==</tt> compares two values."><tt>=</tt> saves a value, <tt>==</tt> compares two values.</p></div></div>
+      <p class="rules" data-pt="O Python mostra um erro de cada vez: lê a mensagem e o número da linha em voz alta." data-en="Python shows one error at a time: read the message and the line number out loud.">Python shows one error at a time: read the message and the line number out loud.</p>
+    </section>
+
+    <section class="slide m9m" data-timer="7" data-note-pt="7 min (temporizador) + 3 min de solução. Missão 1: input e print. O código tem 3 erros: Input com I maiúsculo, falta um + (ou uma vírgula) entre o texto e a variável na linha 2, e falta uma vírgula na linha 4. Os alunos podem abrir o ficheiro no computador deles e carregar em Correr para corrigir lá, ou o Piloto escreve o código de raiz. O Python mostra um erro de cada vez: depois de corrigirem um, vai aparecer o seguinte. Quando acabarem, o programa escreve Digit 1: 5. Cada equipa escreve o 5 no papel. Anda pela sala: se alguém estiver preso, pergunta qual dos 5 suspeitos já verificou, e só depois sugere abrir uma pista (custa 1 ponto)." data-note-en="7 min (timer) + 3 min for the solution. Mission 1: input and print. The code has 3 bugs: Input with a capital I, a missing + (or a comma) between the text and the variable on line 2, and a missing comma on line 4. Students can open the file on their own computer and press Run to fix it there, or the Pilot types the code from scratch. Python shows one error at a time: after they fix one, the next one will appear. When they finish, the program prints Digit 1: 5. Each team writes the 5 on paper. Walk around: if someone is stuck, ask which of the 5 suspects they already checked, and only then suggest opening a hint (costs 1 point).">
+      <div class="brand">Code CREATORS<br>Python</div>
+<div class="m9head"><p class="tag" data-pt="Missão 1" data-en="Mission 1">Mission 1</p><h2 data-pt="Acorda o computador" data-en="Wake up the computer">Wake up the computer</h2></div>
+      <p class="m9task" data-pt="Arranja os <b>3 erros</b>, carrega em &#9654; Correr e escreve o teu nome quando ele pedir. Escreve o dígito." data-en="Fix the <b>3 bugs</b>, press &#9654; Run and type your name when it asks. Write down the digit.">Fix the <b>3 bugs</b>, press &#9654; Run and type your name when it asks. Write down the digit.</p>
+      <div class="m9cols"><div class="m9left"><div class="code sm"><span class="vr">agent</span> = <span class="vr">Input</span>(<span class="str">"Agent name? "</span>)
+<span class="fn">print</span>(<span class="str">"Welcome, "</span> <span class="vr">agent</span>)
+<span class="vr">digit</span> = <span class="nm">3</span> * <span class="nm">2</span> - <span class="nm">1</span>
+<span class="fn">print</span>(<span class="str">"Digit 1:"</span> <span class="vr">digit</span>)</div>
+      <p class="m9early" data-pt="<b>Acabaste cedo?</b> Escreve um cartão de Mission Designer: um programa com 2 erros para a outra equipa." data-en="<b>Finished early?</b> Write a Mission Designer card: a program with 2 bugs for the other team."><b>Finished early?</b> Write a Mission Designer card: a program with 2 bugs for the other team.</p></div><div class="m9right"><div class="m9hi"><button class="m9h" type="button"><span data-pt="Pista 1" data-en="Hint 1">Hint 1</span></button><p class="m9hint" data-pt="Carrega em Correr e lê a mensagem a vermelho: diz-te o número da linha." data-en="Press Run and read the red message: it tells you the line number.">Press Run and read the red message: it tells you the line number.</p></div><div class="m9hi"><button class="m9h" type="button"><span data-pt="Pista 2" data-en="Hint 2">Hint 2</span></button><p class="m9hint" data-pt="Linha 1: olha para a primeira letra de <tt>input</tt>. Linhas 2 e 4: falta algo entre o texto e a variável." data-en="Line 1: look at the first letter of <tt>input</tt>. Lines 2 and 4: something is missing between the text and the variable.">Line 1: look at the first letter of <tt>input</tt>. Lines 2 and 4: something is missing between the text and the variable.</p></div><div class="m9hi"><button class="m9h" type="button"><span data-pt="Pista 3" data-en="Hint 3">Hint 3</span></button><p class="m9hint" data-pt="Usa <tt>input</tt> (i pequeno), um <tt>+</tt> na linha 2 e uma vírgula na linha 4." data-en="Use <tt>input</tt> (small i), a <tt>+</tt> in line 2 and a comma in line 4.">Use <tt>input</tt> (small i), a <tt>+</tt> in line 2 and a comma in line 4.</p></div></div></div>
+    </section>
+
+    <section class="slide m9s" data-note-pt="3 min. Solução da missão 1: o dígito é 5. Mostra os 3 erros (o I grande, o + e a vírgula). Pergunta a cada Piloto: explica por palavras tuas um erro que corrigiste (+2 pontos se explicar bem). Dá 10 pontos a quem tiver o 5 e tira 1 ponto por cada pista aberta. Escreve os pontos no quadro. O código da porta no fundo do slide vai-se preenchendo." data-note-en="3 min. Solution for mission 1: the digit is 5. Show the 3 bugs (the capital I, the + and the comma). Ask each Pilot: explain in your own words one bug you fixed (+2 points if they explain it well). Give 10 points to whoever has the 5 and take away 1 point for every hint opened. Write the points on the board. The door code at the bottom of the slide fills up as you go.">
+      <div class="brand">Code CREATORS<br>Python</div>
+<p class="tag" data-pt="Solução &#183; Missão 1" data-en="Solution &#183; Mission 1">Solution &#183; Mission 1</p>
+      <div class="code sm"><span class="vr">agent</span> = <span class="fn">input</span>(<span class="str">"Agent name? "</span>)    <span class="com"># 1. small i</span>
+<span class="fn">print</span>(<span class="str">"Welcome, "</span> + <span class="vr">agent</span>)       <span class="com"># 2. + between text and variable</span>
+<span class="vr">digit</span> = <span class="nm">3</span> * <span class="nm">2</span> - <span class="nm">1</span>
+<span class="fn">print</span>(<span class="str">"Digit 1:"</span>, <span class="vr">digit</span>)         <span class="com"># 3. comma</span></div>
+      <div class="m9slots"><span class="m9slotlbl" data-pt="Código da porta" data-en="Door code">Door code</span><div class="m9slot f new">5</div><div class="m9slot">?</div><div class="m9slot">?</div><div class="m9slot">?</div><div class="m9slot">?</div></div>
+      <p class="m9why" data-pt="O dígito 1 é <b>5</b>. Quem encontrou os 3 erros sem pista?" data-en="Digit 1 is <b>5</b>. Who found all 3 bugs without a hint?">Digit 1 is <b>5</b>. Who found all 3 bugs without a hint?</p>
+    </section>
+
+    <section class="slide m9m" data-timer="9" data-note-pt="9 min + 3 min de solução. Missão 2: números e f-string. 2 erros: o input dá sempre texto, por isso falta o int( ) à volta (sem ele aparece um TypeError quando tenta multiplicar texto e subtrair 15); e falta o f antes das aspas no print (sem ele aparece escrito {total} em vez do valor). Lembra os alunos de escreverem 6 quando o programa pergunta. O resultado certo é Digit 2: 9 (6 x 4 = 24, menos 15). Troquem de Piloto e Navegador em relação à missão 1." data-note-en="9 min + 3 min for the solution. Mission 2: numbers and f-strings. 2 bugs: input always gives text, so the int( ) around it is missing (without it a TypeError appears when it tries to multiply text and subtract 15); and the f before the quotes is missing in the print (without it {total} is printed literally instead of the value). Remind students to type 6 when the program asks. The right result is Digit 2: 9 (6 x 4 = 24, minus 15). Swap Pilot and Navigator compared to mission 1.">
+      <div class="brand">Code CREATORS<br>Python</div>
+<div class="m9head"><p class="tag" data-pt="Missão 2" data-en="Mission 2">Mission 2</p><h2 data-pt="Descobre a calculadora" data-en="Crack the calculator">Crack the calculator</h2></div>
+      <p class="m9task" data-pt="Arranja os <b>2 erros</b>. Quando pedir um número, escreve <b>6</b>. Escreve o dígito." data-en="Fix the <b>2 bugs</b>. When it asks for a number, type <b>6</b>. Write down the digit.">Fix the <b>2 bugs</b>. When it asks for a number, type <b>6</b>. Write down the digit.</p>
+      <div class="m9cols"><div class="m9left"><div class="code sm"><span class="vr">n</span> = <span class="fn">input</span>(<span class="str">"Number? "</span>)
+<span class="vr">total</span> = <span class="vr">n</span> * <span class="nm">4</span> - <span class="nm">15</span>
+<span class="fn">print</span>(<span class="str">"Digit 2: {total}"</span>)</div>
+      <p class="m9early" data-pt="<b>Acabaste cedo?</b> Escreve um cartão de Mission Designer: um programa com 2 erros para a outra equipa." data-en="<b>Finished early?</b> Write a Mission Designer card: a program with 2 bugs for the other team."><b>Finished early?</b> Write a Mission Designer card: a program with 2 bugs for the other team.</p></div><div class="m9right"><div class="m9hi"><button class="m9h" type="button"><span data-pt="Pista 1" data-en="Hint 1">Hint 1</span></button><p class="m9hint" data-pt="Corre e escreve 6. O que é que o <tt>input</tt> devolve sempre: texto ou número?" data-en="Run it and type 6. What does <tt>input</tt> always give back: text or a number?">Run it and type 6. What does <tt>input</tt> always give back: text or a number?</p></div><div class="m9hi"><button class="m9h" type="button"><span data-pt="Pista 2" data-en="Hint 2">Hint 2</span></button><p class="m9hint" data-pt="Mete o input dentro de <tt>int( )</tt>. Na última linha falta uma letra antes das aspas." data-en="Wrap the input with <tt>int( )</tt>. On the last line, one letter is missing before the quotes.">Wrap the input with <tt>int( )</tt>. On the last line, one letter is missing before the quotes.</p></div><div class="m9hi"><button class="m9h" type="button"><span data-pt="Pista 3" data-en="Hint 3">Hint 3</span></button><p class="m9hint" data-pt="<tt>n = int(input(&quot;Number? &quot;))</tt> e <tt>print(f&quot;Digit 2: {total}&quot;)</tt>" data-en="<tt>n = int(input(&quot;Number? &quot;))</tt> and <tt>print(f&quot;Digit 2: {total}&quot;)</tt>"><tt>n = int(input("Number? "))</tt> and <tt>print(f"Digit 2: {total}")</tt></p></div></div></div>
+    </section>
+
+    <section class="slide m9s" data-note-pt="3 min. Solução da missão 2: o dígito é 9. Explica: o input devolve sempre texto, por isso o int( ) transforma-o em número; o f antes das aspas deixa o Python meter o valor de total onde está {total}. Pergunta ao Piloto: porque é que faltar o int( ) dá erro? Dá 10 pontos, +2 por explicação, -1 por pista. Atualiza o quadro." data-note-en="3 min. Solution for mission 2: the digit is 9. Explain: input always returns text, so int( ) turns it into a number; the f before the quotes lets Python put the value of total where {total} is. Ask the Pilot: why does a missing int( ) cause an error? Give 10 points, +2 for an explanation, -1 per hint. Update the board.">
+      <div class="brand">Code CREATORS<br>Python</div>
+<p class="tag" data-pt="Solução &#183; Missão 2" data-en="Solution &#183; Mission 2">Solution &#183; Mission 2</p>
+      <div class="code sm"><span class="vr">n</span> = <span class="fn">int</span>(<span class="fn">input</span>(<span class="str">"Number? "</span>))    <span class="com"># 1. int( ) turns the text into a number</span>
+<span class="vr">total</span> = <span class="vr">n</span> * <span class="nm">4</span> - <span class="nm">15</span>
+<span class="fn">print</span>(<span class="str">f"Digit 2: {total}"</span>)    <span class="com"># 2. the f before the quotes</span></div>
+      <div class="m9slots"><span class="m9slotlbl" data-pt="Código da porta" data-en="Door code">Door code</span><div class="m9slot f">5</div><div class="m9slot f new">9</div><div class="m9slot">?</div><div class="m9slot">?</div><div class="m9slot">?</div></div>
+      <p class="m9why" data-pt="O dígito 2 é <b>9</b>: 6 &#215; 4 = 24, menos 15." data-en="Digit 2 is <b>9</b>: 6 &#215; 4 = 24, minus 15.">Digit 2 is <b>9</b>: 6 &#215; 4 = 24, minus 15.</p>
+    </section>
+
+    <section class="slide m9m" data-timer="7" data-note-pt="7 min + 3 min de solução. Missão 3: if / elif / else. 3 erros: faltam os dois pontos no elif, faltam os dois pontos no else, e a linha digit = 7 não tem indentação (tem de ficar dentro do else). Com score = 72, o programa não entra no primeiro if (72 não é maior ou igual a 90), entra no elif (72 é maior ou igual a 70), por isso digit = 4. Pergunta aos alunos: porque é que dá 4 e não 7? (o else só corre se nenhuma condição acima for verdadeira)." data-note-en="7 min + 3 min for the solution. Mission 3: if / elif / else. 3 bugs: the colons are missing on the elif and the else, and the digit = 7 line is not indented (it must sit inside the else). With score = 72 the program skips the first if (72 is not greater than or equal to 90), enters the elif (72 is greater than or equal to 70), so digit = 4. Ask students: why 4 and not 7? (the else only runs if no condition above is true).">
+      <div class="brand">Code CREATORS<br>Python</div>
+<div class="m9head"><p class="tag" data-pt="Missão 3" data-en="Mission 3">Mission 3</p><h2 data-pt="As regras do guarda" data-en="The guard's rules">The guard's rules</h2></div>
+      <p class="m9task" data-pt="Arranja os <b>3 erros</b> e corre. Escreve o dígito." data-en="Fix the <b>3 bugs</b> and run it. Write down the digit.">Fix the <b>3 bugs</b> and run it. Write down the digit.</p>
+      <div class="m9cols"><div class="m9left"><div class="code sm"><span class="vr">score</span> = <span class="nm">72</span>
+<span class="kw">if</span> <span class="vr">score</span> &gt;= <span class="nm">90</span>:
+    <span class="vr">digit</span> = <span class="nm">1</span>
+<span class="kw">elif</span> <span class="vr">score</span> &gt;= <span class="nm">70</span>
+    <span class="vr">digit</span> = <span class="nm">4</span>
+<span class="kw">else</span>
+<span class="vr">digit</span> = <span class="nm">7</span>
+<span class="fn">print</span>(<span class="str">"Digit 3:"</span>, <span class="vr">digit</span>)</div>
+      <p class="m9early" data-pt="<b>Acabaste cedo?</b> Escreve um cartão de Mission Designer: um programa com 2 erros para a outra equipa." data-en="<b>Finished early?</b> Write a Mission Designer card: a program with 2 bugs for the other team."><b>Finished early?</b> Write a Mission Designer card: a program with 2 bugs for the other team.</p></div><div class="m9right"><div class="m9hi"><button class="m9h" type="button"><span data-pt="Pista 1" data-en="Hint 1">Hint 1</span></button><p class="m9hint" data-pt="O Python espera um símbolo especial no fim de algumas linhas." data-en="Python is waiting for a special symbol at the end of some lines.">Python is waiting for a special symbol at the end of some lines.</p></div><div class="m9hi"><button class="m9h" type="button"><span data-pt="Pista 2" data-en="Hint 2">Hint 2</span></button><p class="m9hint" data-pt="O <tt>elif</tt> e o <tt>else</tt> precisam de dois pontos. Depois procura uma linha sem indentação." data-en="<tt>elif</tt> and <tt>else</tt> both need a colon. Then look for a line that is not indented."><tt>elif</tt> and <tt>else</tt> both need a colon. Then look for a line that is not indented.</p></div><div class="m9hi"><button class="m9h" type="button"><span data-pt="Pista 3" data-en="Hint 3">Hint 3</span></button><p class="m9hint" data-pt="Mete <tt>:</tt> depois de <tt>elif score &gt;= 70</tt> e depois de <tt>else</tt>, e passa <tt>digit = 7</tt> 4 espaços para a direita." data-en="Add <tt>:</tt> after <tt>elif score &gt;= 70</tt> and after <tt>else</tt>, and move <tt>digit = 7</tt> 4 spaces to the right.">Add <tt>:</tt> after <tt>elif score &gt;= 70</tt> and after <tt>else</tt>, and move <tt>digit = 7</tt> 4 spaces to the right.</p></div></div></div>
+    </section>
+
+    <section class="slide m9s" data-note-pt="3 min. Solução da missão 3: o dígito é 4. Pede a um aluno que explique em voz alta qual é o caminho que o programa segue com score = 72. Se quiseres, pergunta: e se o score fosse 95? (digit = 1) e se fosse 50? (digit = 7). Pontos: 10, +2 por explicação, -1 por pista." data-note-en="3 min. Solution for mission 3: the digit is 4. Ask a student to explain out loud which path the program follows with score = 72. If you like, ask: what if score were 95? (digit = 1) and 50? (digit = 7). Points: 10, +2 for an explanation, -1 per hint.">
+      <div class="brand">Code CREATORS<br>Python</div>
+<p class="tag" data-pt="Solução &#183; Missão 3" data-en="Solution &#183; Mission 3">Solution &#183; Mission 3</p>
+      <div class="code sm"><span class="vr">score</span> = <span class="nm">72</span>
+<span class="kw">if</span> <span class="vr">score</span> &gt;= <span class="nm">90</span>:
+    <span class="vr">digit</span> = <span class="nm">1</span>
+<span class="kw">elif</span> <span class="vr">score</span> &gt;= <span class="nm">70</span>:    <span class="com"># 1. colon</span>
+    <span class="vr">digit</span> = <span class="nm">4</span>
+<span class="kw">else</span>:                <span class="com"># 2. colon</span>
+    <span class="vr">digit</span> = <span class="nm">7</span>        <span class="com"># 3. indented</span>
+<span class="fn">print</span>(<span class="str">"Digit 3:"</span>, <span class="vr">digit</span>)</div>
+      <div class="m9slots"><span class="m9slotlbl" data-pt="Código da porta" data-en="Door code">Door code</span><div class="m9slot f">5</div><div class="m9slot f">9</div><div class="m9slot f new">4</div><div class="m9slot">?</div><div class="m9slot">?</div></div>
+      <p class="m9why" data-pt="O dígito 3 é <b>4</b>: 72 não é &#8805; 90, mas é &#8805; 70." data-en="Digit 3 is <b>4</b>: 72 is not &#8805; 90, but it is &#8805; 70.">Digit 3 is <b>4</b>: 72 is not &#8805; 90, but it is &#8805; 70.</p>
+    </section>
+
+    <section class="slide m9m" data-timer="5" data-note-pt="5 min + 3 min de solução. Missão 4: and / or. Aqui não há erros: os alunos preveem True ou False em cada linha, no papel, e só depois carregam em Correr para confirmar. O dígito é o número de linhas que dão True: True, True, False, False, True, ou seja 3. Regra: and precisa dos dois lados True; or precisa só de um. Se alguém acertar tudo à primeira, pede-lhe que explique à equipa adversária a linha 5. Importante: a previsão tem de ser feita ANTES de correr." data-note-en="5 min + 3 min for the solution. Mission 4: and / or. There are no bugs here: students predict True or False for each line on paper and only then press Run to check. The digit is the number of lines that give True: True, True, False, False, True, so 3. Rule: and needs both sides True; or needs only one. If someone gets everything right first time, ask them to explain line 5 to the other team. Important: the prediction must be made BEFORE running.">
+      <div class="brand">Code CREATORS<br>Python</div>
+<div class="m9head"><p class="tag" data-pt="Missão 4" data-en="Mission 4">Mission 4</p><h2 data-pt="Prevê as portas" data-en="Predict the doors">Predict the doors</h2></div>
+      <p class="m9task" data-pt="<b>Sem erros desta vez.</b> Diz True ou False para cada linha <b>antes</b> de correr. O dígito é quantas linhas dão <b>True</b>." data-en="<b>No bugs this time.</b> Say True or False for each line <b>before</b> you run it. The digit is how many lines are <b>True</b>."><b>No bugs this time.</b> Say True or False for each line <b>before</b> you run it. The digit is how many lines are <b>True</b>.</p>
+      <div class="m9cols"><div class="m9left"><div class="code sm"><span class="vr">x</span> = <span class="nm">15</span>
+<span class="fn">print</span>(<span class="vr">x</span> &gt; <span class="nm">10</span> <span class="kw">and</span> <span class="vr">x</span> &lt; <span class="nm">20</span>)
+<span class="fn">print</span>(<span class="vr">x</span> &lt; <span class="nm">10</span> <span class="kw">or</span> <span class="vr">x</span> == <span class="nm">15</span>)
+<span class="fn">print</span>(<span class="vr">x</span> &gt; <span class="nm">10</span> <span class="kw">and</span> <span class="vr">x</span> &gt; <span class="nm">20</span>)
+<span class="fn">print</span>(<span class="vr">x</span> == <span class="nm">5</span> <span class="kw">or</span> <span class="vr">x</span> == <span class="nm">7</span>)
+<span class="fn">print</span>(<span class="vr">x</span> != <span class="nm">15</span> <span class="kw">or</span> <span class="vr">x</span> &gt;= <span class="nm">15</span>)</div>
+      <p class="m9early" data-pt="<b>Acabaste cedo?</b> Escreve um cartão de Mission Designer: um programa com 2 erros para a outra equipa." data-en="<b>Finished early?</b> Write a Mission Designer card: a program with 2 bugs for the other team."><b>Finished early?</b> Write a Mission Designer card: a program with 2 bugs for the other team.</p></div><div class="m9right"><div class="m9hi"><button class="m9h" type="button"><span data-pt="Pista 1" data-en="Hint 1">Hint 1</span></button><p class="m9hint" data-pt="Uma linha de cada vez. <tt>and</tt> precisa dos DOIS lados True, <tt>or</tt> só precisa de UM." data-en="One line at a time. <tt>and</tt> needs BOTH sides True, <tt>or</tt> needs only ONE.">One line at a time. <tt>and</tt> needs BOTH sides True, <tt>or</tt> needs only ONE.</p></div><div class="m9hi"><button class="m9h" type="button"><span data-pt="Pista 2" data-en="Hint 2">Hint 2</span></button><p class="m9hint" data-pt="Linha 2: <tt>15 &lt; 10</tt> é False, mas <tt>15 == 15</tt> é True. Com <tt>or</tt> basta isso." data-en="Line 2: <tt>15 &lt; 10</tt> is False, but <tt>15 == 15</tt> is True. With <tt>or</tt> that is enough.">Line 2: <tt>15 &lt; 10</tt> is False, but <tt>15 == 15</tt> is True. With <tt>or</tt> that is enough.</p></div><div class="m9hi"><button class="m9h" type="button"><span data-pt="Pista 3" data-en="Hint 3">Hint 3</span></button><p class="m9hint" data-pt="As cinco respostas são True, True, False, False, True." data-en="The five answers are True, True, False, False, True.">The five answers are True, True, False, False, True.</p></div></div></div>
+    </section>
+
+    <section class="slide m9s" data-note-pt="3 min. Solução da missão 4: o dígito é 3. Vai linha a linha: (2) 15 > 10 e 15 < 20, os dois True, então True. (3) 15 < 10 é False mas 15 == 15 é True, e com or basta um, então True. (4) 15 > 10 é True mas 15 > 20 é False, e com and precisam os dois, então False. (5) nenhum dos dois é True, então False. (6) 15 != 15 é False mas 15 >= 15 é True, então True. Dá 10 pontos a quem previu bem antes de correr." data-note-en="3 min. Solution for mission 4: the digit is 3. Go line by line: (2) 15 > 10 and 15 < 20 are both True, so True. (3) 15 < 10 is False but 15 == 15 is True, and with or one is enough, so True. (4) 15 > 10 is True but 15 > 20 is False, and with and both are needed, so False. (5) neither is True, so False. (6) 15 != 15 is False but 15 >= 15 is True, so True. Give 10 points to whoever predicted correctly before running.">
+      <div class="brand">Code CREATORS<br>Python</div>
+<p class="tag" data-pt="Solução &#183; Missão 4" data-en="Solution &#183; Mission 4">Solution &#183; Mission 4</p>
+      <div class="code sm"><span class="vr">x</span> = <span class="nm">15</span>
+<span class="fn">print</span>(<span class="vr">x</span> &gt; <span class="nm">10</span> <span class="kw">and</span> <span class="vr">x</span> &lt; <span class="nm">20</span>)     <span class="com"># True</span>
+<span class="fn">print</span>(<span class="vr">x</span> &lt; <span class="nm">10</span> <span class="kw">or</span> <span class="vr">x</span> == <span class="nm">15</span>)     <span class="com"># True</span>
+<span class="fn">print</span>(<span class="vr">x</span> &gt; <span class="nm">10</span> <span class="kw">and</span> <span class="vr">x</span> &gt; <span class="nm">20</span>)     <span class="com"># False</span>
+<span class="fn">print</span>(<span class="vr">x</span> == <span class="nm">5</span> <span class="kw">or</span> <span class="vr">x</span> == <span class="nm">7</span>)      <span class="com"># False</span>
+<span class="fn">print</span>(<span class="vr">x</span> != <span class="nm">15</span> <span class="kw">or</span> <span class="vr">x</span> &gt;= <span class="nm">15</span>)    <span class="com"># True</span></div>
+      <div class="m9slots"><span class="m9slotlbl" data-pt="Código da porta" data-en="Door code">Door code</span><div class="m9slot f">5</div><div class="m9slot f">9</div><div class="m9slot f">4</div><div class="m9slot f new">3</div><div class="m9slot">?</div></div>
+      <p class="m9why" data-pt="Três linhas são <b>True</b>, por isso o dígito 4 é <b>3</b>." data-en="Three lines are <b>True</b>, so digit 4 is <b>3</b>.">Three lines are <b>True</b>, so digit 4 is <b>3</b>.</p>
+    </section>
+
+    <section class="slide m9m" data-timer="9" data-note-pt="9 min + 3 min de solução. Missão 5: while. 3 erros: faltam os dois pontos no while; total = total + 1 devia ser total = total + n (o dígito tem de ser 1 + 2 + 3 = 6, mas com + 1 dava 3, e este erro só se vê no resultado); falta a vírgula no último print. Este programa não tem ciclo infinito possível enquanto o n = n + 1 estiver lá, por isso é seguro correr. Se algum aluno apagar essa linha e o ecrã encher de texto, é só carregar em F5. Para quem acabar cedo: o que acontece se apagarmos a linha n = n + 1? (ciclo infinito)." data-note-en="9 min + 3 min for the solution. Mission 5: while. 3 bugs: the colon is missing on the while; total = total + 1 should be total = total + n (the digit must be 1 + 2 + 3 = 6, but with + 1 it would be 3, and this bug only shows in the result); the comma is missing in the last print. This program cannot loop forever as long as the n = n + 1 line is there, so it is safe to run. If a student deletes that line and the screen fills with text, just press F5. For early finishers: what happens if we delete the line n = n + 1? (infinite loop).">
+      <div class="brand">Code CREATORS<br>Python</div>
+<div class="m9head"><p class="tag" data-pt="Missão 5" data-en="Mission 5">Mission 5</p><h2 data-pt="O corredor sem fim" data-en="The endless corridor">The endless corridor</h2></div>
+      <p class="m9task" data-pt="Arranja os <b>3 erros</b>. O dígito tem de ser <b>1 + 2 + 3</b>. Escreve-o." data-en="Fix the <b>3 bugs</b>. The digit must be <b>1 + 2 + 3</b>. Write it down.">Fix the <b>3 bugs</b>. The digit must be <b>1 + 2 + 3</b>. Write it down.</p>
+      <div class="m9cols"><div class="m9left"><div class="code sm"><span class="vr">total</span> = <span class="nm">0</span>
+<span class="vr">n</span> = <span class="nm">1</span>
+<span class="kw">while</span> <span class="vr">n</span> &lt;= <span class="nm">3</span>
+    <span class="vr">total</span> = <span class="vr">total</span> + <span class="nm">1</span>
+    <span class="vr">n</span> = <span class="vr">n</span> + <span class="nm">1</span>
+<span class="fn">print</span>(<span class="str">"Digit 5:"</span> <span class="vr">total</span>)</div>
+      <p class="m9early" data-pt="<b>Acabaste cedo?</b> Escreve um cartão de Mission Designer: um programa com 2 erros para a outra equipa." data-en="<b>Finished early?</b> Write a Mission Designer card: a program with 2 bugs for the other team."><b>Finished early?</b> Write a Mission Designer card: a program with 2 bugs for the other team.</p></div><div class="m9right"><div class="m9hi"><button class="m9h" type="button"><span data-pt="Pista 1" data-en="Hint 1">Hint 1</span></button><p class="m9hint" data-pt="Corre. Para onde aponta o primeiro erro? Olha para o fim dessa linha." data-en="Run it. Where does the first error point? Look at the end of that line.">Run it. Where does the first error point? Look at the end of that line.</p></div><div class="m9hi"><button class="m9h" type="button"><span data-pt="Pista 2" data-en="Hint 2">Hint 2</span></button><p class="m9hint" data-pt="Depois de arranjares a sintaxe, corre outra vez: o dígito tem de ser 1 + 2 + 3. O que é somado a <tt>total</tt> de cada vez?" data-en="After you fix the syntax, run again: the digit must be 1 + 2 + 3. What is added to <tt>total</tt> each time?">After you fix the syntax, run again: the digit must be 1 + 2 + 3. What is added to <tt>total</tt> each time?</p></div><div class="m9hi"><button class="m9h" type="button"><span data-pt="Pista 3" data-en="Hint 3">Hint 3</span></button><p class="m9hint" data-pt="<tt>while n &lt;= 3:</tt>, depois <tt>total = total + n</tt>, e uma vírgula no último <tt>print</tt>." data-en="<tt>while n &lt;= 3:</tt> then <tt>total = total + n</tt>, and a comma in the last <tt>print</tt>."><tt>while n &lt;= 3:</tt> then <tt>total = total + n</tt>, and a comma in the last <tt>print</tt>.</p></div></div></div>
+    </section>
+
+    <section class="slide m9s" data-note-pt="3 min. Solução da missão 5: o dígito é 6. O n começa em 1 e o total em 0. Volta 1: total = 1, n = 2. Volta 2: total = 3, n = 3. Volta 3: total = 6, n = 4. Agora 4 <= 3 é False e o ciclo acaba. Pergunta: porque é que o ciclo pára? Dá 10 pontos, +2 por explicação, -1 por pista. Pede às equipas que digam, por ordem, os 5 dígitos que escreveram: 5, 9, 4, 3, 6. Se algum estiver diferente, voltem à missão correspondente." data-note-en="3 min. Solution for mission 5: the digit is 6. n starts at 1 and total at 0. Lap 1: total = 1, n = 2. Lap 2: total = 3, n = 3. Lap 3: total = 6, n = 4. Now 4 <= 3 is False and the loop ends. Ask: why does the loop stop? Give 10 points, +2 for an explanation, -1 per hint. Ask the teams to read out the 5 digits they wrote, in order: 5, 9, 4, 3, 6. If one differs, go back to that mission.">
+      <div class="brand">Code CREATORS<br>Python</div>
+<p class="tag" data-pt="Solução &#183; Missão 5" data-en="Solution &#183; Mission 5">Solution &#183; Mission 5</p>
+      <div class="code sm"><span class="vr">total</span> = <span class="nm">0</span>
+<span class="vr">n</span> = <span class="nm">1</span>
+<span class="kw">while</span> <span class="vr">n</span> &lt;= <span class="nm">3</span>:               <span class="com"># 1. colon</span>
+    <span class="vr">total</span> = <span class="vr">total</span> + <span class="vr">n</span>       <span class="com"># 2. + n, not + 1</span>
+    <span class="vr">n</span> = <span class="vr">n</span> + <span class="nm">1</span>
+<span class="fn">print</span>(<span class="str">"Digit 5:"</span>, <span class="vr">total</span>)    <span class="com"># 3. comma</span></div>
+      <div class="m9slots"><span class="m9slotlbl" data-pt="Código da porta" data-en="Door code">Door code</span><div class="m9slot f">5</div><div class="m9slot f">9</div><div class="m9slot f">4</div><div class="m9slot f">3</div><div class="m9slot f new">6</div></div>
+      <p class="m9why" data-pt="O dígito 5 é <b>6</b>: 1 + 2 + 3. Já tens os <b>5 dígitos</b>!" data-en="Digit 5 is <b>6</b>: 1 + 2 + 3. Now you have <b>5 digits</b>!">Digit 5 is <b>6</b>: 1 + 2 + 3. Now you have <b>5 digits</b>!</p>
+    </section>
+
+    <section class="slide" id="m9door" data-note-pt="3 min. A porta. Cada equipa diz, em voz alta, os 5 dígitos que apontou, por ordem. Escreve o código na caixa e carrega em Enter. O código certo é 59436 e a primeira equipa a dizê-lo certo ganha 5 pontos. Se o código estiver errado, a porta treme: peçam à equipa para confirmar cada dígito. Se quiseres repetir, carrega no botão ↻. Com a caixa vazia, as setas ← e → continuam a mudar de slide." data-note-en="3 min. The door. Each team says out loud the 5 digits they wrote down, in order. Type the code in the box and press Enter. The right code is 59436 and the first team to say it correctly wins 5 points. If the code is wrong, the door shakes: ask the team to check each digit. To repeat, press the ↻ button. With the box empty, the ← and → keys still change slide.">
+      <div class="brand">Code CREATORS<br>Python</div>
+<h2 data-pt="A porta do cofre" data-en="The vault door">The vault door</h2>
+      <svg id="m9d" class="m9d" viewBox="0 0 520 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="vault door">
+        <rect x="60" y="10" width="400" height="230" rx="16" fill="#4c5e88"/>
+        <rect x="76" y="26" width="368" height="198" rx="8" fill="#fff8dc"/>
+        <g class="vopen"><text x="260" y="112" text-anchor="middle" font-family="Poppins,sans-serif" font-weight="700" font-size="40" fill="#7d9c31">VAULT</text><text x="260" y="160" text-anchor="middle" font-family="Poppins,sans-serif" font-weight="700" font-size="40" fill="#7d9c31">OPEN!</text></g>
+        <clipPath id="m9dclip"><rect x="76" y="26" width="368" height="198"/></clipPath>
+        <g clip-path="url(#m9dclip)"><g class="dl"><rect x="76" y="26" width="184" height="198" fill="#c9d2e6" stroke="#4c5e88" stroke-width="3"/><circle cx="96" cy="46" r="5" fill="#4c5e88"/><circle cx="96" cy="204" r="5" fill="#4c5e88"/><circle cx="240" cy="46" r="5" fill="#4c5e88"/><circle cx="240" cy="204" r="5" fill="#4c5e88"/></g>
+        <g class="dr"><rect x="260" y="26" width="184" height="198" fill="#c9d2e6" stroke="#4c5e88" stroke-width="3"/><circle cx="280" cy="46" r="5" fill="#4c5e88"/><circle cx="280" cy="204" r="5" fill="#4c5e88"/><circle cx="424" cy="46" r="5" fill="#4c5e88"/><circle cx="424" cy="204" r="5" fill="#4c5e88"/></g></g>
+        <g class="wheel"><circle cx="260" cy="125" r="38" fill="#eef1e6" stroke="#4c5e88" stroke-width="4"/><circle cx="260" cy="125" r="9" fill="#4c5e88"/><g stroke="#4c5e88" stroke-width="5" stroke-linecap="round"><line x1="260" y1="87" x2="260" y2="163"/><line x1="222" y1="125" x2="298" y2="125"/><line x1="233" y1="98" x2="287" y2="152"/><line x1="287" y1="98" x2="233" y2="152"/></g></g>
+        <circle class="cf" cx="90" cy="20" r="4" fill="#acca51" style="animation-delay:0.00s"/><circle class="cf" cx="127" cy="20" r="5" fill="#f0a500" style="animation-delay:0.18s"/><circle class="cf" cx="164" cy="20" r="6" fill="#4c5e88" style="animation-delay:0.36s"/><circle class="cf" cx="201" cy="20" r="4" fill="#e07a1f" style="animation-delay:0.54s"/><circle class="cf" cx="238" cy="20" r="5" fill="#acca51" style="animation-delay:0.72s"/><circle class="cf" cx="275" cy="20" r="6" fill="#f0a500" style="animation-delay:0.90s"/><circle class="cf" cx="312" cy="20" r="4" fill="#4c5e88" style="animation-delay:1.08s"/><circle class="cf" cx="349" cy="20" r="5" fill="#e07a1f" style="animation-delay:0.00s"/><circle class="cf" cx="386" cy="20" r="6" fill="#acca51" style="animation-delay:0.18s"/><circle class="cf" cx="423" cy="20" r="4" fill="#f0a500" style="animation-delay:0.36s"/><circle class="cf" cx="120" cy="20" r="5" fill="#4c5e88" style="animation-delay:0.54s"/><circle class="cf" cx="157" cy="20" r="6" fill="#e07a1f" style="animation-delay:0.72s"/><circle class="cf" cx="194" cy="20" r="4" fill="#acca51" style="animation-delay:0.90s"/><circle class="cf" cx="231" cy="20" r="5" fill="#f0a500" style="animation-delay:1.08s"/><circle class="cf" cx="268" cy="20" r="6" fill="#4c5e88" style="animation-delay:0.00s"/><circle class="cf" cx="305" cy="20" r="4" fill="#e07a1f" style="animation-delay:0.18s"/><circle class="cf" cx="342" cy="20" r="5" fill="#acca51" style="animation-delay:0.36s"/><circle class="cf" cx="379" cy="20" r="6" fill="#f0a500" style="animation-delay:0.54s"/><circle class="cf" cx="416" cy="20" r="4" fill="#4c5e88" style="animation-delay:0.72s"/><circle class="cf" cx="113" cy="20" r="5" fill="#e07a1f" style="animation-delay:0.90s"/><circle class="cf" cx="150" cy="20" r="6" fill="#acca51" style="animation-delay:1.08s"/><circle class="cf" cx="187" cy="20" r="4" fill="#f0a500" style="animation-delay:0.00s"/>
+      </svg>
+      <div class="m9row"><input id="m9code" class="m9code" type="text" inputmode="numeric" maxlength="5" autocomplete="off" spellcheck="false" placeholder="_ _ _ _ _" aria-label="code"><button id="m9rst" class="m9btn" type="button" title="reset">&#8635;</button></div>
+      <p id="m9msg" class="m9msg"></p>
+    </section>
+
+    <section class="slide" data-timer="12" data-note-pt="12 min no temporizador, mais 4 min para as duas soluções. Ronda bónus Boss, para quem quer mais pontos (8 por desafio). Só usa matéria que já deram. Boss 1: pedir a palavra-passe e bloquear depois de 3 tentativas erradas, com and no while. Boss 2: somar números até escreverem 0. Boss 3: Mission Designer: escrevem um programa com 2 erros de propósito e dão-no à outra equipa. Cada equipa escolhe a ordem. Aqui não há pistas. Se um aluno perturbar, nomeia-o árbitro: confere as soluções com o documento e diz se estão certas. Se o tempo estiver apertado, corta esta ronda." data-note-en="12 min on the timer, plus 4 min for the two solutions. Boss bonus round, for those who want more points (8 per challenge). It only uses material they have already been taught. Boss 1: ask for the password and lock after 3 wrong tries, using and in the while. Boss 2: add up numbers until they type 0. Boss 3: Mission Designer: they write a program with 2 deliberate bugs and give it to the other team. Each team picks the order. There are no hints here. If a student is disruptive, make them the referee: they check the solutions against the document and say if they are right. If time is short, skip this round.">
+      <div class="brand">Code CREATORS<br>Python</div>
+<p class="tag" style="align-self:flex-start;text-align:left" data-pt="Ronda bónus" data-en="Bonus round">Bonus round</p>
+      <h2 data-pt="Os desafios Boss" data-en="The Boss challenges">The Boss challenges</h2>
+      <div class="steps"><div class="step" style="border-left-color:#e0b12a"><b>Boss 1</b><span data-pt="Três tentativas: pede a palavra-passe <tt>sesame</tt>. Depois de <b>3 tentativas erradas</b>, escreve <tt>Vault locked!</tt>. Usa <tt>and</tt> no while." data-en="Three strikes: ask for the password <tt>sesame</tt>. After <b>3 wrong tries</b>, say <tt>Vault locked!</tt>. Use <tt>and</tt> in the while.">Three strikes: ask for the password <tt>sesame</tt>. After <b>3 wrong tries</b>, say <tt>Vault locked!</tt>. Use <tt>and</tt> in the while.</span></div><div class="step" style="border-left-color:#e07a1f"><b>Boss 2</b><span data-pt="Máquina de somar: pede números até o utilizador escrever <b>0</b> e depois mostra o <b>total</b>." data-en="Sum machine: ask for numbers until the user types <b>0</b>, then print the <b>total</b>.">Sum machine: ask for numbers until the user types <b>0</b>, then print the <b>total</b>.</span></div><div class="step" style="border-left-color:#c0392b"><b>Boss 3</b><span data-pt="Mission Designer: escreve um programa de <b>4 a 6 linhas</b> com <b>2 erros</b> e dá-o à outra equipa para corrigir." data-en="Mission Designer: write a <b>4 to 6 line</b> program with <b>2 bugs</b> and give it to the other team to fix.">Mission Designer: write a <b>4 to 6 line</b> program with <b>2 bugs</b> and give it to the other team to fix.</span></div></div>
+      <p class="rules" data-pt="<b>+8 pontos</b> cada &#183; sem pistas nesta ronda" data-en="<b>+8 points</b> each &#183; no hints in this round"><b>+8 points</b> each &#183; no hints in this round</p>
+    </section>
+
+    <section class="slide m9s" data-note-pt="2 min. Solução do Boss 1. A ideia: o ciclo só repete enquanto a palavra-passe estiver errada E as tentativas forem menos de 3. tries começa em 1 porque a primeira pergunta já conta. Quando o ciclo acaba, ainda não sabemos porquê: foi porque acertou ou porque esgotou as tentativas? Por isso o if/else no fim confere a palavra-passe. Pergunta: se tries < 3 fosse tries < 4, quantas tentativas dava? (4)." data-note-en="2 min. Solution for Boss 1. The idea: the loop only repeats while the password is wrong AND the tries are fewer than 3. tries starts at 1 because the first ask already counts. When the loop ends we do not know why yet: did they get it right or did they run out of tries? That is why the if/else at the end checks the password. Ask: if tries < 3 were tries < 4, how many tries would it give? (4).">
+      <div class="brand">Code CREATORS<br>Python</div>
+<p class="tag" style="align-self:flex-start;text-align:left" data-pt="Solução &#183; Boss 1" data-en="Solution &#183; Boss 1">Solution &#183; Boss 1</p>
+      <div class="code sm" style="font-size:1.35cqw;line-height:1.5"><span class="vr">tries</span> = <span class="nm">1</span>
+<span class="vr">password</span> = <span class="fn">input</span>(<span class="str">"Password? "</span>)
+
+<span class="kw">while</span> <span class="vr">password</span> != <span class="str">"sesame"</span> <span class="kw">and</span> <span class="vr">tries</span> &lt; <span class="nm">3</span>:
+    <span class="vr">password</span> = <span class="fn">input</span>(<span class="str">"Try again: "</span>)
+    <span class="vr">tries</span> = <span class="vr">tries</span> + <span class="nm">1</span>
+
+<span class="kw">if</span> <span class="vr">password</span> == <span class="str">"sesame"</span>:
+    <span class="fn">print</span>(<span class="str">"Vault open!"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="str">"Vault locked!"</span>)</div>
+    </section>
+
+    <section class="slide m9s" data-note-pt="2 min. Solução do Boss 2. O ciclo repete enquanto n for diferente de 0, por isso o 0 funciona como sinal de paragem. Pergunta antes de correr: porque é que o primeiro input está fora do ciclo? (para n existir antes de o while o testar). E porque é que o input está outra vez dentro? (para n poder mudar, senão era um ciclo infinito). É o mesmo padrão da palavra-passe da aula passada." data-note-en="2 min. Solution for Boss 2. The loop repeats while n is different from 0, so 0 works as a stop signal. Ask before running: why is the first input outside the loop? (so n exists before the while tests it). And why is the input inside again? (so n can change, otherwise it would be an infinite loop). It is the same pattern as last lesson's password.">
+      <div class="brand">Code CREATORS<br>Python</div>
+<p class="tag" style="align-self:flex-start;text-align:left" data-pt="Solução &#183; Boss 2" data-en="Solution &#183; Boss 2">Solution &#183; Boss 2</p>
+      <div class="code sm"><span class="vr">total</span> = <span class="nm">0</span>
+<span class="vr">n</span> = <span class="fn">int</span>(<span class="fn">input</span>(<span class="str">"Number (0 to stop): "</span>))
+
+<span class="kw">while</span> <span class="vr">n</span> != <span class="nm">0</span>:
+    <span class="vr">total</span> = <span class="vr">total</span> + <span class="vr">n</span>
+    <span class="vr">n</span> = <span class="fn">int</span>(<span class="fn">input</span>(<span class="str">"Number (0 to stop): "</span>))
+
+<span class="fn">print</span>(<span class="str">f"Total: {total}"</span>)</div>
+    </section>
+
+    <section class="slide" data-note-pt="2 min. Pontos finais. Somem os pontos de cada equipa no quadro: missões (10 cada), explicações (+2), porta (+5), bónus (+8 cada), menos as pistas e os toques no teclado. Anuncia a equipa vencedora e dá um aplauso às duas. Pergunta a cada aluno: qual foi o erro que cometeste mais vezes hoje? (a resposta ajuda-te a saber o que revisitar na próxima aula, e escreve-a para quem der a aula a seguir)." data-note-en="2 min. Final scores. Add up each team's points on the board: missions (10 each), explanations (+2), door (+5), bonus (+8 each), minus hints and keyboard touches. Announce the winning team and give both a round of applause. Ask each student: which mistake did you make most often today? (the answer tells you what to revisit next lesson, and write it down for whoever teaches next).">
+      <div class="brand">Code CREATORS<br>Python</div>
+<p class="big-green" data-pt="Contem os pontos!" data-en="Count the points!">Count the points!</p>
+      <p class="cap" data-pt="Qual foi o erro que <b>tu</b> cometeste mais vezes hoje?" data-en="Which bug did <b>you</b> make most often today?">Which bug did <b>you</b> make most often today?</p>
+    </section>
+
+    <section class="slide" data-note-pt="Fecho (1 min). Recapitula: hoje usámos tudo o que já sabemos: input e print, contas e f-strings, if/elif/else, and/or e while. Os erros mais comuns têm sempre solução se lermos a mensagem. A próxima aula é a combinar com o professor João." data-note-en="Wrap up (1 min). Recap: today we used everything we already know: input and print, maths and f-strings, if/elif/else, and/or and while. The most common mistakes can always be fixed if we read the message. The next lesson is to be agreed with teacher João.">
+      <div class="brand">Code CREATORS<br>Python</div>
+<h1 data-pt="Obrigado!" data-en="Thank you!">Thank you!</h1>
+    </section>
+
+  </div>
+
+  <div class="notes" id="notesBox">
+    <h3 data-pt="Guião do professor" data-en="Teacher's script">Teacher's script</h3>
+    <p id="noteText"></p>
+  </div>
+
+  <p class="hint">
+    <kbd>←</kbd> <kbd>→</kbd> <span data-pt="mudar de slide (só as setas)" data-en="change slide (arrows only)">mudar de slide (só as setas)</span> ·
+    <kbd>Esc</kbd> <span data-pt="fechar o Python / o resumo" data-en="close Python / the summary">fechar o Python / o resumo</span> ·
+    <kbd>N</kbd> <span data-pt="guião" data-en="notes">guião</span> ·
+    <kbd>P</kbd> <span data-pt="ver tudo para imprimir" data-en="print view">ver tudo para imprimir</span> ·
+    <kbd>F</kbd> <span data-pt="ecrã inteiro" data-en="fullscreen">ecrã inteiro</span> ·
+    <kbd>T</kbd> <span data-pt="temporizador" data-en="timer">temporizador</span> ·
+    <kbd>R</kbd> <span data-pt="&#9776; os 4 tipos" data-en="&#9776; the 4 kinds">&#9776; os 4 tipos</span> ·
+    <span data-pt="&#9654; Correr abre o Python ao vivo (precisa de internet)" data-en="&#9654; Run opens live Python (needs internet)">&#9654; Correr abre o Python ao vivo (precisa de internet)</span>
+  </p>
+
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<div class="progress" id="progress" style="width:0"></div>
+
+<div class="bar">
+  <button id="prev" type="button" aria-label="Anterior">‹</button>
+  <button id="next" type="button" aria-label="Seguinte">›</button>
+  <span class="count" id="count">1 / 21</span>
+  <span class="spacer"></span>
+  <button id="lang" type="button">EN</button>
+  <button id="notesBtn" type="button" aria-pressed="true" data-pt="Guião" data-en="Script">Guião</button>
+  <button id="printBtn" type="button" aria-pressed="false" data-pt="Ver tudo" data-en="All slides">Ver tudo</button>
+  <button id="fs" type="button" data-pt="Ecrã inteiro" data-en="Fullscreen">Ecrã inteiro</button>
+</div>
+
+<script>
+/* ---------- Python ao vivo + temporizador ---------- */
+(function(){
+  var stage = document.getElementById('stage');
+  var PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+
+  /* --- botao Run em cada bloco de codigo --- */
+  document.querySelectorAll('#stage .slide .code').forEach(function(code){
+    if (code.closest('.pair') || code.classList.contains('norun')) return;
+    var box = document.createElement('span'); box.className = 'codebox';
+    code.parentNode.insertBefore(box, code); box.appendChild(code);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'runbtn';
+    b.setAttribute('data-pt', '&#9654; Correr'); b.setAttribute('data-en', '&#9654; Run'); b.innerHTML = '&#9654; Run';
+    b.addEventListener('click', function(e){ e.stopPropagation(); openLive(code.textContent); });
+    box.appendChild(b);
+  });
+
+  /* --- painel do editor --- */
+  var live = document.createElement('div'); live.className = 'live';
+  live.innerHTML =
+    '<div class="top"><span class="title">Python</span><span class="status"></span>' +
+    '<button type="button" class="go" data-pt="&#9654; Correr" data-en="&#9654; Run">&#9654; Run</button>' +
+    '<button type="button" class="reset" data-pt="Repor" data-en="Reset">Reset</button>' +
+    '<button type="button" class="close" data-pt="Fechar &#10005;" data-en="Close &#10005;">Close &#10005;</button></div>' +
+    '<textarea spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>' +
+    '<div class="console"></div>';
+  stage.appendChild(live);
+  var ta = live.querySelector('textarea'), con = live.querySelector('.console'),
+      goBtn = live.querySelector('.go'), status = live.querySelector('.status');
+  var original = '', py = null, loading = null, running = false;
+  ['click','mousedown'].forEach(function(ev){ live.addEventListener(ev, function(e){ e.stopPropagation(); }); });
+
+  function pt(){ return document.getElementById('lang').textContent === 'EN'; } /* botao mostra EN quando a lingua e PT */
+  function T(p, e){ return pt() ? p : e; }
+
+  function openLive(src){
+    original = src; ta.value = src; con.innerHTML = '';
+    hint(T('Carrega em Correr (ou Ctrl+Enter) para correr o código.', 'Press Run (or Ctrl+Enter) to run the code.'));
+    live.classList.add('on'); ta.focus(); ta.setSelectionRange(0, 0); ta.scrollLeft = 0; ta.scrollTop = 0; boot();
+  }
+  var pendingStop = null;
+  function closeLive(){ live.classList.remove('on'); if (pendingStop){ var s = pendingStop; pendingStop = null; s(); } }
+  document.addEventListener('closelive', closeLive);
+  document.addEventListener('slidechange', closeLive);
+  live.querySelector('.close').onclick = closeLive;
+  live.querySelector('.reset').onclick = function(){ ta.value = original; con.innerHTML = ''; ta.focus(); };
+  goBtn.onclick = run;
+
+  ta.addEventListener('keydown', function(e){
+    if (e.key === 'Tab'){ e.preventDefault();
+      var s = ta.selectionStart; ta.setRangeText('    ', s, ta.selectionEnd, 'end'); }
+    else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); run(); }
+  });
+
+  function boot(){
+    if (py || loading) return loading;
+    status.textContent = T('A carregar o Python… (só da primeira vez)', 'Loading Python… (first time only)');
+    goBtn.disabled = true;
+    loading = new Promise(function(res, rej){
+      var s = document.createElement('script'); s.src = PYODIDE + 'pyodide.js';
+      s.onload = function(){ loadPyodide({indexURL: PYODIDE}).then(res, rej); };
+      s.onerror = rej; document.head.appendChild(s);
+    }).then(function(p){
+      py = p; status.textContent = T('Python pronto', 'Python ready'); goBtn.disabled = false;
+      py.setStdout({batched: function(t){ line(t); }});
+      py.setStderr({batched: function(t){ line(t, 'err'); }});
+    }).catch(function(){
+      loading = null; goBtn.disabled = false;
+      status.textContent = T('Sem internet — não foi possível carregar o Python', 'No internet - could not load Python');
+    });
+    return loading;
+  }
+
+  function line(t, cls){
+    var d = document.createElement('div'); d.className = 'ln' + (cls ? ' ' + cls : '');
+    d.textContent = t; con.appendChild(d); con.scrollTop = con.scrollHeight; return d;
+  }
+  function hint(t){ con.innerHTML = ''; line(t, 'hintx'); }
+
+  /* input() espera pela resposta escrita na consola */
+  function ainput(msg){
+    msg = (msg === undefined || msg === null) ? '' : String(msg);
+    return new Promise(function(resolve, reject){
+      pendingStop = function(){ reject(new Error('stopped')); };
+      var d = document.createElement('div'); d.className = 'ln';
+      d.appendChild(document.createTextNode(msg));
+      var f = document.createElement('input'); f.type = 'text'; f.spellcheck = false;
+      d.appendChild(f); con.appendChild(d); con.scrollTop = con.scrollHeight; f.focus();
+      f.addEventListener('keydown', function(e){
+        e.stopPropagation();
+        if (e.key === 'Enter'){
+          var v = f.value, a = document.createElement('span'); a.className = 'ans'; a.textContent = v;
+          d.replaceChild(a, f); pendingStop = null; resolve(v);
+        }
+      });
+    });
+  }
+
+  function run(){
+    if (running) return;
+    if (!py){ boot(); if (loading) loading.then(function(){ if (py) run(); }); return; }
+    running = true; goBtn.disabled = true; con.innerHTML = '';
+    var src = ta.value.replace(/\binput\s*\(/g, 'await _ainput(');
+    var ns = py.toPy({});
+    ns.set('_ainput', ainput);
+    py.runPythonAsync(src, {globals: ns}).then(function(){
+      line(T('— fim —', '— end —'), 'done');
+    }).catch(function(err){
+      var msg = String(err && err.message || err).trim().split('\n');
+      var last = msg[msg.length - 1];
+      var m = String(err && err.message || '').match(/line (\d+)/g);
+      var where = m ? ' (' + T('linha ', 'line ') + m[m.length - 1].replace('line ', '') + ')' : '';
+      line(last.replace(/_ainput/g, 'input') + where, 'err');
+    }).finally(function(){
+      try { ns.destroy(); } catch(e){}
+      running = false; goBtn.disabled = false;
+    });
+  }
+
+  /* --- temporizador nos exercicios --- */
+  var TIMED = ['Exercise', 'Challenge', 'Final Activity', 'Pair work', 'Experts'];
+  var ctx = null;
+  function beep(){
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      [0, .35, .7].forEach(function(t){
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
+        g.gain.setValueAtTime(.25, ctx.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + t + .3);
+        o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + .3);
+      });
+    } catch(e){}
+  }
+  document.querySelectorAll('#stage .slide').forEach(function(slide){
+    var tag = slide.querySelector('.tag');
+    if (!tag || (TIMED.indexOf(tag.getAttribute('data-en')) < 0 && !slide.hasAttribute('data-timer'))) return;
+    var total = parseInt(slide.getAttribute('data-timer') || '5', 10) * 60;
+    var left = total, tick = null, warned = false;
+    var el = document.createElement('div'); el.className = 'timer';
+    el.innerHTML = '<span class="t"></span><button type="button" class="minus" title="-30 s / -1 min">&#8722;</button>' +
+      '<button type="button" class="play" title="Start / Pause">&#9654;</button>' +
+      '<button type="button" class="plus" title="+30 s / +1 min">+</button>' +
+      '<button type="button" class="rs" title="Reset">&#8634;</button>';
+    slide.appendChild(el);
+    var t = el.querySelector('.t'), play = el.querySelector('.play');
+    function draw(){
+      var a = Math.abs(left), s = (left < 0 ? '-' : '') + Math.floor(a / 60) + ':' + ('0' + a % 60).slice(-2);
+      t.textContent = s;
+      el.classList.toggle('low', left > 0 && left <= 60);
+      el.classList.toggle('over', left <= 0);
+    }
+    function toggle(){
+      if (tick){ clearInterval(tick); tick = null; el.classList.remove('running'); play.innerHTML = '&#9654;'; return; }
+      el.classList.add('running'); play.innerHTML = '&#10074;&#10074;';
+      tick = setInterval(function(){
+        left--; draw();
+        if (left === 0 && !warned){ warned = true; beep(); }
+      }, 1000);
+    }
+    function reset(){ if (tick) toggle(); left = total; warned = false; draw(); }
+    el.addEventListener('click', function(e){ e.stopPropagation(); });
+    t.onclick = toggle; play.onclick = toggle;
+    el.querySelector('.rs').onclick = reset;
+    el.querySelector('.minus').onclick = function(){ var st = total > 180 ? 60 : 30; if (total > 30){ total -= st; left = Math.max(left - st, 0); if (!tick) left = total; warned = left <= 0; draw(); } };
+    el.querySelector('.plus').onclick = function(){ var st = total >= 180 ? 60 : 30; total += st; left += st; if (!tick) left = total; warned = left <= 0; draw(); };
+    slide._timerToggle = toggle;
+    draw();
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.target.closest && e.target.closest('textarea, input')) return;
+    if (e.key === 't' || e.key === 'T'){
+      var s = document.querySelector('#stage .slide.on');
+      if (s && s._timerToggle) s._timerToggle();
+    }
+  });
+})();
+</script>
+
+<script>
+/* ---------- navegação: só setas (teclado ou ecrã) + resumo dos 4 tipos ---------- */
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('#stage .slide'));
+  var i = 0, lang = 'en', notesOn = true, printing = false;
+  var stage = document.getElementById('stage');
+  var noteText = document.getElementById('noteText');
+  var notesBox = document.getElementById('notesBox');
+  var countEl = document.getElementById('count');
+  var progress = document.getElementById('progress');
+  var sheet = document.getElementById('sheet');
+  var recap = document.getElementById('recap');
+
+  /* --- resumo "o que já aprendemos" (ícone ☰ no canto superior esquerdo) --- */
+  var ov = document.createElement('div'); ov.className = 'recap-ov';
+  var clone = recap.cloneNode(true); clone.removeAttribute('id'); clone.classList.add('on');
+  ov.appendChild(clone); stage.appendChild(ov);
+  var rbtn = document.createElement('button'); rbtn.type = 'button'; rbtn.className = 'recapbtn';
+  rbtn.innerHTML = '&#9776;'; stage.appendChild(rbtn);
+  function recapOpen(){ return ov.classList.contains('on'); }
+  function openRecap(){ ov.classList.add('on'); rbtn.classList.add('on'); }
+  function closeRecap(){ closeDef(); ov.classList.remove('on'); rbtn.classList.remove('on'); }
+  function toggleRecap(){ recapOpen() ? closeRecap() : openRecap(); }
+  rbtn.addEventListener('click', function(){ toggleRecap(); rbtn.blur(); });
+  ov.addEventListener('click', closeRecap);
+
+  /* --- setas no ecrã, dentro do slide (para o ecrã inteiro) --- */
+  ['l','r'].forEach(function(side){
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'navarrow ' + side;
+    b.innerHTML = side === 'l' ? '&#8249;' : '&#8250;';
+    b.addEventListener('click', function(){ go(side === 'l' ? -1 : 1); b.blur(); });
+    stage.appendChild(b);
+  });
+
+  function defOpen(){ return !!stage.querySelector('.defbox.on'); }
+  function closeDef(){ Array.prototype.forEach.call(stage.querySelectorAll('.defbox.on'), function(x){ x.classList.remove('on'); }); }
+  window.addEventListener('click', function(e){
+    if (printing || !e.target.closest) return;
+    if (e.target.closest('.defbox')){ e.stopPropagation(); closeDef(); return; }
+    var d = e.target.closest('[data-def]'); if (!d) return;
+    var sl = d.closest('.slide'); if (!sl) return;
+    var b = sl.querySelector('.defbox[data-key="' + d.getAttribute('data-def') + '"]');
+    if (b){ e.stopPropagation(); closeDef(); b.classList.add('on'); }
+  }, true);
+  function liveOpen(){ return !!document.querySelector('.live.on'); }
+  function closeLive(){ document.dispatchEvent(new Event('closelive')); }
+
+  function applyLang(){
+    document.querySelectorAll('[data-pt]').forEach(function(el){
+      var v = el.getAttribute('data-' + lang);
+      if (v !== null) el.innerHTML = v;
+    });
+    document.getElementById('lang').textContent = lang === 'pt' ? 'EN' : 'PT';
+    rbtn.title = lang === 'pt' ? 'O que já aprendemos (R)' : 'What we learned (R)';
+    rbtn.setAttribute('aria-label', rbtn.title);
+    show(i);
+    if (printing) buildSheet();
+  }
+  function visible(){
+    var hide = document.body.classList.contains('nobridge');
+    return slides.filter(function(s){ return !(hide && s.classList.contains('bridge-only')); });
+  }
+  function show(n){
+    var L = visible();
+    i = Math.max(0, Math.min(L.length - 1, n));
+    slides.forEach(function(s){ s.classList.remove('on'); });
+    L[i].classList.add('on');
+    countEl.textContent = (i + 1) + ' / ' + L.length;
+    progress.style.width = ((i + 1) / L.length * 100) + '%';
+    noteText.textContent = L[i].getAttribute('data-note-' + lang) || '';
+    closeRecap();
+    rbtn.classList.toggle('hide', recap.classList.contains('on'));
+    document.dispatchEvent(new Event('slidechange'));
+  }
+  /* com o Python ou o resumo abertos, as setas só fecham e voltam ao slide onde estavas */
+  function go(d){
+    if (defOpen()){ closeDef(); return; }
+    if (liveOpen()){ closeLive(); return; }
+    if (recapOpen()){ closeRecap(); return; }
+    show(i + d);
+  }
+  function buildSheet(){
+    sheet.innerHTML = '';
+    visible().forEach(function(s, k){
+      var card = document.createElement('div'); card.className = 'card';
+      var mini = document.createElement('div'); mini.className = 'mini';
+      var c = s.cloneNode(true); c.classList.add('on'); c.removeAttribute('id'); mini.appendChild(c);
+      var note = document.createElement('div'); note.className = 'note';
+      note.innerHTML = '<b>' + (k + 1) + '.</b> ' + (s.getAttribute('data-note-' + lang) || '');
+      card.appendChild(mini); card.appendChild(note); sheet.appendChild(card);
+    });
+  }
+  function blurAfter(btn, fn){ btn.onclick = function(){ fn.call(btn); btn.blur(); }; }
+  blurAfter(document.getElementById('prev'), function(){ go(-1); });
+  blurAfter(document.getElementById('next'), function(){ go(1); });
+  blurAfter(document.getElementById('lang'), function(){ lang = (lang === 'pt') ? 'en' : 'pt'; applyLang(); });
+  blurAfter(document.getElementById('notesBtn'), function(){
+    notesOn = !notesOn; notesBox.hidden = !notesOn;
+    this.setAttribute('aria-pressed', String(notesOn));
+  });
+  blurAfter(document.getElementById('printBtn'), function(){
+    printing = !printing; document.body.classList.toggle('printing', printing);
+    this.setAttribute('aria-pressed', String(printing));
+    if (printing) buildSheet();
+  });
+
+  /* ecrã inteiro: o Esc fica para a aula (fechar Python/resumo) e não tira do ecrã inteiro */
+  function lockEsc(){
+    try { if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['Escape']).catch(function(){}); } catch(e){}
+  }
+  blurAfter(document.getElementById('fs'), function(){
+    if (!document.fullscreenElement){ var p = stage.requestFullscreen && stage.requestFullscreen(); if (p && p.then) p.then(lockEsc); }
+    else { document.exitFullscreen(); }
+  });
+  document.addEventListener('fullscreenchange', function(){
+    if (!document.fullscreenElement){ try { navigator.keyboard && navigator.keyboard.unlock && navigator.keyboard.unlock(); } catch(e){} }
+  });
+
+  window.addEventListener('keydown', function(e){
+    var k = e.key;
+    if (k === 'Escape'){
+      e.preventDefault(); e.stopPropagation();
+      if (defOpen()) closeDef();
+      else if (liveOpen()) closeLive();
+      else if (recapOpen()) closeRecap();
+      else if (document.fullscreenElement) document.exitFullscreen();
+      return;
+    }
+    if (liveOpen()) return;                       /* no editor: as teclas são para escrever */
+    if (e.target.closest && e.target.closest('textarea, input')) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (k === 'ArrowRight'){ e.preventDefault(); go(1); }
+    else if (k === 'ArrowLeft'){ e.preventDefault(); go(-1); }
+    else if (k === 'r' || k === 'R'){ toggleRecap(); }
+    else if (k === 'n' || k === 'N'){ document.getElementById('notesBtn').click(); }
+    else if (k === 'p' || k === 'P'){ document.getElementById('printBtn').click(); }
+    else if (k === 'f' || k === 'F'){ document.getElementById('fs').click(); }
+    else if (k === ' ' ){ e.preventDefault(); }   /* o espaço não muda de slide */
+  }, true);
+
+  applyLang();
+})();
+</script>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  function pt(){ return $('lang').textContent === 'EN'; }
+  function T(p, e){ return pt() ? p : e; }
+
+  /* pistas: cada botao revela a sua pista (custa 1 ponto, por honra) */
+  Array.prototype.forEach.call(document.querySelectorAll('.m9m'), function(sl){
+    var btns = sl.querySelectorAll('.m9h'), hs = sl.querySelectorAll('.m9hint');
+    Array.prototype.forEach.call(btns, function(b, k){
+      b.addEventListener('click', function(){ b.classList.add('used'); hs[k].classList.add('on'); b.blur(); });
+    });
+  });
+
+  /* a porta */
+  var door = $('m9d'), inp = $('m9code'), msg = $('m9msg'), CODE = '59436', slide = inp.closest('.slide');
+  function say(t, c){ msg.textContent = t; msg.className = 'm9msg' + (c ? ' ' + c : ''); }
+  function reset(){
+    door.classList.remove('open', 'bad'); inp.disabled = false; inp.value = ''; say('');
+  }
+  function check(){
+    var v = inp.value;
+    if (v.length < 5){ say(T('O código tem 5 dígitos.', 'The code has 5 digits.'), 'bad'); return; }
+    if (v === CODE){
+      door.classList.remove('bad'); door.classList.add('open'); inp.disabled = true;
+      say(T('Cofre aberto! Parabéns, equipas!', 'Vault open! Well done, teams!'), 'ok');
+    } else {
+      door.classList.remove('bad'); void door.getBoundingClientRect(); door.classList.add('bad');
+      say(T('Esse não é o código. Confirmem cada dígito com a equipa.', 'Not this code. Check each digit with your team.'), 'bad');
+    }
+  }
+  inp.addEventListener('input', function(){ door.classList.remove('bad'); inp.value = inp.value.replace(/\D/g, '').slice(0, 5); });
+  inp.addEventListener('keydown', function(e){
+    if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && inp.value === ''){
+      e.preventDefault(); inp.blur(); $(e.key === 'ArrowRight' ? 'next' : 'prev').click(); return;
+    }
+    if (e.key === 'Enter'){ e.preventDefault(); check(); }
+  });
+  $('m9rst').addEventListener('click', function(){ reset(); inp.focus(); });
+  var was = false;
+  document.addEventListener('slidechange', function(){
+    var on = slide.classList.contains('on') && !document.body.classList.contains('printing');
+    if (on && !was){ reset(); setTimeout(function(){ inp.focus(); }, 60); }
+    if (!on && was){ reset(); }
+    was = on;
+  });
+})();
+
+(function(){
+  var pb = document.getElementById('printBtn');
+  document.getElementById('backBtn').addEventListener('click', function(){ pb.click(); });
+  window.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && document.body.classList.contains('printing')){ e.preventDefault(); pb.click(); }
+  }, true);
+})();
+</script>
+
+</body>
+</html>
