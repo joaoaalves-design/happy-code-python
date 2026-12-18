@@ -117,26 +117,35 @@ body.cls .cnav{display:flex}
 body.cls #classview{display:flex}
 @media (max-width:860px){#classview{height:calc(100vh - 50px);top:50px}.cbar a.nt{display:none}}
 
-/* ---- Stopwatch and timer ---- */
-.clocks{display:flex;flex-direction:column;gap:8px;padding:16px 4px 4px}
-.ck{background:var(--soft);border-radius:12px;padding:10px 12px}
-.ck .lbl{display:flex;justify-content:space-between;align-items:baseline;font:600 12px Poppins,sans-serif;color:var(--muted)}
-.ck .t{font:700 26px/1.2 "JetBrains Mono",monospace;color:var(--navy);margin:2px 0 6px;font-variant-numeric:tabular-nums}
-.ck .row{display:flex;gap:6px}
-.ck button{flex:1;padding:5px 6px;font-size:12px;min-height:0;border-width:1px}
-.ck button.go{background:var(--green);border-color:var(--green);color:#26301a;flex:2}
-.ck button.sm{flex:none;width:32px;padding:5px 0}
+/* ---- Top bar in Study mode (holds the clocks) ---- */
+.sbar{position:sticky;top:0;z-index:20;display:flex;justify-content:flex-end;align-items:center;margin:-34px -40px 26px;padding:8px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+@media (max-width:860px){.sbar{top:50px;margin:-22px -16px 18px;padding:6px 10px;justify-content:center}}
+
+/* ---- Stopwatch and timer (always visible, in the top bar) ---- */
+.clocks{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ck{display:flex;align-items:center;gap:6px;background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:3px 4px 3px 12px}
+.ck .ic{width:16px;height:16px;flex:none;color:var(--muted)}
+.ck .lbl{font:600 12px Poppins,sans-serif;color:var(--muted)}
+.ck .t{font:700 16px "JetBrains Mono",monospace;color:var(--navy);min-width:50px;text-align:center;font-variant-numeric:tabular-nums}
+.ck button{width:28px;height:28px;min-height:0;padding:0;border-width:1px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;line-height:1}
+.ck button svg{width:12px;height:12px}
+.ck button.go{background:var(--green);border-color:var(--green);color:#26301a}
+.ck button:disabled{cursor:default;opacity:.35}
 .ck.run .t{color:var(--green-d)}
 .ck.end{animation:ckflash .6s ease-in-out 6}
 .ck.end .t{color:#e0533d}
 @keyframes ckflash{50%{background:#fbd9d9}}
-.topclk{margin-left:auto;font:700 14px "JetBrains Mono",monospace;background:rgba(255,255,255,.15);padding:3px 10px;border-radius:99px;display:none}
-.topclk.on{display:inline-block}.top .topclk.on+.tbtn{margin-left:8px}
+@media (max-width:560px){.ck .lbl{display:none}.ck{padding-left:8px}}
+.cbar{flex-wrap:wrap}
+
+/* ---- Theme icon next to the footer text ---- */
+.foot{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.foot .tbtn{width:34px;height:34px;padding:0;flex:none;font-size:16px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
 </style></head><body>
-<header class="top"><button type="button" id="mbtn" aria-label="Menu">&#9776;</button><b>Python Study Guide</b><span class="topclk" id="topclk"></span><button type="button" class="tbtn" aria-label="Theme"></button></header>
+<header class="top"><button type="button" id="mbtn" aria-label="Menu">&#9776;</button><b>Python Study Guide</b><button type="button" class="tbtn" aria-label="Theme"></button></header>
 <aside id="side"><div class="brand">Python<br><span>Study Guide</span></div><div class="mode"><a href="#home" data-m="study">Study</a><a href="#class-1" data-m="class">Class</a></div><div class="prog"><div class="lbl"><span>Your progress</span><span class="n">0 / 0</span></div><div class="bar"><i></i></div></div><nav><a href="#home" data-id="home"><span class="dot"></span>Home</a><a href="#l1" data-id="l1"><span class="dot"></span>Lesson 1 · print, variables and input</a><a href="#l2" data-id="l2"><span class="dot"></span>Lesson 2 · Numbers</a><a href="#l3" data-id="l3"><span class="dot"></span>Lesson 3 · f-strings</a><a href="#l4" data-id="l4"><span class="dot"></span>Lesson 4 · Decisions</a><a href="#l56" data-id="l56"><span class="dot"></span>Lessons 5 and 6 · elif</a><a href="#l7" data-id="l7"><span class="dot"></span>Lesson 7 · or and and</a><a href="#l8" data-id="l8"><span class="dot"></span>Lesson 8 · while</a><a href="#l91011" data-id="l91011"><span class="dot"></span>Lessons 9, 10 and 11 · Review and projects</a><a href="#cheat" data-id="cheat"><span class="dot"></span>Cheat sheet</a></nav><div class="cnav"><a href="#class-1" data-c="1">Class 1<small>print, variables, input</small></a><a href="#class-2" data-c="2">Class 2<small>review + int and float</small></a><a href="#class-3" data-c="3">Class 3<small>big review + f-strings</small></a><a href="#class-4" data-c="4">Class 4<small>review + if and else</small></a><a href="#class-5" data-c="5">Class 5<small>if/else review + elif</small></a><a href="#class-6" data-c="6">Class 6<small>elif in pairs</small></a><a href="#class-7" data-c="7">Class 7<small>or and and</small></a><a href="#class-8" data-c="8">Class 8<small>while</small></a><a href="#class-9" data-c="9">Class 9<small>Escape Room</small></a><a href="#class-10" data-c="10">Class 10<small>Project Day</small></a></div>
-<div class="clocks"><div class="ck" id="sw"><div class="lbl"><span>Stopwatch</span><span>study time</span></div><div class="t">00:00</div><div class="row"><button type="button" class="go">Start</button><button type="button" class="rs">Reset</button></div></div><div class="ck" id="tm"><div class="lbl"><span>Timer</span><span>challenges</span></div><div class="t">05:00</div><div class="row"><button type="button" class="sm" data-d="-1" aria-label="One minute less">&minus;</button><button type="button" class="go">Start</button><button type="button" class="sm" data-d="1" aria-label="One minute more">+</button><button type="button" class="rs">Reset</button></div></div></div><div class="sidetools"><button type="button" class="tbtn"></button></div><div class="foot">Advanced Programming<br>Learn Python step by step</div></aside>
-<main id="main"><section id="p-home" class="page"><a class="cont" id="cont" href="#home"><div><b>Continue where you left off</b><span></span></div><em>Continue &rarr;</em></a><h1>Python Study Guide</h1>
+<div class="foot"><span>Advanced Programming<br>Learn Python step by step</span><button type="button" class="tbtn" aria-label="Theme"></button></div></aside>
+<main id="main"><div class="sbar" id="sbar"><div class="clocks" id="clocks"><div class="ck" id="sw" title="Stopwatch: how long you have been studying"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M12 10v4l2.5 2M9.5 2h5M12 2v4"/></svg><span class="lbl">Study</span><span class="t">00:00</span><button type="button" class="go" aria-label="Start stopwatch"></button><button type="button" class="rs" aria-label="Reset stopwatch" title="Reset">&#8634;</button></div><div class="ck" id="tm" title="Timer for challenges"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12M6 22h12M7 2v3.5l5 6.5-5 6.5V22M17 2v3.5L12 12l5 6.5V22"/></svg><span class="lbl">Timer</span><button type="button" class="sm" data-d="-1" aria-label="One minute less" title="1 minute less">&minus;</button><span class="t">05:00</span><button type="button" class="sm" data-d="1" aria-label="One minute more" title="1 minute more">+</button><button type="button" class="go" aria-label="Start timer"></button><button type="button" class="rs" aria-label="Reset timer" title="Reset">&#8634;</button></div></div></div><section id="p-home" class="page"><a class="cont" id="cont" href="#home"><div><b>Continue where you left off</b><span></span></div><em>Continue &rarr;</em></a><h1>Python Study Guide</h1>
 <p class="lead">Everything we learned in Advanced Programming, in one place. No repeats: each idea is explained once, with examples you can run.</p>
 <div class="two">
 <div class="card"><h4>How to use it</h4><ul class="rules"><li>Pick a lesson in the menu.</li><li>Press <b>Run</b> on any code to try it. You can change the code and run it again.</li><li>Before pressing Show answer, <b>guess</b> first.</li><li>Stuck on a bug? Press Hint.</li></ul></div>
@@ -816,7 +825,7 @@ unlocked = <span class="k">False</span>
   /* progress */
   function paintDone(){document.querySelectorAll('.donechk').forEach(function(c){var on=store('done-'+c.dataset.id)==='1';c.checked=on;var a=document.querySelector('nav a[data-id="'+c.dataset.id+'"]');if(a)a.classList.toggle('fin',on)})}
   document.querySelectorAll('.donechk').forEach(function(c){c.onchange=function(){store('done-'+c.dataset.id,c.checked?'1':'0');paintDone()}});
-  function applyTheme(t){document.documentElement.setAttribute('data-theme',t);store('theme',t);document.querySelectorAll('.tbtn').forEach(function(b){b.textContent=t==='dark'?'\u2600 Light':'\u263E Dark'})}
+  function applyTheme(t){document.documentElement.setAttribute('data-theme',t);store('theme',t);document.querySelectorAll('.tbtn').forEach(function(b){b.textContent=t==='dark'?'\u2600':'\u263E';b.title=t==='dark'?'Light mode':'Dark mode';b.setAttribute('aria-label',b.title)})}
   var th=store('theme'); if(!th){th=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}
   document.querySelectorAll('.tbtn').forEach(function(b){b.onclick=function(){applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')}});
   applyTheme(th);
@@ -917,6 +926,10 @@ unlocked = <span class="k">False</span>
     var m=/^#class-(\d+)$/.exec(location.hash),n=m?+m[1]:0;
     var cls=n>=1&&n<=MAX;
     body.classList.toggle('cls',cls);
+    /* the clocks live in the top bar of whichever view is showing */
+    var clocks=document.getElementById('clocks');
+    if(cls) document.querySelector('.cbar').insertBefore(clocks,document.getElementById('cnew'));
+    else document.getElementById('sbar').appendChild(clocks);
     if(cls){
       var src='classes/aula'+n+'.html';
       if(frame.getAttribute('src')!==src) frame.setAttribute('src',src);
@@ -939,7 +952,12 @@ unlocked = <span class="k">False</span>
   function put(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
   function fmt(ms){var s=Math.floor(Math.max(0,ms)/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
     function p(n){return(n<10?'0':'')+n}return(h?h+':'+p(m):p(m))+':'+p(x)}
-  var sw=document.getElementById('sw'),tm=document.getElementById('tm'),top=document.getElementById('topclk'),audio=null;
+  var sw=document.getElementById('sw'),tm=document.getElementById('tm'),audio=null;
+  var PLAY='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg>',
+      PAUSE='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.5h2.5v9H2.5zM7 1.5h2.5v9H7z" fill="currentColor"/></svg>';
+  function setGo(b,running,what,label){
+    var st=running?'p':'g';if(b.dataset.st===st&&b.title===label)return;
+    b.dataset.st=st;b.innerHTML=running?PAUSE:PLAY;b.title=label;b.setAttribute('aria-label',label+' '+what)}
   /* stopwatch */
   var swAcc=+get('swAcc')||0,swStart=+get('swStart')||0;
   function swNow(){return swAcc+(swStart?Date.now()-swStart:0)}
@@ -969,13 +987,11 @@ unlocked = <span class="k">False</span>
     if(tmEnd&&tmNow()<=0){tmEnd=0;tmLeft=0;tmSave();tm.classList.add('end');beep()}
     sw.querySelector('.t').textContent=fmt(swNow());
     sw.classList.toggle('run',!!swStart);
-    sw.querySelector('.go').textContent=swStart?'Pause':(swAcc?'Resume':'Start');
+    setGo(sw.querySelector('.go'),!!swStart,'stopwatch',swStart?'Pause':(swAcc?'Resume':'Start'));
     tm.querySelector('.t').textContent=fmt(tmNow()+(tmEnd?999:0));
     tm.classList.toggle('run',!!tmEnd);
-    tm.querySelector('.go').textContent=tmEnd?'Pause':(tmLeft>0&&tmLeft<tmLen*60000?'Resume':'Start');
+    setGo(tm.querySelector('.go'),!!tmEnd,'timer',tmEnd?'Pause':(tmLeft>0&&tmLeft<tmLen*60000?'Resume':'Start'));
     tm.querySelectorAll('.sm').forEach(function(b){b.disabled=!!tmEnd});
-    var chip=tmEnd?'Timer '+fmt(tmNow()+999):(swStart?fmt(swNow()):'');
-    top.textContent=chip;top.classList.toggle('on',!!chip);
   }
   paint();setInterval(paint,250);
 })();</script></body></html>
